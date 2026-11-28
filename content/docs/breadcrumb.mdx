@@ -3,136 +3,41 @@ title: Breadcrumb
 description: Show where the current page sits in the site hierarchy.
 ---
 
-import {
-  BreadcrumbDemo,
-  BreadcrumbLongTrailDemo,
-  BreadcrumbRouterDemo,
-  BreadcrumbSeparatorDemo
-} from '../../components/BreadcrumbDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { BreadcrumbExample } from '../../examples/breadcrumb/BreadcrumbExample'
 
-<BreadcrumbDemo />
+<Demo
+  title="Documentation trail"
+  files={['breadcrumb/BreadcrumbExample.tsx']}
+  reset={false}
+>
+  <DemoControls />
+  <DemoPreview>
+    <BreadcrumbExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Breadcrumb is a named navigation landmark: an ordered list of ancestor links ending in the current page. Your application owns the hierarchy. Use [NavLink](/docs/nav-link/) for site navigation between sections, [Pagination](/docs/pagination/) for moving through pages of one list, and a plain [Link](/docs/link/) for a single "Back to" link.
-
-```tsx
-<Breadcrumb aria-label="Breadcrumb">
-  <BreadcrumbList>
-    <BreadcrumbItem>
-      <BreadcrumbLink href="/projects">Projects</BreadcrumbLink>
-      <BreadcrumbSeparator />
-    </BreadcrumbItem>
-    <BreadcrumbItem>
-      <BreadcrumbPage>Reader study</BreadcrumbPage>
-    </BreadcrumbItem>
-  </BreadcrumbList>
-</Breadcrumb>
-```
-
-`BreadcrumbLink` defaults to the `subtle` variant and `neutral` tone. A trail repeats on every page, so it stays muted and underlines only on hover rather than competing with the page's own links. Both can be overridden.
-
-## Examples
-
-### Wrap a long trail
-
-<BreadcrumbLongTrailDemo />
-
-Breadcrumb does not collapse. Items wrap and long words break within the available width. To shorten a trail, put your own content, such as a Menu, inside a BreadcrumbItem.
-
-### Route with render
-
-<BreadcrumbRouterDemo />
-
-`render` receives `BreadcrumbLinkRenderProps`. Forward them, with children and ref, to one router anchor. Leave modified clicks to the browser.
-
-### Use a custom separator
-
-<BreadcrumbSeparatorDemo />
-
-Pass noninteractive content, such as an icon, as BreadcrumbSeparator's children.
+Put ancestor links in a `BreadcrumbList`, ordered from the top level to the current page. Long trails wrap. Use [NavLink](/docs/nav-link/) for a sidebar.
 
 ## Accessibility
 
-Breadcrumb renders a `nav` and requires `aria-label` or `aria-labelledby`; it throws without a name. Give each nav on a page a distinct one.
-
-Mark exactly one current page. `BreadcrumbPage` renders an unfocusable span with `aria-current="page"`. Set `current` on a BreadcrumbLink when the current page should stay a link. Both set `data-selected` on the current item. Neither part accepts `aria-current` directly.
-
-Separators are `aria-hidden="true"` and never focusable, so screen readers hear only destinations. Put each inside a BreadcrumbItem, not directly under the list.
-
-| Key             | Behavior                                                        |
-| --------------- | --------------------------------------------------------------- |
-| Tab / Shift+Tab | Move between the trail's links; skip the page and separators    |
-| Enter           | Follow the focused link; a router adapter can handle plain ones |
-
-## Motion
-
-Only BreadcrumbLink's color fades on hover, as in Link. Set `--rad-link-color-duration` to change it; reduced motion turns it off.
+Name the `Breadcrumb` with `aria-label` or `aria-labelledby`. Mark one current page. Use `BreadcrumbPage` for text or set `current` on a `BreadcrumbLink` to keep it clickable.
 
 ## Styling
 
-`className`, `style` and `ref` reach each part's host: `nav`, `ol`, `li`, `a`, `span` and `span`. Each part sets a `data-slot`, followed by a caller's; BreadcrumbLink keeps Link's `link` slot, `data-variant`, `data-tone` and `data-control-size`.
+Set `components.breadcrumb` in your [theme](/docs/foundations/theming/) to adjust spacing and colors.
 
-| Part                | `data-slot`            |
-| ------------------- | ---------------------- |
-| Breadcrumb          | `breadcrumb`           |
-| BreadcrumbList      | `breadcrumb-list`      |
-| BreadcrumbItem      | `breadcrumb-item`      |
-| BreadcrumbLink      | `link breadcrumb-link` |
-| BreadcrumbPage      | `breadcrumb-page`      |
-| BreadcrumbSeparator | `breadcrumb-separator` |
-
-Theme keys live under `components.breadcrumb`.
-
-| Variable                            | Default                |
-| ----------------------------------- | ---------------------- |
-| `--rad-breadcrumb-gap`              | 0.5rem                 |
-| `--rad-breadcrumb-font-size`        | UI body size, 0.875rem |
-| `--rad-breadcrumb-color`            | Muted foreground       |
-| `--rad-breadcrumb-link-color`       | Muted foreground       |
-| `--rad-breadcrumb-link-hover-color` | Foreground             |
-| `--rad-breadcrumb-current-color`    | Foreground             |
-| `--rad-breadcrumb-separator-color`  | Muted foreground       |
+Pass an icon, such as Font Awesome’s `faChevronRight`, as the separator’s child. Add `mirrorInRtl` to point it left in a right-to-left trail.
 
 ## API
 
-Every part also takes its host's native props and `style?: ThemeStyle`. `role` is not accepted.
-
-### Breadcrumb
-
-| Prop            | Type   | Default                                     |
-| --------------- | ------ | ------------------------------------------- |
-| aria-label      | string | None; this or `aria-labelledby` is required |
-| aria-labelledby | string | None                                        |
-
-### BreadcrumbList and BreadcrumbItem
-
-Native `ol` and `li` props.
-
-### BreadcrumbLink
-
-| Prop        | Type                                               | Default       |
-| ----------- | -------------------------------------------------- | ------------- |
-| href        | string                                             | Required      |
-| current     | boolean; sets `aria-current="page"`                | false         |
-| variant     | LinkVariant                                        | subtle        |
-| tone        | Tone                                               | neutral       |
-| controlSize | small / medium / large; action variants only       | medium        |
-| external    | boolean; sets target `_blank` and rel              | false         |
-| render      | (props: BreadcrumbLinkRenderProps) => ReactElement | Native anchor |
-
-Takes every other [Link](/docs/link/) prop except `aria-current`.
-
-### BreadcrumbPage
-
-Native `span` props, without `aria-current`. Always sets `aria-current="page"`.
-
-### BreadcrumbSeparator
-
-| Prop     | Type      | Default |
-| -------- | --------- | ------- |
-| children | ReactNode | "/"     |
-
-Native `span` props, without `aria-hidden` or `tabIndex`.
-
-Exports: `BreadcrumbProps`, `BreadcrumbListProps`, `BreadcrumbItemProps`, `BreadcrumbLinkProps`, `BreadcrumbLinkRenderProps`, `BreadcrumbPageProps` and `BreadcrumbSeparatorProps`. `BreadcrumbLinkRenderProps` is Link's render props with `href: string` and a `data-slot` that includes `link breadcrumb-link`.
+| Part                               | Use                                                                                                                  |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Breadcrumb`                       | Wrap the trail in a named navigation landmark.                                                                       |
+| `BreadcrumbList`, `BreadcrumbItem` | Render the ordered list and its items.                                                                               |
+| `BreadcrumbLink`                   | Takes [Link](/docs/link/) props, including `href` and `render`. Defaults to `variant="subtle"` and `tone="neutral"`. |
+| `BreadcrumbPage`                   | Marks the current page with `aria-current="page"`.                                                                   |
+| `BreadcrumbSeparator`              | Put it inside an item. Defaults to `/`.                                                                              |
