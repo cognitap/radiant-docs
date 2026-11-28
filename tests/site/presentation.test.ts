@@ -1236,72 +1236,36 @@ test('InputGroup demo focuses from its prefix, keeps the action tabbable, and re
   })
 })
 
-test('NativeSelect docs preserve platform controls, grouped choices and native single and multiple forms', async () => {
+test('NativeSelect docs show one native picker with a required placeholder and reset', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
+    const page = await browser.newPage({ viewport: { width: 320, height: 900 } })
+    const errors = track(page)
     try {
-      await capture(page, 'native-select-tasks', async () => {
+      await capture(page, 'native-select-demo', async () => {
         await page.goto(`${baseURL}/docs/native-select/`)
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
-        const phase = page.getByRole('region', { name: 'Save a study phase', exact: true }),
-          picker = phase.getByRole('combobox', { name: 'Study phase', exact: true })
-        assert.equal(await picker.evaluate(n => n.tagName), 'SELECT')
-        assert.equal(
-          await picker.evaluate(n => (n instanceof HTMLSelectElement ? n.checkValidity() : null)),
-          false
-        )
-        await picker.selectOption('analysis')
-        await phase.getByRole('button', { name: 'Save phase', exact: true }).click()
-        assert.match(
-          await phase.getByRole('status').last().innerText(),
-          /Study phase saved: analysis/
-        )
-        await phase.getByRole('button', { name: 'Restore phase', exact: true }).click()
-        assert.equal(await picker.inputValue(), '')
-        await phase.getByRole('checkbox', { name: 'Disabled', exact: true }).check()
-        assert.equal(await picker.isDisabled(), true)
-        await phase.getByRole('checkbox', { name: 'Disabled', exact: true }).uncheck()
-        const grouped = page.getByRole('region', { name: 'Browse grouped studies', exact: true })
-        assert.equal(await grouped.locator('optgroup[disabled] option').isDisabled(), true)
-        assert.equal(await grouped.locator('option[value="release"]').isDisabled(), true)
-        await grouped
-          .getByRole('combobox', { name: 'Open study', exact: true })
-          .selectOption('component')
-        assert.equal(
-          await grouped.getByRole('heading', { name: 'Component kit', exact: true }).count(),
-          1
-        )
-        assert.match(await grouped.innerText(), /8 participants/)
-        const cohorts = page.getByRole('region', {
-            name: 'Filter participant cohorts',
-            exact: true
-          }),
-          list = cohorts.getByRole('listbox', { name: 'Participant cohorts', exact: true })
-        await list.selectOption(['component', 'release'])
-        await cohorts.getByRole('button', { name: 'Apply cohorts', exact: true }).click()
-        assert.deepEqual(await cohorts.getByRole('listitem').allTextContents(), [
-          'Lea',
-          'Noah',
-          'Eva'
+        const demo = page.getByRole('region', { name: 'Choose a study phase', exact: true }),
+          picker = demo.getByRole('combobox', { name: 'Study phase', exact: true }),
+          reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
+        await demo.locator('.demo-heading button:not(:disabled)').waitFor()
+        assert.deepEqual(await picker.evaluate(n => [n.tagName, n.matches(':invalid')]), [
+          'SELECT',
+          true
         ])
-        await cohorts.getByRole('button', { name: 'Restore cohorts', exact: true }).click()
-        assert.deepEqual(await cohorts.getByRole('listitem').allTextContents(), ['Maya', 'Ivo'])
-        assert.deepEqual(
-          await list.evaluate(n =>
-            n instanceof HTMLSelectElement
-              ? Array.from(n.selectedOptions, option => option.value)
-              : []
-          ),
-          ['reader']
-        )
-        await page.setViewportSize({ width: 320, height: 900 })
+        assert.equal(await picker.locator('option[value=""]').isDisabled(), true)
+        await picker.selectOption('analysis')
+        assert.equal(await picker.inputValue(), 'analysis')
+        assert.equal(await picker.evaluate(n => n.matches(':valid')), true)
+        await reset.click()
+        assert.equal(await picker.inputValue(), '')
+        assert.equal(await picker.evaluate(n => n.matches(':invalid')), true)
         assert.equal(
-          await list.evaluate(n => n.getBoundingClientRect().width <= window.innerWidth),
+          await picker.evaluate(n => n.getBoundingClientRect().right <= window.innerWidth),
           true
         )
+        await demo.getByText('View source', { exact: true }).click()
+        await demo
+          .getByRole('button', { name: 'Copy nativeselect/NativeSelectExample.tsx', exact: true })
+          .waitFor()
         assert.deepEqual(errors, [])
       })
     } finally {

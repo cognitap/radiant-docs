@@ -1,98 +1,58 @@
 ---
 title: NativeSelect
-description: Style native option selection for simple forms and platform pickers.
+description: Pick from a list using the browser’s native picker.
 ---
 
-import {
-  NativeSelectDemo,
-  NativeSelectGroupedDemo,
-  NativeSelectCohortsDemo
-} from '../../components/NativeSelectDemo'
+import { NativeSelectDemo } from '../../components/NativeSelectDemo'
 
 <NativeSelectDemo />
 
 ## Usage
 
-Use NativeSelect for platform pickers and simple forms, including mobile. Use [Select](/docs/select/) for a custom popup, rich option content and listbox behavior managed by Radiant. See the [selection controls recipe](/docs/recipes/selection-controls/).
+Wrap NativeSelect in [Field](/docs/field/) for a label, help text and errors. Use [Select](/docs/select/) for a custom popup or rich option content.
+
+## Examples
+
+### Group options
 
 ```tsx
-<Field
-  label="Study phase"
-  required
->
+<Field label="Time zone">
   <NativeSelect
-    name="phase"
-    defaultValue=""
+    name="timezone"
+    defaultValue="london"
   >
-    <option
-      value=""
-      disabled
-    >
-      Choose a phase
-    </option>
-    <option value="draft">Draft</option>
-    <option value="recruiting">Recruiting</option>
+    <optgroup label="Europe">
+      <option value="london">London</option>
+      <option value="budapest">Budapest</option>
+    </optgroup>
+    <optgroup label="North America">
+      <option value="new-york">New York</option>
+      <option value="toronto">Toronto</option>
+    </optgroup>
   </NativeSelect>
 </Field>
 ```
 
-## Examples
-
-### Browse grouped studies
-
-<NativeSelectGroupedDemo />
-
-### Filter participant cohorts
-
-<NativeSelectCohortsDemo />
-
 ## State
 
-NativeSelect preserves native value/defaultValue and onChange. Choose one owner per mount. Single selection uses a scalar; multiple selection uses an array. Read selectedOptions in the native event to update a controlled array. Prop synchronization fires no callback.
+Use `defaultValue` or `value` with `onChange`. Form reset restores `defaultValue`. For a required placeholder, start with `defaultValue=""` and a disabled option with `value=""`.
 
-Without an explicit initial value, the browser chooses the initial option. Set defaultValue to an empty string to select a disabled placeholder option. Required placeholders fail native validation. A disabled selected option contributes no form value.
-
-Named multiple controls submit repeated values. Disabled controls, options and optgroups retain native exclusion. Native reset restores uncontrolled selections. Controlled forms reset their own values; the cohort example prevents native reset and restores its arrays explicitly.
-
-[Field](/docs/field/) supplies the label, help, error, required and disabled relationships. Applications own validation messages, data loading and persistence.
+With `multiple`, pass an array and read `event.currentTarget.selectedOptions` in `onChange`. Form submission sends one entry per selected value.
 
 ## Accessibility
 
-Use Field, an associated label or aria-label for a name. Native option text supplies each choice's name; label optgroups and keep unavailable choices disabled.
-
-| Key                          | Behavior                                      |
-| ---------------------------- | --------------------------------------------- |
-| Tab / Shift+Tab              | Visit the native select once                  |
-| Arrow keys / typing          | Follow native option navigation and typeahead |
-| Enter / Space / Escape       | Follow the platform picker contract           |
-| Multiple-selection modifiers | Follow the browser and operating system       |
-
-Single pickers expose native combobox semantics. Multiple or size greater than one exposes a native listbox. There is no separate trigger, portal or roving-focus owner.
-
-## Motion
-
-NativeSelect adds no animation. Platform picker behavior belongs to the browser and operating system. Example Buttons retain their own motion behavior.
+Give each picker a label and each option group a name. Keyboard interaction follows the platform.
 
 ## Styling
 
-Native props, className, ThemeStyle and ref reach the actual select. `data-slot="native-select"` retains caller identity tokens; data-control-size records its visual metrics. Native multiple and size attributes retain their meanings; list layouts use intrinsic height.
-
-Boundary, typography and focus defaults match Select through shared control tokens. Native picker appearance follows the platform. `components.nativeSelect` provides independent height, padding, fontFamily, fontSize, fontWeight, color, background, borderWidth, borderStyle, borderColor, radius, cornerShape, shadow, focusColor, focusWidth, focusOffset, focusStyle, invalidBorder and disabledBackground overrides through `--rad-native-select-*` variables.
+Style the control with `--rad-native-select-*` variables. See [focus outlines](/docs/foundations/theming/#focus-outlines). Set `chevronDown` in `IconProvider` to replace the dropdown chevron. The platform styles the popup.
 
 ## API
 
-### NativeSelect
-
-| Prop                           | Type / default                                            |
-| ------------------------------ | --------------------------------------------------------- |
-| value / defaultValue           | Native string, number or readonly string array; one owner |
-| onChange                       | `ChangeEventHandler<HTMLSelectElement>`                   |
-| children                       | Native option and optgroup elements                       |
-| controlSize                    | small / medium / large; medium                            |
-| multiple / size                | Native boolean / visible row count; platform defaults     |
-| name, form, required, disabled | Native form attributes; Field metadata composes           |
-| ref                            | HTMLSelectElement                                         |
-| className / style              | string / ThemeStyle; actual select                        |
-| Other props                    | Native select props except role; browser owns its role    |
-
-Exports NativeSelectProps.
+| Prop                        | Purpose                                                      |
+| --------------------------- | ------------------------------------------------------------ |
+| `controlSize`               | `small`, `medium` (default), or `large`.                     |
+| `multiple`, `size`          | Enable multiple selection or set the visible row count.      |
+| `name`, `form`              | Associate the picker with native form submission.            |
+| `required`, `disabled`      | Inherit from Field.                                          |
+| `className`, `style`, `ref` | Target the native `select` with `data-slot="native-select"`. |
