@@ -1,25 +1,32 @@
 'use client'
+
 import { useState } from 'react'
 import { Button, Indicator } from '@cognitap/radiant'
+import '@cognitap/radiant/styles.css'
+import { useHydrated } from '../profile/useHydrated'
 
 export function ShowUnread() {
-  const [count, setCount] = useState(120)
+  const ready = useHydrated()
+  const [unread, setUnread] = useState(true)
+  const count = unread ? 120 : 0
+  const label = unread ? 'Mark all as read' : 'Restore unread'
+
   return (
-    <div className="grid w-full max-w-xs">
-      <Indicator
-        label="Inbox"
-        statusText={count + ' unread messages'}
-        count={count}
-      >
-        {target => (
-          <Button
-            {...target}
-            onClick={() => setCount(0)}
-          >
-            Inbox
-          </Button>
-        )}
-      </Indicator>
-    </div>
+    <Indicator
+      label={label}
+      statusText={`${count} unread messages`}
+      count={count}
+    >
+      {target => (
+        <Button
+          {...target}
+          disabled={!ready}
+          variant="outline"
+          onClick={() => setUnread(value => !value)}
+        >
+          {label}
+        </Button>
+      )}
+    </Indicator>
   )
 }

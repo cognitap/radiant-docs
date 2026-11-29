@@ -1,19 +1,17 @@
 ---
 title: Indicator
-description: Attach a dot or count to a target and include its status in the target name.
+description: Add a status dot or count to a target.
 ---
 
 import { Demo } from '../../components/demo/Demo'
-import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { DemoPreview } from '../../components/demo/DemoFrame'
 import { ShowUnread } from '../../examples/indicator/ShowUnread'
-import { ShowAvailability } from '../../examples/indicator/ShowAvailability'
-import { FlagNewOrders } from '../../examples/indicator/FlagNewOrders'
 
 <Demo
-  title="Show an unread inbox count"
-  files={['indicator/ShowUnread.tsx']}
+  title="Unread messages"
+  files={['indicator/ShowUnread.tsx', 'profile/useHydrated.ts']}
+  reset={false}
 >
-  <DemoControls />
   <DemoPreview>
     <ShowUnread />
   </DemoPreview>
@@ -21,70 +19,24 @@ import { FlagNewOrders } from '../../examples/indicator/FlagNewOrders'
 
 ## Usage
 
-Use Indicator for status attached to a specific target. Use [Badge](/docs/badge/) for status text that stands on its own.
-
-```tsx
-import { Button, Indicator } from '@cognitap/radiant'
-
-;<Indicator
-  label="Inbox"
-  statusText="12 unread messages"
-  count={12}
->
-  {target => <Button {...target}>Inbox</Button>}
-</Indicator>
-```
-
-## Examples
-
-### Show teammate availability
-
-Pass the generated name to Avatar’s alt text when the target is an image.
-
-<Demo
-  title="Show teammate availability"
-  files={['indicator/ShowAvailability.tsx']}
->
-  <DemoControls />
-  <DemoPreview>
-    <ShowAvailability />
-  </DemoPreview>
-</Demo>
-
-### Cap the count on an orders link
-
-Use a shorter marker for a narrow navigation row and keep the full count in the link’s name.
-
-<Demo
-  title="Cap the count on an orders link"
-  files={['indicator/FlagNewOrders.tsx']}
->
-  <DemoControls />
-  <DemoPreview>
-    <FlagNewOrders />
-  </DemoPreview>
-</Demo>
+Attach Indicator to a control or image. Use [Badge](/docs/badge/) for status that stands on its own.
 
 ## Accessibility
 
-Use the target’s visible label as `label` and the full status as `statusText`. Apply the supplied accessible name directly to the Button, Link, or image. The visual marker is hidden from assistive technology. The target owns focus and keyboard behavior.
+Set `label` to the target’s name and `statusText` to the full status, even when the visible count is capped. Spread the supplied props onto the target. For an [Avatar](/docs/avatar/), pass the supplied `aria-label` as `alt`.
 
 ## Styling
 
-`className`, `style`, and `ref` target the wrapper, which fits its target in a grid. Override the wrapper width for a full-width target. `parts.marker` styles the marker. Logical corners mirror with text direction.
+Use `parts.marker` to style the marker. `className`, `style`, and `ref` target the wrapper. Set the wrapper and its target to full width when the marker should reach the edge of a row.
 
 ## API
 
-| Prop         | Type and default                                           |
-| ------------ | ---------------------------------------------------------- |
-| `label`      | Required base name.                                        |
-| `statusText` | Required full status.                                      |
-| `children`   | Render function receiving the target’s `aria-label`.       |
-| `count`      | Nonnegative integer. Omit for a dot.                       |
-| `maxCount`   | Maximum displayed count. Defaults to 99.                   |
-| `position`   | top-end (default), top-start, bottom-end, or bottom-start. |
-| `offset`     | CSS pixels outward from the corner. Defaults to 0.         |
-| `tone`       | Badge palette. Defaults to accent.                         |
-| `parts`      | marker.                                                    |
-
-Exports Indicator, IndicatorProps, IndicatorPosition, and IndicatorTargetProps.
+| Prop                  | Purpose                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `label`, `statusText` | Target name and full status. Both required.                                                |
+| `children`            | Render function receiving the combined `aria-label`.                                       |
+| `count`               | Nonnegative integer. Omit for a dot.                                                       |
+| `maxCount`            | Display cap. Defaults to `99`.                                                             |
+| `position`            | `top-end` (default), `top-start`, `bottom-end`, or `bottom-start`. Follows text direction. |
+| `offset`              | Pixels outward from the corner. Defaults to `0`.                                           |
+| `tone`                | Badge palette. Defaults to `accent`.                                                       |
