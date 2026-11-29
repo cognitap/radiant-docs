@@ -161,11 +161,12 @@ test('Pagination actions update local records, preserve current page and expose 
     try {
       await capture(page, 'pagination-pages', async () => {
         await page.goto(`${baseURL}/docs/pagination/`)
-        const demo = page.getByRole('region', { name: 'Local record pages', exact: true })
+        const demo = page.getByRole('region', { name: 'Browse records', exact: true })
         await page.waitForFunction(
           () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
         )
         const nav = demo.getByRole('navigation', { name: 'Record pages', exact: true })
+        assert.equal(await page.locator('.demo-stage').count(), 1)
         assert.equal(
           await nav.getByRole('button', { name: 'Previous', exact: true }).isDisabled(),
           true
@@ -205,15 +206,16 @@ test('Pagination actions update local records, preserve current page and expose 
             .evaluate(node => node === document.activeElement),
           true
         )
-        await demo.getByRole('checkbox', { name: 'Compact spacing', exact: true }).check()
+        await nav.getByRole('button', { name: 'Page 2', exact: true }).press('Space')
         await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-        assert.equal(
-          await demo.getByRole('checkbox', { name: 'Compact spacing', exact: true }).isChecked(),
-          false
-        )
         assert.equal(
           await demo.getByRole('status', { name: 'Record page', exact: true }).textContent(),
           'Page 1 of 3'
+        )
+        await page.setViewportSize({ width: 360, height: 800 })
+        assert.equal(
+          await nav.evaluate(node => node.getBoundingClientRect().right <= window.innerWidth),
+          true
         )
         assert.deepEqual(errors, [])
       })
