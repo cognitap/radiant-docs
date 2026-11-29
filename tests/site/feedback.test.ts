@@ -71,41 +71,46 @@ test('Menu commands update local state, close, and reset', async () => {
 
 test('Alert keeps static information quiet and updates mounted live feedback without focus loss', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
+    const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
     const errors = track(page)
     try {
       await capture(page, 'alert-feedback', async () => {
         await page.goto(`${baseURL}/docs/alert/`)
-        const demo = page.getByRole('region', { name: 'Inline save feedback', exact: true })
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
+        const demo = page.getByRole('region', { name: 'Draft feedback', exact: true })
+        const notice = demo.getByRole('heading', { name: 'Unsaved draft', exact: true })
         const status = demo.getByRole('status', { name: 'Save result', exact: true })
-        const original = await status.elementHandle()
-        assert.ok(original)
+        const urgent = demo.getByRole('alert', { name: 'Publish result', exact: true })
         const save = demo.getByRole('button', { name: 'Save draft', exact: true })
-        await save.click()
-        await status.getByText('Draft saved locally', { exact: true }).waitFor()
-        assert.equal(await save.evaluate(node => node === document.activeElement), true)
-        assert.equal(await original.evaluate(node => node.isConnected), true)
-        await demo.getByRole('button', { name: 'Simulate connection error', exact: true }).click()
-        await status.getByText('Save failed', { exact: true }).waitFor()
-        assert.equal(
-          await demo.getByText('Private draft', { exact: true }).locator('..').getAttribute('role'),
-          null
-        )
-        const urgent = demo.getByRole('button', {
-          name: 'Simulate urgent interruption',
-          exact: true
-        })
-        await urgent.click()
-        await demo
-          .getByRole('alert', { name: 'Urgent example', exact: true })
-          .getByText('Example interruption', { exact: true })
-          .waitFor()
-        assert.equal(await urgent.evaluate(node => node === document.activeElement), true)
-        await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
+        const publish = demo.getByRole('button', { name: 'Publish offline', exact: true })
+
+        await save.and(page.locator(':enabled')).waitFor()
+        assert.equal(await page.locator('.demo-stage').count(), 1)
+        assert.equal(await notice.locator('..').getAttribute('role'), null)
         assert.equal(await status.innerText(), '')
+        assert.equal(await urgent.innerText(), '')
+        const originalStatus = await status.elementHandle()
+        const originalUrgent = await urgent.elementHandle()
+        assert.ok(originalStatus && originalUrgent)
+
+        await save.press('Enter')
+        await status.getByRole('heading', { name: 'Draft saved', exact: true }).waitFor()
+        assert.equal(await originalStatus.evaluate(node => node.isConnected), true)
+        assert.equal(await save.evaluate(node => node === document.activeElement), true)
+
+        await publish.press('Enter')
+        await urgent.getByRole('heading', { name: 'Publishing failed', exact: true }).waitFor()
+        assert.equal(await originalUrgent.evaluate(node => node.isConnected), true)
+        assert.equal(await publish.evaluate(node => node === document.activeElement), true)
+        assert.equal(await status.innerText(), '')
+
+        await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
+        await notice.waitFor()
+        assert.equal(await status.innerText(), '')
+        assert.equal(await urgent.innerText(), '')
+        await demo.getByText('View source', { exact: true }).click()
+        await demo
+          .getByRole('button', { name: 'Copy alert/AlertExample.tsx', exact: true })
+          .waitFor()
         assert.deepEqual(errors, [])
       })
     } finally {
