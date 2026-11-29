@@ -1,43 +1,30 @@
 ---
 title: MultiSelect
-description: Search a list and choose several values with the Combobox multiple-mode contract.
+description: Search a list and choose several options.
 ---
 
-import { MultiSelectDemo, MultiSelectLeadDemo } from '../../components/MultiSelectDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { MultiSelectExample } from '../../examples/multiselect/MultiSelectExample'
 
-<MultiSelectDemo />
+<Demo
+  title="Choose reviewers"
+  files={['multiselect/MultiSelectExample.tsx']}
+>
+  <DemoControls />
+  <DemoPreview>
+    <MultiSelectExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-MultiSelect is the convenience export for [Combobox in multiple mode](/docs/combobox/#state). Use the [selection controls recipe](/docs/recipes/selection-controls/) to compare an always-visible list, searchable options, and free entry.
+Give each item a unique `value` and a `label`. Use `defaultValue` for an initial selection or pair `value` with `onValueChange` to control it.
 
-```tsx
-import { Field, MultiSelect } from '@cognitap/radiant'
-
-export function Reviewers() {
-  return (
-    <Field label="Reviewers">
-      <MultiSelect
-        name="reviewers"
-        items={[
-          { value: 'ana', label: 'Ana Petrescu' },
-          { value: 'sam', label: 'Sam Novak' }
-        ]}
-        defaultValue={['ana']}
-      />
-    </Field>
-  )
-}
-```
-
-## Examples
-
-### Keep the lead reviewer
-
-The owner can decline requests to remove the lead. Other reviewers remain editable.
-
-<MultiSelectLeadDemo />
+Set `name` to submit one form entry per selected key. Set `required` when the user must choose at least one option.
 
 ## API
 
-MultiSelect accepts the [Combobox multiple-mode props](/docs/combobox/#api) with the mode fixed. Its public parts and `multi-select-*` slots remain available. Use the Combobox guide for [form behavior](/docs/combobox/#state), [keyboard behavior](/docs/combobox/#accessibility), and [part styling](/docs/combobox/#styling).
+MultiSelect uses the [Combobox multiple-mode API](/docs/combobox/#api). The Combobox guide covers [keyboard interaction](/docs/combobox/#accessibility), [search state](/docs/combobox/#state), and [styling](/docs/combobox/#styling).
+
+Use `MultiSelectControl` to compose the field. It holds `MultiSelectTags`, `MultiSelectInput`, and `MultiSelectTrigger`. Add `MultiSelectClear` for a clear button.
