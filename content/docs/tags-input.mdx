@@ -1,108 +1,56 @@
 ---
 title: TagsInput
-description: Commit free text into a list of removable tags that edit natively and submit as an array.
+description: Turn typed text into removable tags.
 ---
 
-import {
-  TagsInputDemo,
-  TagsInputGuestsDemo,
-  TagsInputProtectedDemo
-} from '../../components/TagsInputDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { TagsInputExample } from '../../examples/tagsinput/TagsInputExample'
 
-<TagsInputDemo />
+<Demo
+  title="Add and remove tags"
+  files={['tagsinput/TagsInputExample.tsx']}
+>
+  <DemoControls />
+  <DemoPreview>
+    <TagsInputExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Use TagsInput when people type their own values, such as labels or recipients. Choose something else when: See the [selection controls recipe](/docs/recipes/selection-controls/).
+Use TagsInput for values people type themselves. Use [MultiSelect](/docs/multi-select/) for a fixed list of choices or [Tag](/docs/tag/) for values people can only remove.
 
-- [MultiSelect](/docs/multi-select/): values must come from a fixed list of options.
-- [Tag](/docs/tag/): you only show removable values and people don't type new ones.
-- [Input](/docs/input/): you need one string.
-
-```tsx
-<Field
-  label="Topics"
-  required
->
-  <TagsInput
-    name="topics"
-    defaultValue={['research']}
-    maxCount={4}
-  />
-</Field>
-```
-
-## Examples
-
-### Invite workshop guests
-
-<TagsInputGuestsDemo />
-
-### Protect release labels
-
-<TagsInputProtectedDemo />
+Press Enter or a separator to add a tag. Pasted text can also be split at line breaks. Backspace on an empty draft removes the last tag.
 
 ## State
 
-Use `defaultValue`, or `value` with `onValueChange`, not both; the owner stays fixed per mount. Values must be distinct, trimmed, nonempty strings, or TagsInput throws. A controlled owner can refuse a change, and the draft text stays.
+Use `defaultValue` to set the starting tags, or `value` with `onValueChange` to own the list. Supply unique, trimmed, nonempty strings. Rejected entries stay in the draft for editing.
 
-Enter, a separator or a pasted line break commits the draft. Duplicates are ignored; rejected or excess tokens stay in the draft. `validate` returns true to accept, or false or a message to reject.
-
-Each committed value submits under `name` as a repeated field; read it with `FormData.getAll`. Draft text never submits. Form reset restores uncontrolled values and clears the draft. `disabled` submits nothing. `readOnly` submits its values, blocks edits and skips `required`. `required` checks the committed array, and an invalid submit focuses the text input.
+Forms submit committed tags as repeated entries under `name`. Read them with `FormData.getAll(name)`. Reset restores the uncontrolled defaults and clears the draft.
 
 ## Accessibility
 
-The text input is a native textbox; name it with [Field](/docs/field/) or `aria-label`. Each tag's remove Button is named `Remove <value>`; `removeLabel` changes that, for example to translate it. Rejected input sets `aria-invalid="true"` and shows a polite live message linked by `aria-describedby`.
-
-| Key                         | Behavior                                        |
-| --------------------------- | ----------------------------------------------- |
-| Enter                       | Commit the draft when it isn't blank            |
-| Separator (default `,`)     | Commit the text before it                       |
-| Paste with separators       | Split and commit; rejected tokens stay as draft |
-| Backspace on an empty draft | Remove the last tag                             |
-| Tab / Shift+Tab             | Visit each remove Button, then the text input   |
-| Enter / Space on remove     | Remove that tag and return focus to the input   |
-
-IME composition and Ctrl, Meta or Alt combinations never commit. An `onKeyDown` or `onPaste` that calls `preventDefault` wins.
-
-## Motion
-
-Nothing animates. Remove Buttons use `motion="off"`.
+Give the textbox a [Field](/docs/field/) label or an accessible name. Removing a tag returns focus to the textbox.
 
 ## Styling
 
-`className`, `style` and `ref` reach the text input. Style the other hosts through `parts`.
-
-| Host          | Attributes                                          | Styled by       |
-| ------------- | --------------------------------------------------- | --------------- |
-| Wrapper       | `data-slot="tags-input-control"`                    | `parts.wrapper` |
-| Each tag      | `data-slot="badge tag"`                             | `parts.tag`     |
-| Remove Button | `data-slot="tag-remove"`                            | `parts.remove`  |
-| Text input    | `data-slot="input tags-input"`, `data-control-size` | Root props      |
-| Error message | `data-slot="tags-input-error"`                      | `parts.error`   |
-
-`components.tagsInput.gap` sets `--rad-tags-input-gap`, which defaults to `0.5rem`.
+`className`, `style`, and `ref` target the textbox. Use `parts` for the field wrapper, tags, remove buttons, and error message.
 
 ## API
 
-### TagsInput
+| Prop                 | Type or behavior                                                       | Default              |
+| -------------------- | ---------------------------------------------------------------------- | -------------------- |
+| value / defaultValue | string array                                                           | None / empty array   |
+| onValueChange        | Receives the proposed tag array                                        | None                 |
+| separators           | Array of single characters                                             | Comma                |
+| validate             | Return true to accept, false or a message to reject                    | None                 |
+| maxCount             | Nonnegative integer                                                    | No maximum           |
+| controlSize          | small / medium / large                                                 | medium               |
+| name / form          | Name and optional form ID                                              | None                 |
+| required / disabled  | Require a committed tag or disable editing and submission              | Inherited from Field |
+| readOnly             | Allows focus and submission while blocking edits                       | false                |
+| removeLabel          | Receives tag text and returns the button’s accessible name             | “Remove [tag]”       |
+| parts                | `wrapper`, `tag`, `remove`, and `error` accept `className` and `style` | None                 |
 
-| Prop                 | Type                                                               | Default             |
-| -------------------- | ------------------------------------------------------------------ | ------------------- |
-| value / defaultValue | `string[]`; one owner                                              | None / `[]`         |
-| onValueChange        | `(value: string[]) => void`                                        | None                |
-| separators           | `readonly string[]`; single characters                             | `[',']`             |
-| validate             | `(value: string) => boolean \| string`                             | None                |
-| maxCount             | number; nonnegative integer                                        | No maximum          |
-| controlSize          | small / medium / large                                             | medium              |
-| name / form          | string; `form` reaches every hidden input                          | None                |
-| disabled / required  | boolean                                                            | Field's, else false |
-| readOnly             | boolean                                                            | false               |
-| removeLabel          | `(text: string) => string`; names each remove Button               | `Remove ${text}`    |
-| aria-invalid         | Native                                                             | Field's             |
-| parts                | `{ wrapper?, tag?, remove?, error? }`, each `{ className, style }` | None                |
-| Other props          | Input props except value, defaultValue, type and children          | Native              |
-
-Native `onChange` observes draft edits; `onValueChange` requests committed arrays.
-
-Exports `TagsInputProps`.
+TagsInput accepts native input props. `onChange` reports draft edits. Exports `TagsInput` and `TagsInputProps`.
