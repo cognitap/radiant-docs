@@ -1,131 +1,36 @@
 ---
 title: Toast
-description: Brief notifications that appear one at a time without moving focus.
+description: Brief notifications that leave focus on the current task.
 ---
 
-import {
-  ToastDemo,
-  ToastSaveDemo,
-  ToastUndoDemo,
-  ToastErrorDemo,
-  ToastQueueDemo
-} from '../../components/ToastDemo'
+import { ToastDemo } from '../../components/ToastDemo'
 
 <ToastDemo />
 
 ## Usage
 
-Use Toast to confirm or report a user's action. Use [Alert](/docs/alert/) for a message that must stay in the page, and [AlertDialog](/docs/alert-dialog/) for a decision the user must make before continuing.
+Use Toast to report the result of an action. Use [Alert](/docs/alert/) for feedback that belongs in the page or [AlertDialog](/docs/alert-dialog/) for a decision.
 
-```tsx
-<ToastProvider>
-  <Button onClick={() => setOpen(true)}>Save draft</Button>
-  <ToastViewport aria-label="Notifications">
-    <Toast
-      open={open}
-      onOpenChange={setOpen}
-    >
-      <ToastTitle>Draft saved</ToastTitle>
-      <ToastDescription>Your latest edits are stored.</ToastDescription>
-      <ToastClose>Dismiss</ToastClose>
-    </Toast>
-  </ToastViewport>
-</ToastProvider>
-```
+A provider shows one toast at a time in the order they opened. Use `open` with `onOpenChange` to control a toast, or `defaultOpen` to open it on mount.
 
-There is no `toast()` function. Render a Toast for each message from your own state.
-
-## Examples
-
-### Confirm a save
-
-<ToastSaveDemo />
-
-### Undo a deletion
-
-<ToastUndoDemo />
-
-### Report a failed upload
-
-<ToastErrorDemo />
-
-### Queue notifications from an event handler
-
-<ToastQueueDemo />
-
-## State
-
-Use `open` or `defaultOpen`, never both. ToastAction, ToastClose, Escape inside the toast and the timeout each call `onOpenChange(false)`. An action's `onClick` runs first; `event.preventDefault()` keeps the toast open.
-
-Toast `duration` overrides the provider's, in milliseconds. The default `0` keeps the toast until it is dismissed. The timer starts when visible and pauses while hovered, focused, touch-held, or the document is hidden; a touch hover does not.
-
-A provider shows one toast at a time. The rest wait hidden and inert, in the order they opened. `useToast()` returns `{ open, visible, setOpen }` inside a Toast and `null` outside.
+`duration` defaults to `0`, so a toast stays until dismissed. A positive duration starts when the toast becomes visible and pauses while the user interacts with it or the page is hidden. Keep actionable notifications open until dismissed.
 
 ## Accessibility
 
-Opening never moves focus. ToastViewport, and a Toast without a ToastTitle, need `aria-label` or `aria-labelledby`, or they throw. The provider announces the toast politely, or through `role="alert"` with `announce="assertive"`. It reads ToastTitle, ToastDescription and each ToastAction's `altText`, never ToastClose. `announcement` replaces that text.
+Toast leaves focus where it is on open. Press **F8** to focus the visible toast, **Tab** to reach its buttons, and **Escape** to dismiss it and return to the previous control when available.
 
-`altText` is required because the user hears the toast from outside it. Say where the action is: "Undo is available in Notifications, reached with F8." A blank value throws. The button's name stays its visible text. Keep `duration` at `0` when the user must reach an action.
-
-| Key             | Behavior                                     |
-| --------------- | -------------------------------------------- |
-| F8              | Focus the visible toast from anywhere        |
-| Tab / Shift+Tab | Move between actions inside the toast        |
-| Enter / Space   | Activate an action or Close; close the toast |
-| Escape          | Close the toast                              |
-
-Closing returns focus to where it was. `hotkey={false}` on ToastViewport turns F8 off.
-
-## Motion
-
-With a `MotionProvider` from `@cognitap/radiant/motion/react`, the toast fades in. `motion="off"` and reduced motion remove the fade.
+Name the viewport with `aria-label` or `aria-labelledby`. Give the toast a `ToastTitle` or an accessible name. Describe how to reach each action in its `altText`.
 
 ## Styling
 
-Every part takes `className` and has a `toast-*` `data-slot`, then a caller's. Toast has `data-state`, `data-urgency`, `data-tone` and `data-motion`, and empty `data-queued` and `data-paused` while waiting or paused.
-
-Pass `--rad-toast-*` tokens through `style`. Toast takes padding, gap, radius, background, color, border and shadow tokens. The viewport, fixed to the bottom inline-end corner, takes `--rad-toast-inset`, `--rad-toast-width` and `--rad-toast-z-index`.
+Use `components.toast` or `--rad-toast-*` variables for theme overrides. Each rendered part accepts `className`, `style`, and `ref`.
 
 ## API
 
-| ToastProvider prop | Type      | Default |
-| ------------------ | --------- | ------- |
-| duration           | number    | 0       |
-| children           | ReactNode | None    |
-
-| ToastViewport prop           | Type                                        | Default         |
-| ---------------------------- | ------------------------------------------- | --------------- |
-| hotkey                       | boolean                                     | true            |
-| aria-label / aria-labelledby | string; one is required                     | None            |
-| style                        | ThemeStyle                                  | None            |
-| Native section props         | Except role, tabIndex and aria-keyshortcuts | Native defaults |
-
-| Toast prop                 | Type                                                  | Default           |
-| -------------------------- | ----------------------------------------------------- | ----------------- |
-| open / defaultOpen         | boolean; exclusive owner                              | false             |
-| onOpenChange               | (open: boolean) => void                               | None              |
-| duration                   | number of milliseconds, 0 to 2147483647               | Provider duration |
-| tone                       | neutral / accent / warning / danger                   | neutral           |
-| announce                   | polite / assertive / off                              | polite            |
-| announcement               | string                                                | Derived           |
-| motion                     | inherit / off                                         | inherit           |
-| Alert and native div props | Except hidden, inert, aria-hidden, tabIndex, onSelect | Native defaults   |
-
-| ToastTitle prop | Type                  | Default         |
-| --------------- | --------------------- | --------------- |
-| level           | 1 / 2 / 3 / 4 / 5 / 6 | 2               |
-| Native h2 props | Includes className    | Native defaults |
-
-ToastDescription takes native `<p>` props.
-
-| ToastAction prop             | Type                                   | Default         |
-| ---------------------------- | -------------------------------------- | --------------- |
-| altText                      | string; required, not blank            | None            |
-| onClick                      | MouseEventHandler; runs before closing | None            |
-| variant / tone / controlSize | As [Button](/docs/button/#api)         | Button's        |
-| pending / disabled / render  | As Button                              | Button's        |
-| Button props                 | Except pressed state and aria-pressed  | Native defaults |
-
-ToastClose takes the same props as ToastAction without `altText`.
-
-Exports: `ToastProvider`, `ToastViewport`, `Toast`, `ToastTitle`, `ToastDescription`, `ToastAction`, `ToastClose`, `useToast`; types `ToastProviderProps`, `ToastViewportProps`, `ToastProps`, `ToastState`, `ToastAnnouncement`, `ToastTitleProps`, `ToastDescriptionProps`, `ToastActionProps`, `ToastCloseProps`, `ToastRenderProps`.
+| Part                                | Purpose                                                                                                                            |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `ToastProvider`                     | Owns the queue and default `duration` in milliseconds.                                                                             |
+| `ToastViewport`                     | Positions notifications. Set `hotkey={false}` to disable F8.                                                                       |
+| `Toast`                             | A notification with `tone` and `announce` (`polite`, `assertive`, or `off`). Use `announcement` to supply the spoken text.         |
+| `ToastTitle` and `ToastDescription` | The heading and supporting text.                                                                                                   |
+| `ToastAction` and `ToastClose`      | Buttons that close the toast. `ToastAction` requires `altText`. Call `event.preventDefault()` in `onClick` to keep the toast open. |
