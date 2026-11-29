@@ -121,39 +121,52 @@ test('Alert keeps static information quiet and updates mounted live feedback wit
 
 test('Toast queues repeated feedback, preserves focus, and exposes a reachable undo action', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
+    const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
     const errors = track(page)
     try {
       await capture(page, 'toast-queue', async () => {
         await page.goto(`${baseURL}/docs/toast/`)
-        const demo = page.getByRole('region', { name: 'Queued draft notifications', exact: true })
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
+        const demo = page.getByRole('region', { name: 'Save and archive a draft', exact: true })
         const save = demo.getByRole('button', { name: 'Save draft', exact: true })
-        await save.click()
-        await save.click()
-        assert.equal(await save.evaluate(node => node === document.activeElement), true)
+        const archive = demo.getByRole('button', { name: 'Archive draft', exact: true })
         const viewport = demo.getByRole('region', { name: 'Draft notifications', exact: true })
-        assert.equal(
-          await viewport.getByRole('button', { name: 'Dismiss notification', exact: true }).count(),
-          1
-        )
-        await viewport.getByRole('button', { name: 'Dismiss notification', exact: true }).click()
-        await viewport.getByRole('heading', { name: 'Draft saved', exact: true }).waitFor()
-        await viewport.getByRole('button', { name: 'Dismiss notification', exact: true }).click()
-        await demo.getByRole('button', { name: 'Archive draft', exact: true }).click()
+        const saved = viewport.getByRole('heading', { name: 'Draft saved', exact: true })
+        const archived = viewport.getByRole('heading', { name: 'Draft archived', exact: true })
+        const dismiss = viewport.getByRole('button', { name: 'Dismiss', exact: true })
+        const undo = viewport.getByRole('button', { name: 'Undo archive', exact: true })
+
+        await save.and(page.locator(':enabled')).waitFor()
+        assert.equal(await page.locator('.demo-stage').count(), 1)
+        await save.press('Enter')
+        await saved.waitFor()
+        await save.press('Enter')
+        await archive.press('Enter')
+        assert.equal(await archive.evaluate(node => node === document.activeElement), true)
+        await viewport.locator('[data-queued][inert]').nth(1).waitFor({ state: 'attached' })
+        assert.equal(await dismiss.count(), 1)
+        assert.equal(await undo.count(), 0)
+
+        await dismiss.click()
+        await saved.waitFor()
+        await dismiss.click()
+        await archived.waitFor()
+        await archive.focus()
         await page.keyboard.press('F8')
         await page.keyboard.press('Tab')
-        const undo = viewport.getByRole('button', { name: 'Undo archive', exact: true })
         assert.equal(await undo.evaluate(node => node === document.activeElement), true)
         await page.keyboard.press('Enter')
-        await demo
-          .getByText('Draft: active. Saved locally. Notifications: 0.', { exact: true })
-          .waitFor()
+        await demo.getByText('Draft is active.', { exact: true }).waitFor()
+        await archived.waitFor({ state: 'hidden' })
+        assert.equal(await archive.evaluate(node => node === document.activeElement), true)
+
+        await archive.press('Enter')
+        await archived.waitFor()
         await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
+        await demo.getByText('Draft is active.', { exact: true }).waitFor()
+        await archived.waitFor({ state: 'hidden' })
+        await demo.getByText('View source', { exact: true }).click()
         await demo
-          .getByText('Draft: active. Not saved yet. Notifications: 0.', { exact: true })
+          .getByRole('button', { name: 'Copy toast/ToastExample.tsx', exact: true })
           .waitFor()
         assert.deepEqual(errors, [])
       })
