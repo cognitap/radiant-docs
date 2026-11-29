@@ -1,32 +1,17 @@
 import { Demo } from './demo/Demo'
-import { MeterPlayground } from '@/examples/meter/MeterPlayground'
+import { DemoPreview } from './demo/DemoFrame'
+import { MeterExample } from '@/examples/meter/MeterExample'
+
 export function MeterDemo() {
   return (
     <Demo
-      title="Manage recording storage"
-      files={['meter/MeterExample.tsx']}
+      title="Storage usage"
+      files={['meter/MeterExample.tsx', 'profile/useHydrated.ts']}
+      reset={false}
     >
-      <MeterPlayground task="storage" />
-    </Demo>
-  )
-}
-export function MeterRecorderDemo() {
-  return (
-    <Demo
-      title="Choose a recorder"
-      files={['meter/MeterExample.tsx']}
-    >
-      <MeterPlayground task="recorder" />
-    </Demo>
-  )
-}
-export function MeterRoomDemo() {
-  return (
-    <Demo
-      title="Choose a study room"
-      files={['meter/MeterExample.tsx']}
-    >
-      <MeterPlayground task="room" />
+      <DemoPreview>
+        <MeterExample />
+      </DemoPreview>
     </Demo>
   )
 }
