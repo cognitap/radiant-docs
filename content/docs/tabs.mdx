@@ -1,140 +1,41 @@
 ---
 title: Tabs
-description: Show one of several related panels at a time, with a tab list to switch between them.
+description: Switch between panels on the same page.
 ---
 
-import {
-  TabsAccountDemo,
-  TabsDemo,
-  TabsReportsDemo,
-  TabsStagesDemo
-} from '../../components/TabsDemo'
+import { TabsDemo } from '../../components/TabsDemo'
 
 <TabsDemo />
 
 ## Usage
 
-Give each TabsTrigger and its TabsContent the same string `value`, and name the list. Use [Accordion](/docs/accordion/) for sections people read in sequence or open together, [ToggleGroup](/docs/toggle-group/) or [RadioGroup](/docs/radio-group/) to pick a value rather than switch panels, and [NavLink](/docs/nav-link/) for items that go to other pages.
-
-```tsx
-<Tabs defaultValue="overview">
-  <TabsList aria-label="Project sections">
-    <TabsTrigger value="overview">Overview</TabsTrigger>
-    <TabsTrigger value="activity">Activity</TabsTrigger>
-  </TabsList>
-  <TabsContent value="overview">Project details</TabsContent>
-  <TabsContent value="activity">Recent changes</TabsContent>
-</Tabs>
-```
-
-## Examples
-
-### Load reports on demand
-
-With `activationMode="manual"`, arrow keys only move focus. Click, Enter or Space selects, so a panel that loads data runs once per choice.
-
-<TabsReportsDemo />
-
-### Put the list beside the panels
-
-<TabsAccountDemo />
-
-### Scroll a long tab list
-
-A horizontal list scrolls when its tabs overflow and fades the edge that hides more tabs. Selecting, focusing or arrowing to a tab scrolls only the list to bring it into view.
-
-<TabsStagesDemo />
+Give each `TabsTrigger` and its `TabsContent` the same unique `value`. Use [Accordion](/docs/accordion/) to show several sections at once and [NavLink](/docs/nav-link/) to navigate between pages.
 
 ## State
 
-Use `defaultValue`, or `value` with `onValueChange`. One is required, and passing both throws. Values are strings, and Tabs always has a selected tab. `onValueChange` fires only for user requests; a controlled owner can refuse one by keeping `value`. Do not switch owners after mount.
-
-```tsx
-const [section, setSection] = useState('general')
-
-<Tabs value={section} onValueChange={setSection}>…</Tabs>
-```
-
-Hidden panels unmount their children. Set `keepMounted` on a panel to keep its state and let its fields submit while hidden, as the workspace form does. Tabs submits no value itself, and form reset leaves the selected tab unchanged.
-
-`useTabs()` returns the current `TabsState` inside Tabs and `null` outside.
+Set `defaultValue` for the initial tab or use `value` with `onValueChange` to control selection. Set `keepMounted` on a panel to preserve its local state while hidden.
 
 ## Accessibility
 
-TabsList has `role="tablist"` and needs `aria-label` or `aria-labelledby`. Each trigger is a native `button` with `role="tab"`, named by its text. Panels have `role="tabpanel"` and are labelled by their tab. Tabs generates the IDs, and they match between server and client.
+Name the list with `aria-label` or `aria-labelledby`. Arrow keys move between enabled tabs in reading order. Vertical lists use Up and Down. Home and End move to the first and last enabled tabs.
 
-| Key                      | Behavior                                                            |
-| ------------------------ | ------------------------------------------------------------------- |
-| Tab                      | Enters the list on the selected tab; the next Tab goes to the panel |
-| Arrow Right / Arrow Left | Next / previous enabled tab when horizontal; reversed in RTL        |
-| Arrow Down / Arrow Up    | Next / previous enabled tab when vertical                           |
-| Home / End               | First / last enabled tab                                            |
-| Enter / Space            | Selects the focused tab; needed with manual activation              |
-
-Arrows wrap unless `loop={false}`. In automatic mode, moving focus selects the tab. Disabled tabs are skipped. Panels take `tabIndex={0}`; use `-1` when the panel starts with a focusable control.
+By default, moving focus selects the tab. Use `activationMode="manual"` for panels that load on demand. Enter or Space then selects the focused tab.
 
 ## Motion
 
-Nothing animates. Triggers render Button with motion off, and panels switch instantly.
+Drag or swipe a crowded tab strip to see more tabs. Keyboard navigation scrolls the focused tab into view and respects reduced motion.
 
 ## Styling
 
-Every part takes `className` and `style`, which accepts `--rad-tabs-*` variables. `components.tabs` holds theme keys; `triggerActiveBackground`, `triggerActiveColor` and `triggerActiveBorder` style the selected tab.
-
-| Part        | `data-slot`           | Data attributes                                                                         |
-| ----------- | --------------------- | --------------------------------------------------------------------------------------- |
-| Tabs        | `tabs`                | `data-orientation`, `data-control-size`, `data-disabled`                                |
-| TabsList    | `tabs-list`           | `data-orientation`                                                                      |
-| TabsTrigger | `button tabs-trigger` | `data-selected`, `data-disabled`, `data-value`, `data-orientation`, `data-control-size` |
-| TabsContent | `tabs-content`        | `data-value`, `data-orientation`                                                        |
-
-The selected trigger has `data-selected`. Target the visible panel with `[role=tabpanel]:not([hidden])`.
+The list and panels share the same corners. Selected tabs have a soft accent and keyboard focus adds an outline. Set `components.tabs` in your [theme](/docs/foundations/theming/) to style these parts.
 
 ## API
 
-### Tabs
+| Part          | Use                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| `Tabs`        | Owns selection. Sets `orientation`, shared `controlSize`, and `disabled`. Arrows wrap unless `loop={false}`.  |
+| `TabsList`    | Holds the triggers and takes the accessible name.                                                             |
+| `TabsTrigger` | Selects its `value`. Takes `disabled`, `controlSize`, and `render` for a custom [Button](/docs/button/) host. |
+| `TabsContent` | Shows the panel with the matching `value`. The panel's `tabIndex` defaults to `0`.                            |
 
-| Prop              | Type                                              | Default    |
-| ----------------- | ------------------------------------------------- | ---------- |
-| value             | string; controlled selection                      | None       |
-| defaultValue      | string; uncontrolled initial selection            | None       |
-| onValueChange     | (value: string) => void                           | None       |
-| orientation       | horizontal / vertical                             | horizontal |
-| activationMode    | automatic / manual                                | automatic  |
-| loop              | boolean; arrows wrap at the ends                  | true       |
-| disabled          | boolean; disables every tab                       | false      |
-| controlSize       | small / medium / large                            | medium     |
-| className / style | string / ThemeStyle                               | None       |
-| Other props       | Native div props except defaultValue and onChange | Native     |
-
-### TabsList
-
-| Prop                         | Type                                                        | Default  |
-| ---------------------------- | ----------------------------------------------------------- | -------- |
-| aria-label / aria-labelledby | string; accessible name                                     | Required |
-| className / style            | string / ThemeStyle                                         | None     |
-| Other props                  | Native div props except role, aria-orientation and tabIndex | Native   |
-
-### TabsTrigger
-
-| Prop              | Type                                                                        | Default       |
-| ----------------- | --------------------------------------------------------------------------- | ------------- |
-| value             | string; matches a TabsContent                                               | Required      |
-| disabled          | boolean                                                                     | false         |
-| controlSize       | small / medium / large                                                      | From Tabs     |
-| render            | (props: TabsRenderProps) => ReactElement                                    | Native button |
-| className / style | string / ThemeStyle                                                         | None          |
-| ref               | `Ref<HTMLButtonElement>`                                                    | None          |
-| Other props       | [Button](/docs/button/) props except selection, ARIA and presentation props | Native        |
-
-### TabsContent
-
-| Prop              | Type                                                           | Default  |
-| ----------------- | -------------------------------------------------------------- | -------- |
-| value             | string; the tab this panel belongs to                          | Required |
-| keepMounted       | boolean; keep children mounted while hidden                    | false    |
-| tabIndex          | number                                                         | 0        |
-| className / style | string / ThemeStyle                                            | None     |
-| Other props       | Native div props except id, role, hidden, inert and ARIA links | Native   |
-
-Exports: `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`, `useTabs`, `TabsProps`, `TabsListProps`, `TabsTriggerProps`, `TabsContentProps`, `TabsRenderProps`, `TabsState`.
+Use `useTabs()` inside Tabs to read the selected `value` or request another tab with `setValue(value)`.
