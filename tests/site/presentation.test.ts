@@ -784,7 +784,7 @@ test('ContextMenu exposes visible alternatives and supports pointer, keyboard an
 
 test('Menu docs demonstrate checkable state and nested destination commands', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
+    const page = await browser.newPage({ viewport: { width: 320, height: 920 } }),
       errors = track(page)
     try {
       await capture(page, 'menu-nested-commands', async () => {
@@ -792,16 +792,16 @@ test('Menu docs demonstrate checkable state and nested destination commands', as
         await page.waitForFunction(
           () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
         )
-        const demo = page.getByRole('region', { name: 'Export a report', exact: true })
-        await demo.getByRole('button', { name: 'Export report', exact: true }).click()
-        await demo.getByRole('menuitemradio', { name: 'CSV', exact: true }).click()
-        await demo.getByRole('menuitem', { name: 'Save to', exact: true }).click()
-        await demo.getByRole('menuitem', { name: 'Shared drives', exact: true }).click()
-        await demo.getByRole('menuitem', { name: 'Design team', exact: true }).click()
-        assert.match(
-          await demo.locator('.demo-canvas output[aria-live="polite"]').innerText(),
-          /CSV.*Design team/i
-        )
+        const demo = page.getByRole('region', { name: 'Manage project files', exact: true })
+        const trigger = demo.getByRole('button', { name: 'File actions', exact: true })
+        await trigger.click()
+        const pin = demo.getByRole('menuitemcheckbox', { name: 'Pin file', exact: true })
+        await pin.click()
+        assert.equal(await pin.getAttribute('aria-checked'), 'true')
+        await demo.getByRole('menuitem', { name: 'Move to', exact: true }).click()
+        await demo.getByRole('menuitem', { name: 'Design', exact: true }).click()
+        await demo.getByText('Moved to Design.', { exact: true }).waitFor()
+        assert.equal(await trigger.getAttribute('aria-expanded'), 'false')
         assert.deepEqual(errors, [])
       })
     } finally {
