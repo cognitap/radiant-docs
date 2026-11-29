@@ -1,96 +1,44 @@
 ---
 title: FileInput
-description: A native file input with a button to choose files and the chosen names beside it.
+description: Choose one or more files to attach to a form.
 ---
 
-import {
-  FileInputDemo,
-  FileInputRecordingsDemo,
-  FileInputConsentDemo
-} from '../../components/FileInputDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { FileInputExample } from '../../examples/fileinput/FileInputExample'
 
-<FileInputDemo />
+<Demo
+  title="Attach files"
+  files={['fileinput/FileInputExample.tsx']}
+>
+  <DemoControls />
+  <DemoPreview>
+    <FileInputExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Use FileInput to attach one or more files to a form. The browser's own file input stays the single control, so the picker, drag and drop, validation and form submission are native. Use [Input](/docs/input/) for text.
-
-```tsx
-<Field
-  label="Study protocol"
-  description="A PDF or Word document."
->
-  <FileInput
-    name="protocol"
-    accept=".pdf,.doc,.docx"
-  />
-</Field>
-```
-
-## Examples
-
-### Attach several files
-
-Add `multiple`. The names list in the order the browser reports them. `chooseLabel` and `emptyText` replace the default text, and `parts` styles the button and names.
-
-<FileInputRecordingsDemo />
-
-### Clear after upload
-
-Read the file from `FormData` on submit, then call `form.reset()` to clear the input and its names.
-
-<FileInputConsentDemo />
+Use FileInput for the native file chooser. Use [Dropzone](/docs/dropzone/) for a dedicated drop area.
 
 ## State
 
-FileInput has no `value` or `defaultValue`, because browsers only let a person choose files. Read them from `event.currentTarget.files` in `onChange`, or from `FormData` on submit. `accept` filters the picker but does not validate, so check the type and size of each file yourself.
-
-The names beside the button update on change and when the owning form resets, including a form linked with `form`. A reset that a listener cancels keeps them. Setting `input.value = ''` in code clears the files but not the names, so clear with `form.reset()` or remount with a new `key`. Without `name`, the form submits nothing.
+Read selected files from `event.currentTarget.files` or submit the named field with `FormData`. Call `form.reset()` to clear the selection and displayed names. The chooser uses `accept` as a hint. Validate type and size separately.
 
 ## Accessibility
 
-The native input is the only keyboard stop, the form control and the `ref` target. It takes the label, description, error and required state from [Field](/docs/field/), or a name from `aria-label` or `aria-labelledby`. The browser announces the chosen files. The visible button has `aria-hidden` and `tabIndex={-1}`, and the names are hidden too.
-
-| Key             | Behavior                        |
-| --------------- | ------------------------------- |
-| Tab / Shift+Tab | Move focus in and out           |
-| Enter / Space   | Open the browser's file chooser |
-
-Testing Library's `userEvent.upload` assigns `files` directly. Check `FormData` and reset in a real browser.
-
-## Motion
-
-The button presses like any [Button](/docs/button/#motion). Nothing else animates.
+Name the input with [Field](/docs/field/), `aria-label` or `aria-labelledby`. Tab reaches one native input. Enter and Space open the picker.
 
 ## Styling
 
-`className`, `style` and `ref` reach the native input, which is invisible; a caller's `data-slot` follows `file-input`. Style what people see through `parts`. Put width, gap and theme variables on `parts.wrapper`.
-
-| Part    | `data-slot`                 | Part key  |
-| ------- | --------------------------- | --------- |
-| Wrapper | `file-input-wrapper`        | `wrapper` |
-| Input   | `file-input`                | None      |
-| Button  | `button file-input-trigger` | `trigger` |
-| Names   | `file-input-files`          | `files`   |
-
-`components.fileInput.gap` or `--rad-file-input-gap` sets the space between the button and the names. The button takes its size from `controlSize`. The input also has `data-control-size`, and an empty `data-invalid` when invalid, which colors the button border.
+`className`, `style` and `ref` target the native input. Style the visible control with `parts.wrapper`, `parts.trigger` and `parts.files`.
 
 ## API
 
-### FileInput
-
-| Prop                                             | Type                                                              | Default                                   |
-| ------------------------------------------------ | ----------------------------------------------------------------- | ----------------------------------------- |
-| onChange                                         | Native input change handler                                       | None                                      |
-| multiple                                         | boolean                                                           | false                                     |
-| accept                                           | string; filters the picker                                        | None                                      |
-| chooseLabel                                      | string; the button text                                           | `'Choose file'` or `'Choose files'`       |
-| emptyText                                        | string; shown while nothing is chosen                             | `'No file chosen'` or `'No files chosen'` |
-| controlSize                                      | small / medium / large                                            | medium                                    |
-| parts                                            | `{ wrapper?: PartStyle; trigger?: PartStyle; files?: PartStyle }` | None                                      |
-| name / form / required / disabled / aria-invalid | Native; Field supplies them when wrapped                          | None                                      |
-| className / style                                | string / ThemeStyle; the input                                    | None                                      |
-| ref                                              | `Ref<HTMLInputElement>`                                           | None                                      |
-| Native input attributes                          | Except `type`, `value`, `defaultValue`, `readOnly` and `children` | Native                                    |
-
-Exports: `FileInput`, `FileInputProps`.
+| Prop                                   | Purpose                                      |
+| -------------------------------------- | -------------------------------------------- |
+| `multiple`, `accept`                   | Allow several files and filter the chooser   |
+| `chooseLabel`, `emptyText`             | Override the chooser label and empty message |
+| `onChange`                             | Native change handler                        |
+| `name`, `form`, `required`, `disabled` | Native form behavior                         |
+| `controlSize`                          | `small`, `medium` (default), or `large`      |
