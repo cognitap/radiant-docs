@@ -972,7 +972,7 @@ test('Drawer keeps keyboard snap sizes, non-modal scrolling and controlled nativ
   })
 })
 
-test('Array fields submit committed values and retain controlled removals', async () => {
+test('Array fields submit committed values and restore focus after removal', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage(),
       errors = track(page)
@@ -983,22 +983,25 @@ test('Array fields submit committed values and retain controlled removals', asyn
           () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
         )
         const reviewers = page.getByRole('region', {
-          name: 'Assign project reviewers',
+          name: 'Choose reviewers',
           exact: true
         })
-        const input = reviewers.getByRole('combobox', { name: 'Project reviewers', exact: true })
+        assert.equal(await page.locator('.demo-stage').count(), 1)
+        const input = reviewers.getByRole('combobox', { name: 'Reviewers', exact: true })
         await input.fill('Sam')
         await reviewers.getByRole('option', { name: 'Sam Novak', exact: true }).waitFor()
         await page.keyboard.press('ArrowDown')
         await page.keyboard.press('Enter')
-        await reviewers.getByRole('button', { name: 'Save reviewers', exact: true }).click()
-        assert.match(await reviewers.getByRole('status').last().innerText(), /ana, sam/)
-        const lead = page.getByRole('region', { name: 'Keep the lead reviewer', exact: true })
-        await lead.getByRole('button', { name: 'Remove Ana Petrescu', exact: true }).click()
-        assert.equal(
-          await lead.getByRole('button', { name: 'Remove Ana Petrescu', exact: true }).count(),
-          1
-        )
+        await input.press('Escape')
+        const save = reviewers.getByRole('button', { name: 'Save reviewers', exact: true })
+        await save.click()
+        await reviewers.getByText('Saved Ana Petrescu, Sam Novak.', { exact: true }).waitFor()
+        const remove = reviewers.getByRole('button', { name: 'Remove Ana Petrescu', exact: true })
+        await remove.click()
+        await remove.waitFor({ state: 'detached' })
+        assert.equal(await input.evaluate(node => node === document.activeElement), true)
+        await save.click()
+        await reviewers.getByText('Saved Sam Novak.', { exact: true }).waitFor()
         await page.goto(`${baseURL}/docs/tags-input/`)
         await page.waitForFunction(
           () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
