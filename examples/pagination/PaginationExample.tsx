@@ -16,7 +16,7 @@ export function PaginationExample() {
     if (fromBoundary && (next === 1 || next === records.length)) numbered.current.get(next)?.focus()
   }
   return (
-    <div style={{ width: '32rem', maxWidth: '100%' }}>
+    <div style={{ width: '100%', maxWidth: '32rem', minWidth: 0 }}>
       <output
         aria-label="Record page"
         aria-live="polite"

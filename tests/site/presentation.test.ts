@@ -212,6 +212,11 @@ test('Pagination actions update local records, preserve current page and expose 
           await demo.getByRole('status', { name: 'Record page', exact: true }).textContent(),
           'Page 1 of 3'
         )
+        await page.setViewportSize({ width: 360, height: 800 })
+        assert.equal(
+          await nav.evaluate(node => node.getBoundingClientRect().right <= window.innerWidth),
+          true
+        )
         assert.deepEqual(errors, [])
       })
     } finally {
