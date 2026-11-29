@@ -13,7 +13,6 @@ export function AppointmentTime() {
         event.preventDefault()
         setSubmitted(String(new FormData(event.currentTarget).get('start')))
       }}
-      onReset={() => setSubmitted('')}
     >
       <Field
         label="Appointment time"
@@ -27,18 +26,9 @@ export function AppointmentTime() {
           min="09:00"
           max="22:00"
           step={900}
-          style={{ '--rad-time-input-period-indicator-color': 'var(--rad-color-accent)' }}
         />
       </Field>
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit">Confirm appointment</Button>
-        <Button
-          type="reset"
-          variant="outline"
-        >
-          Reset time
-        </Button>
-      </div>
+      <Button type="submit">Confirm time</Button>
       <output aria-live="polite">{submitted && `Submitted ${submitted}`}</output>
     </form>
   )
