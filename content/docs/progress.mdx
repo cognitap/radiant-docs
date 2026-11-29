@@ -1,104 +1,37 @@
 ---
 title: Progress
-description: Show how far a task has got with a native progress bar.
+description: Show how far a task has progressed.
 ---
 
-import {
-  ProgressDemo,
-  ProgressImportDemo,
-  ProgressRecorderDemo,
-  ProgressUploadDemo
-} from '../../components/ProgressDemo'
+import { ProgressDemo } from '../../components/ProgressDemo'
 
 <ProgressDemo />
 
 ## Usage
 
-Use Progress for a task advancing toward completion, such as an export or upload. Use [Meter](/docs/meter/) for a measured level in a known range, such as storage or battery. Use [Spinner](/docs/spinner/) for a short wait with no amount and [Skeleton](/docs/skeleton/) for content loading in place.
-
-```tsx
-<label htmlFor="export">Export progress</label>
-<Progress id="export" value={40} />
-<p>40 of 100 items prepared.</p>
-```
-
-## Examples
-
-### Wait for a recorder
-
-Omit `value` or pass `null` while the remaining work is unknown.
-
-<ProgressRecorderDemo />
-
-### Import a study in steps
-
-`aria-valuetext` replaces the announced percentage with the current phase.
-
-<ProgressImportDemo />
-
-### Upload study files
-
-The bar stays indeterminate while preparing, then advances one step per file. One status message announces completion.
-
-<ProgressUploadDemo />
+Use [Meter](/docs/meter/) for a measured level such as storage used, [Spinner](/docs/spinner/) for a short wait, or [Skeleton](/docs/skeleton/) for a known loading layout.
 
 ## State
 
-Progress is read-only. The caller owns `value`; there is no `defaultValue` and no change callback. It is not a form control and submits nothing.
-
-The minimum is always zero. `max` must be finite and positive. A numeric `value` must be finite and between zero and `max`. Invalid values throw a RangeError. `0` means known progress with no work done.
+Pass `value` from zero to `max`. Omit it or pass `null` while progress is unknown.
 
 ## Accessibility
 
-The native element has the progressbar role. Name it with a `<label htmlFor>`, `aria-label` or `aria-labelledby`; Radiant documents this but does not enforce it. Screen readers announce a percentage unless you set `aria-valuetext`. The fallback content is `aria-valuetext` when given, else "value of max". It is not an accessible name.
-
-Progress adds no live region. Announce milestones such as completion or failure with your own status element, not every update. Set `aria-busy` on the region whose content is changing.
-
-| Key             | Behavior                                 |
-| --------------- | ---------------------------------------- |
-| Tab / Shift+Tab | Skip the bar, which is not focusable     |
-| Arrow keys      | No adjustment; the caller owns the value |
+Name the bar with a native `<label>`, `aria-label`, or `aria-labelledby`. Set `aria-busy` on the region being updated and announce completion or failure in a separate status element.
 
 ## Motion
 
-Nothing moves. The indeterminate state is a static striped track with a dashed border, so it reads the same with reduced motion.
+Indeterminate progress uses a static striped track and a dashed border.
 
 ## Styling
 
-Progress renders one `<progress data-slot="progress">`. `className`, `style` and `ref` target it, and a caller `data-slot` is joined after `progress`. `data-state` is `indeterminate`, `loading` or `complete`; complete means `value` equals `max`. `:indeterminate` also matches with no value.
-
-Override `--rad-progress-*` variables in `style` or `components.progress` in a theme:
-
-```tsx
-<Progress
-  aria-label="Upload progress"
-  value={3}
-  max={5}
-  style={{
-    '--rad-progress-height': '1rem',
-    '--rad-progress-radius': '.25rem',
-    '--rad-progress-indicator-color': 'var(--rad-color-warning)'
-  }}
-/>
-```
-
-Variables cover height, radius, border width, style and color, track color and indicator color. Forced colors use Canvas, CanvasText and Highlight.
+Use `--rad-progress-height`, `--rad-progress-track-color`, and `--rad-progress-indicator-color` for local styling, or `components.progress` for theme overrides.
 
 ## API
 
-### Progress
-
-| Prop                         | Type                        | Default              |
-| ---------------------------- | --------------------------- | -------------------- |
-| value                        | number / null; 0 to max     | None; indeterminate  |
-| max                          | number; finite and positive | 100                  |
-| aria-valuetext               | string                      | None; the percentage |
-| aria-label / aria-labelledby | string                      | None; or a `<label>` |
-| className / style            | string / ThemeStyle         | None                 |
-| data-slot                    | string                      | None; after progress |
-| ref                          | `Ref<HTMLProgressElement>`  | None                 |
-| Other props                  | Native progress attributes  | Native defaults      |
-
-Not accepted: `defaultValue`, `children`, `role` and the `aria-valuenow`, `aria-valuemin` and `aria-valuemax` attributes.
-
-Exports `Progress` and `ProgressProps`.
+| Prop                        | Purpose                                             |
+| --------------------------- | --------------------------------------------------- |
+| `value`                     | Completed amount                                    |
+| `max`                       | Positive, finite total. Defaults to 100.            |
+| `aria-valuetext`            | Announced text in place of the percentage           |
+| `className`, `style`, `ref` | Target the native `<progress data-slot="progress">` |
