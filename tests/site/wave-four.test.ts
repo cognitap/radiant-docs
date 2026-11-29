@@ -10,18 +10,21 @@ async function demo(page: Page, baseURL: string, route: string, title: string) {
   return region
 }
 
-test('Wave 4 demos submit a range and a civil date and preserve invalid rename drafts', async () => {
+test('Wave 4 demos adjust a range, submit a civil date, and preserve invalid rename drafts', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage()
     const errors = track(page)
     try {
       const range = await demo(page, baseURL, 'range-slider', 'Filter by nightly rate')
       const lower = range.getByRole('slider', { name: 'Minimum nightly rate' })
+      const upper = range.getByRole('slider', { name: 'Maximum nightly rate' })
       await lower.press('ArrowRight')
-      await range.getByRole('button', { name: 'Apply price range' }).click()
-      await range.getByText('price=65&price=180', { exact: true }).waitFor()
-      await range.getByRole('button', { name: 'Reset price range' }).click()
+      await range.getByText('$65–$180', { exact: true }).waitFor()
+      await upper.press('ArrowLeft')
+      await range.getByText('$65–$175', { exact: true }).waitFor()
+      await range.getByRole('button', { name: 'Reset preview', exact: true }).click()
       assert.equal(await lower.inputValue(), '60')
+      assert.equal(await upper.inputValue(), '180')
 
       const date = await demo(page, baseURL, 'date-field', 'Enter an invoice date')
       const day = date.locator('[data-segment=day]')
