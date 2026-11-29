@@ -1005,26 +1005,22 @@ test('Array fields submit committed values and retain controlled removals', asyn
         await page.waitForFunction(
           () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
         )
-        const topics = page.getByRole('region', { name: 'Label research notes', exact: true })
-        await topics
-          .getByRole('textbox', { name: 'Research topics', exact: true })
-          .fill('accessibility')
+        const topics = page.getByRole('region', { name: 'Add and remove tags', exact: true })
+        const draft = topics.getByRole('textbox', { name: 'Topics', exact: true })
+        await draft.fill('research')
+        await page.keyboard.press('Enter')
+        assert.equal(await draft.getAttribute('aria-invalid'), 'true')
+        assert.equal(await draft.inputValue(), 'research')
+        assert.equal(
+          await topics.getByText('This tag is already added.', { exact: true }).isVisible(),
+          true
+        )
+        await draft.fill('accessibility')
         await page.keyboard.press('Enter')
         await topics.getByRole('button', { name: 'Save topics', exact: true }).click()
         assert.match(await topics.getByRole('status').last().innerText(), /research, accessibility/)
-        const guests = page.getByRole('region', { name: 'Invite workshop guests', exact: true })
-        await guests.getByRole('textbox', { name: 'Guest emails', exact: true }).fill('unfinished')
-        await page.keyboard.press('Enter')
-        assert.equal(
-          await guests
-            .getByRole('textbox', { name: 'Guest emails', exact: true })
-            .getAttribute('aria-invalid'),
-          'true'
-        )
-        assert.equal(
-          await guests.getByText('Enter a complete email address.', { exact: true }).isVisible(),
-          true
-        )
+        await topics.getByRole('button', { name: 'Remove research', exact: true }).click()
+        assert.equal(await draft.evaluate(node => node === document.activeElement), true)
         await page.goto(`${baseURL}/docs/tag/`)
         const tags = page.getByRole('region', { name: 'Remove tags', exact: true })
         const research = tags.getByRole('button', { name: 'Remove Research', exact: true })
