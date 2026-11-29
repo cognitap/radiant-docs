@@ -1,6 +1,6 @@
 ---
 title: DateField
-description: Type a localized calendar date into a compact segmented field.
+description: Enter a date in three boxes ordered by locale.
 ---
 
 import { Demo } from '../../components/demo/Demo'
@@ -19,45 +19,29 @@ import { InvoiceDate } from '../../examples/wave-four/InvoiceDate'
 
 ## Usage
 
-Use DateField when people can type the date directly. [DatePicker](/docs/date-picker/) offers the same editor with a calendar popover.
-
-```tsx
-import { DateField, Field } from '@cognitap/radiant'
-
-export function InvoiceDate() {
-  return (
-    <Field
-      label="Invoice date"
-      required
-    >
-      <DateField
-        name="invoiceDate"
-        defaultValue="2028-02-29"
-      />
-    </Field>
-  )
-}
-```
+Use [DatePicker](/docs/date-picker/) to offer a calendar alongside typed entry.
 
 ## State
 
-Use `defaultValue` for local state or `value` with `onValueChange` for app state. The value is an ISO civil date (`YYYY-MM-DD`) or `null`. A named field submits one ISO string. Empty or invalid entry yields an empty form value. A partial, invalid or unavailable date blocks submission. Reset restores the uncontrolled default and clears a partial edit.
+A named field submits a date as `YYYY-MM-DD`. Partial, invalid or unavailable dates block submission. Reset restores the uncontrolled default.
 
 ## Accessibility
 
-Use [Field](/docs/field/), `aria-label`, or `aria-labelledby` to name the group. Segment order, names and visible digits follow [LocaleProvider](/docs/locale-provider/) or the explicit `locale`. Tab moves between segments. Completing a segment advances to the next one.
+Name the field with [Field](/docs/field/), `aria-label` or `aria-labelledby`. Order, labels and digits follow [LocaleProvider](/docs/locale-provider/) or `locale`. Hungarian (`hu-HU`) puts the year first.
+
+Left and Right move the caret. At an edge, the next press moves to the adjacent segment. Up and Down change the focused part. Tab and typing a full segment also advance focus.
 
 ## Styling
 
-Target the `date-field` slot to style the surrounding [InputGroup](/docs/input-group/). The ref targets the first segment, including when the order changes with locale.
+`className` styles the surrounding [InputGroup](/docs/input-group/). The ref targets the first segment.
 
 ## API
 
-| Prop                                               | Contract                                  |
-| -------------------------------------------------- | ----------------------------------------- |
-| `value`, `defaultValue`                            | ISO civil date or `null`                  |
-| `onValueChange`                                    | Receives the next complete date or `null` |
-| `locale`, `calendar`                               | Locale override and display calendar      |
-| `min`, `max`, `isDateDisabled`                     | ISO bounds and a date predicate           |
-| `name`, `form`, `required`, `disabled`, `readOnly` | Native form behavior                      |
-| `controlSize`, `className`                         | Presentation                              |
+| Prop                                               | Contract                                           |
+| -------------------------------------------------- | -------------------------------------------------- |
+| `value`, `defaultValue`                            | Controlled or initial date, `YYYY-MM-DD` or `null` |
+| `onValueChange`                                    | Called with a complete date or `null`              |
+| `locale`, `calendar`                               | Locale override and display calendar               |
+| `min`, `max`, `isDateDisabled`                     | ISO bounds and a date predicate                    |
+| `name`, `form`, `required`, `disabled`, `readOnly` | Native form behavior                               |
+| `controlSize`                                      | `small`, `medium` (default), or `large`            |

@@ -25,10 +25,25 @@ test('Wave 4 demos submit a range and a civil date and preserve invalid rename d
 
       const date = await demo(page, baseURL, 'date-field', 'Enter an invoice date')
       const day = date.locator('[data-segment=day]')
+      assert.equal(await date.locator('[data-slot~="date-field"]').textContent(), '')
+      assert.deepEqual(
+        await date
+          .locator('[data-segment]')
+          .evaluateAll(segments => segments.map(segment => segment.getAttribute('data-segment'))),
+        ['year', 'month', 'day']
+      )
+      assert.equal(await day.inputValue(), '31')
+      const year = date.locator('[data-segment=year]')
+      await year.focus()
+      await page.keyboard.press('ArrowRight')
+      await page.keyboard.press('ArrowLeft')
+      assert.equal(await year.evaluate(input => (input as HTMLInputElement).selectionStart), 3)
+      await page.keyboard.press('ArrowRight')
+      await page.keyboard.press('ArrowRight')
+      await page.keyboard.press('ArrowUp')
       assert.equal(await day.inputValue(), '29')
-      await day.fill('27')
-      await date.getByRole('button', { name: 'Enregistrer' }).click()
-      await date.getByText('2028-02-27', { exact: true }).waitFor()
+      await date.getByRole('button', { name: 'Mentés' }).click()
+      await date.getByText('2028-02-29', { exact: true }).waitFor()
 
       const rename = await demo(page, baseURL, 'inline-edit', 'Rename a project')
       const trigger = rename.getByRole('button', { name: 'Rename project', exact: true })
