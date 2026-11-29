@@ -239,14 +239,13 @@ test('Skeleton hides placeholder shapes and leaves meaningful loading status to 
       await capture(page, 'skeleton-loading', async () => {
         await page.goto(`${baseURL}/docs/skeleton/`)
         const demo = page.getByRole('region', { name: 'Account placeholders', exact: true })
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
         const details = demo.getByRole('region', { name: 'Account details', exact: true })
         const status = demo.getByRole('status', { name: 'Account loading status', exact: true })
         const shapes = details.locator('[data-slot~="skeleton"]')
-        assert.equal(await shapes.count(), 4)
+        assert.equal(await shapes.count(), 2)
         assert.equal(await details.getAttribute('aria-busy'), 'true')
+        assert.equal(await details.getByRole('status').count(), 0)
+        const height = await details.evaluate(node => node.getBoundingClientRect().height)
         assert.deepEqual(
           await shapes.evaluateAll(nodes =>
             nodes.map(node => ({
@@ -254,37 +253,23 @@ test('Skeleton hides placeholder shapes and leaves meaningful loading status to 
               text: node.textContent
             }))
           ),
-          Array.from({ length: 4 }, () => ({ hidden: 'true', text: '' }))
+          Array.from({ length: 2 }, () => ({ hidden: 'true', text: '' }))
         )
         await status.getByText('Loading account…', { exact: true }).waitFor()
-        await demo
-          .getByRole('checkbox', { name: 'Disable placeholder motion', exact: true })
-          .check()
-        assert.deepEqual(
-          await shapes.evaluateAll(nodes =>
-            nodes.map(node => getComputedStyle(node).animationName)
-          ),
-          ['none', 'none', 'none', 'none']
-        )
-        await demo.getByRole('button', { name: 'Simulate account loaded', exact: true }).click()
+        const show = demo.getByRole('button', { name: 'Show account', exact: true })
+        await show.click()
         await details.getByRole('heading', { name: 'Jordan Rivera', exact: true }).waitFor()
         await status.getByText('Account loaded.', { exact: true }).waitFor()
         assert.equal(await details.getAttribute('aria-busy'), 'false')
         assert.equal(await shapes.count(), 0)
+        assert.equal(await details.evaluate(node => node.getBoundingClientRect().height), height)
         const reload = demo.getByRole('button', { name: 'Reload account', exact: true })
         assert.equal(await reload.evaluate(node => node === document.activeElement), true)
         await reload.click()
         await status.getByText('Loading account…', { exact: true }).waitFor()
-        assert.equal(await shapes.count(), 4)
+        assert.equal(await shapes.count(), 2)
         assert.equal(await details.getAttribute('aria-busy'), 'true')
-        await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-        assert.equal(
-          await demo
-            .getByRole('checkbox', { name: 'Disable placeholder motion', exact: true })
-            .isChecked(),
-          false
-        )
-        assert.equal(await shapes.count(), 4)
+        assert.equal(await show.evaluate(node => node === document.activeElement), true)
         assert.deepEqual(errors, [])
       })
     } finally {
