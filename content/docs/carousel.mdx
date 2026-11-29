@@ -1,165 +1,31 @@
 ---
 title: Carousel
-description: Show one slide at a time from a short sequence, with buttons, keys and optional rotation.
+description: Browse a sequence of slides with buttons, keys, or a swipe.
 ---
 
-import { Demo } from '../../components/demo/Demo'
 import { CarouselDemo } from '../../components/CarouselDemo'
-import { CarouselPlayground } from '../../examples/carousel/CarouselPlayground'
 
 <CarouselDemo />
 
 ## Usage
 
-Use Carousel for a short sequence where one item at a time is enough. Use [Tabs](/docs/tabs/) when people pick panels by name, and [ScrollArea](/docs/scroll-area/) when they should see many items at once.
-
-```tsx
-const items = [
-  { value: 'atlas', label: 'Atlas', children: <p>Atlas onboarding</p> },
-  { value: 'harbor', label: 'Harbor', children: <p>Harbor reading</p> }
-]
-
-<Carousel aria-label="Featured studies" items={items}>
-  <CarouselViewport />
-  <CarouselPrevious>Previous</CarouselPrevious>
-  <CarouselNext>Next</CarouselNext>
-  <CarouselIndicators />
-</Carousel>
-```
-
-Keep essential content reachable without waiting for slides to advance.
-
-## Examples
-
-### Keep drafts in slides
-
-<Demo
-  title="Prepare research notes"
-  files={['carousel/CarouselExample.tsx']}
->
-  <CarouselPlayground task="notes" />
-</Demo>
-
-### Rotate highlights
-
-<Demo
-  title="Rotate study highlights"
-  files={['carousel/CarouselExample.tsx']}
->
-  <CarouselPlayground task="highlights" />
-</Demo>
-
-### Refuse a change
-
-<Demo
-  title="Compare research rounds"
-  files={['carousel/CarouselExample.tsx']}
->
-  <CarouselPlayground task="compare" />
-</Demo>
-
-## State
-
-Pass `defaultValue`, or `value` with `onValueChange(value)`. The value is an item key or null, and starts at the first item. A controlled owner may refuse a request. Unknown values and empty or repeated keys throw.
-
-Slides scroll natively; mouse and pen can also drag them. Slides stay mounted, so drafts survive, and unselected slides are inert.
-
-Carousel has no form value, and form reset leaves the selection alone. Reset with `setValue` from `useCarousel()`.
-
-`autoPlay` starts rotation, every `interval` milliseconds. Hover, focus inside, a hidden page and reduced motion pause it. Buttons, indicators and keys stop it. Render CarouselAutoPlay whenever slides rotate. Its text names the next action, from `playLabel` and `pauseLabel`.
+Give each slide a unique `value`. Use [Tabs](/docs/tabs/) when people need to pick panels by name. Slides stay mounted, so fields keep their values when people move between slides.
 
 ## Accessibility
 
-Carousel is a `section` that requires `aria-label` or `aria-labelledby` and throws without one. The viewport takes that name unless given its own. Each slide announces its label and position; `slideLabel` sets the position text.
+Name the carousel with `aria-label` or `aria-labelledby`. With the viewport focused, use the arrow keys to move, or Home and End to jump to the first and last slides.
 
-Previous and Next are Buttons, disabled at the ends. `indicatorLabel` names each indicator, and the current one has `aria-current`. CarouselAutoPlay has no `aria-pressed`; its text says what a press does. Position changes are announced, except while rotation is on.
-
-| Key                | Behavior                                            |
-| ------------------ | --------------------------------------------------- |
-| Arrow Left / Right | Select the slide in that direction, also in RTL     |
-| Home / End         | Select the first or last slide                      |
-| Tab                | Reach the viewport, then the controls inside slides |
-
-Keys act only when the viewport itself has focus.
-
-## Motion
-
-Slides scroll smoothly, and jump instead under reduced motion, which also pauses rotation. Leave `autoPlay` off, or render CarouselAutoPlay, so people can stop it.
-
-## Styling
-
-| Part       | `data-slot` and attributes                                   |
-| ---------- | ------------------------------------------------------------ |
-| Root       | `carousel` section; `data-playing` while rotating            |
-| Viewport   | `carousel-viewport` div; `data-dragging` during a mouse drag |
-| Slide      | `carousel-slide` div; `data-selected`, `inert`               |
-| Previous   | `carousel-previous` Button                                   |
-| Next       | `carousel-next` Button                                       |
-| Indicators | `carousel-indicators` div of Buttons with `data-selected`    |
-| AutoPlay   | `carousel-auto-play` Button                                  |
-| Theme      | `components.carousel`: `gap`, `slideGap`, `radius`           |
-
-`className`, `style` and `ref` reach each part's element. The theme keys set `--rad-carousel-gap` (`1rem`), `--rad-carousel-slide-gap` (`0px`) and `--rad-carousel-radius` (`0.75rem`). Give indicators the `controlSize` of the buttons beside them.
+If you enable rotation, include `CarouselAutoPlay`. Rotation pauses while the carousel has focus or the pointer is over it, and when reduced motion is on. The slide buttons and keys stop rotation. Keep essential content reachable without waiting.
 
 ## API
 
-### Carousel
-
-| Prop                         | Type / default                                            |
-| ---------------------------- | --------------------------------------------------------- |
-| aria-label / aria-labelledby | string; one is required                                   |
-| items                        | readonly CarouselItem[]; required                         |
-| value / defaultValue         | string \| null; one owner; first item                     |
-| onValueChange                | (value: string \| null) → void                            |
-| autoPlay                     | boolean; false                                            |
-| interval                     | number, at least 1000; 5000                               |
-| slideLabel                   | (index, count) → string; `` `${index + 1} of ${count}` `` |
-| className / style            | string / ThemeStyle                                       |
-| Other props                  | Native section props except `role`                        |
-
-CarouselItem is `{ value: string; label?: string; children: ReactNode }`.
-
-### CarouselViewport
-
-| Prop        | Type / default                                               |
-| ----------- | ------------------------------------------------------------ |
-| Other props | Native div props except `children`, `id`, `role`, `tabIndex` |
-
-### CarouselPrevious / CarouselNext
-
-| Prop        | Type / default                                     |
-| ----------- | -------------------------------------------------- |
-| onClick     | Runs first; `preventDefault()` skips navigation    |
-| Other props | CarouselActionProps: Button props except `pressed` |
-
-### CarouselIndicators
-
-| Prop           | Type / default                                                       |
-| -------------- | -------------------------------------------------------------------- |
-| indicatorLabel | (index, count) → string; `` `Show slide ${index + 1} of ${count}` `` |
-| controlSize    | small / medium / large; medium                                       |
-| Other props    | Native div props except `children`                                   |
-
-### CarouselAutoPlay
-
-| Prop        | Type / default                                                             |
-| ----------- | -------------------------------------------------------------------------- |
-| playLabel   | string; `'Play slides'`                                                    |
-| pauseLabel  | string; `'Pause slides'`                                                   |
-| onClick     | Runs first; `preventDefault()` keeps the current state                     |
-| Other props | Button props except `children`, `aria-label`, `aria-labelledby`, `pressed` |
-
-An empty label throws.
-
-### useCarousel()
-
-Returns `null` outside a Carousel, otherwise CarouselState.
-
-| Member   | Type                                   |
-| -------- | -------------------------------------- |
-| value    | string \| null                         |
-| index    | number; −1 when nothing is selected    |
-| count    | number                                 |
-| setValue | (value: string) → void; stops rotation |
-
-Exports: `Carousel`, `CarouselViewport`, `CarouselPrevious`, `CarouselNext`, `CarouselIndicators`, `CarouselAutoPlay`, `useCarousel`, `CarouselProps`, `CarouselItem`, `CarouselState`, `CarouselViewportProps`, `CarouselActionProps`, `CarouselIndicatorsProps`, `CarouselAutoPlayProps`.
+| Part or prop                               | Use                                                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `Carousel`                                 | Takes `items` with a `value`, optional `label`, and `children` for each slide.        |
+| `defaultValue` / `value` / `onValueChange` | Choose the initial slide or manage selection. The first slide is selected by default. |
+| `autoPlay` / `interval`                    | Start rotation on mount. The interval defaults to 5,000 ms.                           |
+| `CarouselViewport`                         | Renders the slides in a scrollable viewport.                                          |
+| `CarouselPrevious` / `CarouselNext`        | Move one slide at a time. Disabled at the ends.                                       |
+| `CarouselIndicators`                       | Jump to a slide. Use `indicatorLabel` to customize the labels.                        |
+| `CarouselAutoPlay`                         | Starts or pauses rotation. Takes `playLabel` and `pauseLabel`.                        |
+| `useCarousel()`                            | Read the current `value` or `index`, or select a slide with `setValue`.               |
