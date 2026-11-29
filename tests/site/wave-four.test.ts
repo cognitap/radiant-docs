@@ -61,12 +61,23 @@ test('Selection controls recipe submits template and repeated reviewer keys', as
         'Choose a project template'
       )
       const list = templates.getByRole('listbox', { name: 'Project template' })
+      const submit = templates.getByRole('button', { name: 'Use template' })
+      await submit.click()
+      await list.and(page.locator('[aria-invalid="true"]')).waitFor()
+      assert.equal(await list.evaluate(element => element === document.activeElement), true)
       await list.press('End')
       await list.press('Enter')
-      await templates.getByRole('button', { name: 'Use template' }).click()
-      await templates.getByText('template=launch', { exact: true }).waitFor()
-      await templates.getByRole('button', { name: 'Reset choice' }).click()
-      await list.getByRole('option', { name: 'Research notes', selected: true }).waitFor()
+      await submit.click()
+      await templates.getByText('Selected: Product launch.', { exact: true }).waitFor()
+      assert.equal(
+        await list.evaluate(element => new FormData(element.closest('form')!).get('template')),
+        'launch'
+      )
+      await templates.locator('.demo-reset').click()
+      await templates.getByText('Selected: Product launch.', { exact: true }).waitFor({
+        state: 'hidden'
+      })
+      assert.equal(await list.getByRole('option', { selected: true }).count(), 0)
 
       const team = page.getByRole('region', { name: 'Choose a review team', exact: true })
       const reviewer = team.getByRole('combobox', { name: 'Review team' })
