@@ -1,126 +1,42 @@
 ---
 title: ContextMenu
-description: Open commands for a specific surface at the pointer, by long-press or from the keyboard.
+description: Open actions for a file, card, or other surface.
 ---
 
-import {
-  ContextMenuDemo,
-  ContextMenuCanvasDemo,
-  ContextMenuReportDemo
-} from '../../components/ContextMenuDemo'
+import { ContextMenuDemo } from '../../components/ContextMenuDemo'
 
 <ContextMenuDemo />
 
 ## Usage
 
-Use ContextMenu for commands that act on one surface, such as a file card or a canvas. Context menus are hidden, so **offer every command through a visible control too**. Use [Menu](/docs/menu/) when a visible button opens the commands.
-
-```tsx
-<ContextMenu>
-  <ContextMenuTrigger aria-label="Project file">
-    <strong>Project brief</strong>
-  </ContextMenuTrigger>
-  <ContextMenuPortal>
-    <ContextMenuContent>
-      <ContextMenuItem onSelect={duplicate}>Duplicate</ContextMenuItem>
-    </ContextMenuContent>
-  </ContextMenuPortal>
-</ContextMenu>
-<Button onClick={duplicate}>Duplicate file</Button>
-```
-
-## Examples
-
-### Configure a planning canvas
-
-<ContextMenuCanvasDemo />
-
-### Review a report
-
-<ContextMenuReportDemo />
+Use ContextMenu for actions on a specific surface. Offer the same actions through visible controls. Use [Menu](/docs/menu/) when a button opens the list.
 
 ## State
 
-ContextMenu takes `open` or `defaultOpen` with `onOpenChange`. Pick one owner per mount; switching throws. A controlled owner may refuse a request. `useContextMenu()` returns `{ open, setOpen, contentId }`, or `null` outside a ContextMenu.
-
-Items are commands, not toggles: ContextMenuItem takes no `pressed` props. For a command that turns something on or off, use ContextMenuCheckboxItem. Checkbox items, radio groups, submenus and native form submission work as in [Menu](/docs/menu/#state).
+Set `defaultOpen` or use `open` with `onOpenChange`. Commands, checkable items, and submenus follow [Menu’s state rules](/docs/menu/#state).
 
 ## Accessibility
 
-The trigger is a focusable `div` with a group role. Name it with `aria-label` or `aria-labelledby`; that name also labels the menu. Add visible instructions when the commands would be hard to discover.
+Name the trigger with `aria-label` or `aria-labelledby`. This also names its menu.
 
-| Input                       | Behavior                                                                   |
-| --------------------------- | -------------------------------------------------------------------------- |
-| Right-click                 | Open at the pointer; a second right-click moves the open menu there        |
-| Touch hold                  | Open after 500 ms; moving more than 10 px or releasing first cancels       |
-| Shift+F10 / ContextMenu key | Open at the focused trigger and focus the first item                       |
-| Keys inside the menu        | [Menu keyboard](/docs/menu/#accessibility): arrows, typeahead, Escape, Tab |
+Right-click opens the menu at the pointer. On touch, hold for 500 ms. Moving more than 10 px or releasing before the hold ends cancels it. With the surface focused, Shift+F10 or the Context Menu key opens the menu and focuses its first item.
 
-The menu stays inside the viewport. Outside interaction closes it without moving focus.
+Inside, use the [Menu keyboard shortcuts](/docs/menu/#accessibility). Escape returns focus to the surface.
 
 ## Motion
 
-Inside [MotionProvider](/docs/foundations/motion/), the content fades and scales in. Set `motion="off"` on ContextMenuContent or ContextMenuSubContent to turn it off for that surface. Reduced motion is honored.
+[MotionProvider](/docs/foundations/motion/) enables the panel transition. Set `motion="off"` on the content to disable it. The transition respects reduced motion.
 
 ## Styling
 
-Props, refs, classes and styles reach each part's native element. Every part adds a `context-menu-*` slot to its `menu-*` slot, such as `context-menu-trigger` and `context-menu-item`. The trigger exposes `data-state="open"` or `"closed"`.
-
-Set the width with `components.contextMenu.width` or `--rad-context-menu-width`, which falls back to `--rad-menu-width`. Other tokens follow [Menu](/docs/menu/#styling).
+Use `components.contextMenu.width` to set the panel width. Other panel and item styling follows [Menu](/docs/menu/#styling).
 
 ## API
 
-### ContextMenu
-
-| Prop         | Type                      | Default |
-| ------------ | ------------------------- | ------- |
-| open         | boolean; controlled       | None    |
-| defaultOpen  | boolean                   | false   |
-| onOpenChange | `(open: boolean) => void` | None    |
-| children     | ReactNode                 | None    |
-
-### ContextMenuTrigger
-
-| Prop                         | Type                                                                   | Default  |
-| ---------------------------- | ---------------------------------------------------------------------- | -------- |
-| aria-label / aria-labelledby | string; one is required                                                | Required |
-| tabIndex                     | number                                                                 | 0        |
-| style                        | ThemeStyle                                                             | None     |
-| ref                          | `Ref<HTMLDivElement>`                                                  | None     |
-| Other props                  | div props except id, role, aria-haspopup, aria-expanded, aria-controls | Native   |
-
-### ContextMenuPortal
-
-| Prop     | Type      | Default |
-| -------- | --------- | ------- |
-| children | ReactNode | None    |
-
-### ContextMenuContent
-
-| Prop             | Type                          | Default |
-| ---------------- | ----------------------------- | ------- |
-| side             | top / right / bottom / left   | bottom  |
-| align            | start / center / end          | start   |
-| sideOffset       | number; pixels from the point | 0       |
-| collisionPadding | number                        | 8       |
-| motion           | inherit / off                 | inherit |
-| Other props      | MenuContent props; `div` ref  | Native  |
-
-### Items, groups and submenus
-
-These parts take the same props and defaults as their [Menu parts](/docs/menu/#api).
-
-| Part                    | Same as                                          | Key defaults                        |
-| ----------------------- | ------------------------------------------------ | ----------------------------------- |
-| ContextMenuItem         | [MenuItem](/docs/menu/#menuitem)                 | closeOnSelect true; no toggle props |
-| ContextMenuCheckboxItem | [MenuCheckboxItem](/docs/menu/#menucheckboxitem) | checked false; closeOnSelect false  |
-| ContextMenuRadioGroup   | [MenuRadioGroup](/docs/menu/#menuradiogroup)     | value null                          |
-| ContextMenuRadioItem    | [MenuRadioItem](/docs/menu/#menuradioitem)       | value required; closeOnSelect false |
-| ContextMenuGroup        | [MenuGroup](/docs/menu/#menugroup)               | Native                              |
-| ContextMenuLabel        | [MenuLabel](/docs/menu/#menulabel)               | Native                              |
-| ContextMenuSeparator    | [MenuSeparator](/docs/menu/#menuseparator)       | Separator defaults                  |
-| ContextMenuSub          | [MenuSub](/docs/menu/#menusub)                   | defaultOpen false                   |
-| ContextMenuSubTrigger   | [MenuSubTrigger](/docs/menu/#menusubtrigger)     | No close on activation              |
-| ContextMenuSubContent   | [MenuSubContent](/docs/menu/#menusubcontent)     | Inline end; sideOffset 4            |
-
-Exports each part's `ContextMenu…Props` type, plus `ContextMenuState` and `ContextMenuRenderProps` for `render` adapters on items.
+| Part                                                               | Use                                                                                |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| <span id="contextmenu" />`ContextMenu`                             | Holds open state.                                                                  |
+| <span id="contextmenutrigger" />`ContextMenuTrigger`               | The named, focusable surface.                                                      |
+| <span id="contextmenuportal" />`ContextMenuPortal`                 | Renders the panel near the trigger so it keeps the same theme and form.            |
+| <span id="contextmenucontent" />`ContextMenuContent`               | Holds the actions. Placement starts at the pointer or focused surface.             |
+| <span id="items-groups-and-submenus" />Items, groups, and submenus | Use the corresponding [Menu parts](/docs/menu/#api) with the `ContextMenu` prefix. |
