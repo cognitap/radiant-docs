@@ -1,159 +1,43 @@
 ---
 title: NavigationMenu
-description: Open site sections from a named navigation bar, with every panel shown in one shared viewport.
+description: Group links in a site header.
 ---
 
-import {
-  NavigationMenuDemo,
-  NavigationMenuHelpDemo,
-  NavigationMenuWorkspaceDemo
-} from '../../components/NavigationMenuDemo'
+import { NavigationMenuDemo } from '../../components/NavigationMenuDemo'
 
 <NavigationMenuDemo />
 
 ## Usage
 
-Use NavigationMenu for a site header with a few sections of links. Use [Menu](/docs/menu/) for commands and [Tabs](/docs/tabs/) to switch content in place.
-
-```tsx
-<NavigationMenu aria-label="Site">
-  <NavigationMenuList>
-    <NavigationMenuItem>
-      <NavigationMenuTrigger value="learn">Learn</NavigationMenuTrigger>
-    </NavigationMenuItem>
-    <NavigationMenuItem>
-      <NavigationMenuLink href="/about">About</NavigationMenuLink>
-    </NavigationMenuItem>
-  </NavigationMenuList>
-  <NavigationMenuViewport>
-    <NavigationMenuContent value="learn">
-      <NavigationMenuLink href="/guides">Guides</NavigationMenuLink>
-    </NavigationMenuContent>
-  </NavigationMenuViewport>
-</NavigationMenu>
-```
-
-Each trigger and its content share a nonempty string `value`. Values must be unique; a duplicate trigger or content throws once mounted. One Viewport holds every content.
-
-## Examples
-
-### Disable a section
-
-<NavigationMenuHelpDemo />
-
-Set `disabled` on a trigger. Its panel cannot open and arrow keys skip it.
-
-### Keep a panel open
-
-<NavigationMenuWorkspaceDemo />
-
-While the checkbox is on, the owner refuses `null`, so Escape and outside clicks keep the panel open.
+Give each trigger and its panel the same unique `value`. Put all panels in one `NavigationMenuViewport`. Use [Menu](/docs/menu/) for actions or [Tabs](/docs/tabs/) to switch content in place.
 
 ## State
 
-Use `value` with `onValueChange(value)`, or `defaultValue`. A string opens that section; `null` closes the menu. A controlled owner may refuse a request. Changing `value` yourself emits no callback. Hover opens a section after `openDelay` and closes it after `closeDelay`.
+Use `defaultValue` for the initial panel or `value` with `onValueChange` to control it. `null` closes the menu. Set `active` on the link for the current page.
 
-A `value` naming no mounted, enabled trigger shows no panel; a `setValue` request for one is ignored. When an open trigger becomes disabled, its panel closes. Root `disabled` disables every trigger, closes the panel and ignores requests; links in the list stay usable. Both keep the value.
+If a router calls `preventDefault()` on a link click, set the controlled `value` to `null` when navigating.
 
-A plain left click on a link closes the menu. Your router owns the current page: `active` sets `aria-current="page"`. A handler that calls `preventDefault()` keeps the menu open, so request `null` yourself, as the examples do.
-
-NavigationMenu has no form value.
+Hover a trigger to open its panel. Moving to a top-level link closes the open panel.
 
 ## Accessibility
 
-The root is a native `nav` and requires `aria-label` or `aria-labelledby`. Triggers are buttons and destinations are links; there are no menu roles.
-
-The viewport is a ScrollArea named by the open trigger, or by the root when closed. Closed panels stay mounted, hidden and inert. Moving focus or clicking outside closes the menu.
-
-| Key                | Behavior                                                        |
-| ------------------ | --------------------------------------------------------------- |
-| Tab                | Normal tab order                                                |
-| Enter / Space      | Toggle the trigger's panel                                      |
-| Arrow Right / Left | Next or previous enabled trigger in reading direction, wrapping |
-| Home / End         | First or last enabled trigger                                   |
-| Arrow Down / Up    | Open the panel and focus its first or last focusable item       |
-| Escape             | Close and return focus to the trigger                           |
+Name the navigation with `aria-label` or `aria-labelledby`. Left and Right move between enabled triggers in reading order. Down and Up enter a panel. Escape closes it and returns focus to its trigger.
 
 ## Motion
 
-Under `MotionProvider`, the viewport springs between panel positions and sizes. Reduced motion and a theme with motion off jump at once. Set Viewport's `motion="off"` to turn it off here.
+Wrap the viewport in [MotionProvider](/docs/foundations/motion/) to animate changes in position and size. Set `motion="off"` on the viewport to disable the spring.
 
 ## Styling
 
-Every part takes `className`, `style` and `ref`.
-
-| Part     | Attributes                                                                  |
-| -------- | --------------------------------------------------------------------------- |
-| Root     | `navigation-menu`; `data-state`, `data-control-size`, empty `data-disabled` |
-| List     | `navigation-menu-list`                                                      |
-| Item     | `navigation-menu-item`                                                      |
-| Trigger  | `button navigation-menu-trigger`; `data-state`                              |
-| Link     | `link navigation-menu-link`; empty `data-selected` when active              |
-| Content  | `navigation-menu-content`; `data-state`                                     |
-| Viewport | `scroll-area navigation-menu-viewport`; `data-state`, `data-motion`         |
-
-Theme with `components.navigationMenu` (`gap`, `padding`, `radius`, `borderWidth`, `borderColor`, `background`, `color`, `shadow`) or the matching `--rad-navigation-menu-*` tokens. Ancestors must not clip the viewport.
+Set `components.navigationMenu` in your [theme](/docs/foundations/theming/) to style the viewport and spacing.
 
 ## API
 
-### NavigationMenu
-
-| Prop                         | Type                                               | Default   |
-| ---------------------------- | -------------------------------------------------- | --------- |
-| value / defaultValue         | string \| null; one owner                          | null      |
-| onValueChange                | `(value: string \| null) => void`                  | None      |
-| openDelay / closeDelay       | nonnegative ms; switching panels skips `openDelay` | 200 / 150 |
-| disabled                     | boolean                                            | false     |
-| controlSize                  | small / medium / large                             | medium    |
-| aria-label / aria-labelledby | Requires one                                       | None      |
-| Other props                  | nav props except `role` and `onChange`             | Native    |
-
-### NavigationMenuList / NavigationMenuItem
-
-| Prop        | Type                        | Default |
-| ----------- | --------------------------- | ------- |
-| Other props | ul / li props except `role` | Native  |
-
-### NavigationMenuTrigger
-
-| Prop               | Type                                                                                                          | Default         |
-| ------------------ | ------------------------------------------------------------------------------------------------------------- | --------------- |
-| value              | nonempty string                                                                                               | Required        |
-| disabled / pending | boolean                                                                                                       | false           |
-| variant / tone     | Button's                                                                                                      | ghost / neutral |
-| controlSize        | Button's                                                                                                      | Root's          |
-| render             | `(props: NavigationMenuRenderProps) => ReactElement`                                                          | None            |
-| Other props        | Button props except `id`, `role`, `aria-expanded`, `aria-controls`, `aria-haspopup`, popover and toggle props | Native          |
-
-### NavigationMenuLink
-
-| Prop        | Type                                                     | Default  |
-| ----------- | -------------------------------------------------------- | -------- |
-| href        | string                                                   | Required |
-| active      | boolean                                                  | false    |
-| variant     | Link's                                                   | subtle   |
-| controlSize | Link's                                                   | Root's   |
-| render      | `(props: NavigationMenuLinkRenderProps) => ReactElement` | None     |
-| Other props | Link props except `role` and `aria-current`              | Native   |
-
-### NavigationMenuContent
-
-| Prop        | Type                                                                | Default  |
-| ----------- | ------------------------------------------------------------------- | -------- |
-| value       | nonempty string                                                     | Required |
-| Other props | div props except `id`, `role`, `hidden`, `inert`, `aria-labelledby` | Native   |
-
-### NavigationMenuViewport
-
-| Prop                         | Type                                                          | Default                 |
-| ---------------------------- | ------------------------------------------------------------- | ----------------------- |
-| motion                       | inherit / off                                                 | inherit                 |
-| sideOffset                   | nonnegative number                                            | 8                       |
-| aria-label / aria-labelledby | Overrides the automatic name                                  | Open trigger, else root |
-| Other props                  | div props except `role`, `hidden`, `inert`, `contentEditable` | Native                  |
-
-### useNavigationMenu()
-
-Returns `NavigationMenuState` (`value`, `controlled`, `disabled`, `setValue`), or `null` outside NavigationMenu.
-
-Trigger and panel IDs end in the URI-encoded value. Exports each part's `NavigationMenu…Props` type, `NavigationMenuState`, `NavigationMenuRenderProps` and `NavigationMenuLinkRenderProps`.
+| Part                                       | Use                                                                                                                   |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `NavigationMenu`                           | Sets the menu name, state, and shared `controlSize`. Hover delays `openDelay` and `closeDelay` both default to 80 ms. |
+| `NavigationMenuList`, `NavigationMenuItem` | Lay out the top-level triggers and links.                                                                             |
+| `NavigationMenuTrigger`                    | Opens the panel matching its `value`. Takes [Button](/docs/button/) props such as `disabled`.                         |
+| `NavigationMenuLink`                       | Uses the ghost button style. Takes [Link](/docs/link/) props, including `href` and `render`.                          |
+| `NavigationMenuViewport`                   | Positions the shared popup. `sideOffset` sets its gap below the list.                                                 |
+| `NavigationMenuContent`                    | Holds the links for a matching `value`.                                                                               |
