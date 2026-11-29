@@ -1,26 +1,13 @@
 'use client'
 import { useRef, useState } from 'react'
-import {
-  Pagination,
-  PaginationButton,
-  PaginationItem,
-  PaginationList,
-  type PaginationButtonProps,
-  type PaginationProps
-} from '@cognitap/radiant'
+import { Pagination, PaginationButton, PaginationItem, PaginationList } from '@cognitap/radiant'
 import '@cognitap/radiant/styles.css'
 const records = [
   ['Jordan Rivera', 'Sam Lee'],
   ['Avery Chen', 'Alex Morgan'],
   ['Robin Patel', 'Taylor Kim']
 ]
-export function PaginationExample({
-  controlSize,
-  style
-}: {
-  controlSize?: PaginationButtonProps['controlSize']
-  style?: PaginationProps['style']
-}) {
+export function PaginationExample() {
   const [page, setPage] = useState(1)
   const numbered = useRef(new Map<number, HTMLButtonElement>())
   function go(next: number, fromBoundary = false) {
@@ -41,14 +28,10 @@ export function PaginationExample({
           <li key={name}>{name}</li>
         ))}
       </ul>
-      <Pagination
-        aria-label="Record pages"
-        style={style}
-      >
+      <Pagination aria-label="Record pages">
         <PaginationList>
           <PaginationItem>
             <PaginationButton
-              controlSize={controlSize}
               disabled={page === 1}
               onClick={() => go(page - 1, true)}
             >
@@ -64,7 +47,6 @@ export function PaginationExample({
                     if (host) numbered.current.set(n, host)
                     else numbered.current.delete(n)
                   }}
-                  controlSize={controlSize}
                   current={page === n}
                   aria-label={`Page ${n}`}
                   onClick={() => go(n)}
@@ -76,7 +58,6 @@ export function PaginationExample({
           })}
           <PaginationItem>
             <PaginationButton
-              controlSize={controlSize}
               disabled={page === records.length}
               onClick={() => go(page + 1, true)}
             >

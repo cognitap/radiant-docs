@@ -1,148 +1,34 @@
 ---
 title: Pagination
-description: Move between pages of a result set with page links or page buttons.
+description: Move between numbered pages of results.
 ---
 
-import {
-  PaginationDemo,
-  PaginationLinksDemo,
-  PaginationBoundariesDemo
-} from '../../components/PaginationDemo'
+import { PaginationDemo } from '../../components/PaginationDemo'
 
 <PaginationDemo />
 
 ## Usage
 
-Use Pagination when results are split into numbered pages a reader can return to. Use [Breadcrumb](/docs/breadcrumb/) for a place in a hierarchy, [Tabs](/docs/tabs/) for switching panels in place and [NavLink](/docs/nav-link/) for site navigation. For a feed read top to bottom, load more on scroll or with a "Load more" [Button](/docs/button/) instead.
-
-```tsx
-<Pagination aria-label="Search result pages">
-  <PaginationList>
-    <PaginationItem>
-      <PaginationUnavailable>Previous</PaginationUnavailable>
-    </PaginationItem>
-    <PaginationItem>
-      <PaginationLink
-        href="?page=1"
-        current
-        aria-label="Page 1"
-      >
-        1
-      </PaginationLink>
-    </PaginationItem>
-    <PaginationItem>
-      <PaginationNext href="?page=2" />
-    </PaginationItem>
-  </PaginationList>
-</Pagination>
-```
-
-Pages are `medium` by default, like Button and Link. Set `controlSize="small"` for a compact pager.
-
-## Examples
-
-### Link to server-rendered pages
-
-<PaginationLinksDemo />
-
-Each page is a real URL, so the server renders it and modified clicks, history and sharing work natively. `render` forwards resolved props to a router anchor.
-
-### Show the first and last pages
-
-<PaginationBoundariesDemo />
-
-At an end, render `PaginationUnavailable` in place of Previous or Next. `PaginationEllipsis` marks skipped pages.
-
-## State
-
-Pagination keeps no state and submits nothing. Set `current` on exactly one link or button. The application owns page counts, routing, fetching and focus after content changes. With `PaginationButton`, disable Previous and Next at the ends and move focus to the reached page, as the record demo above does.
+Use page links when each page has a URL. Use page buttons when your application changes the results in place. Set `current` on the active page link or button.
 
 ## Accessibility
 
-Pagination is a `nav` landmark that requires a distinct `aria-label`, or `aria-labelledby` for a visible heading; it throws without one. Pages sit in an ordered list. The current page gets `aria-current="page"` and `data-selected`. Label number-only pages, such as "Page 2".
+Give the navigation a name, such as “Search result pages,” and label numbered controls, such as “Page 2.” The current control gets `aria-current="page"`.
 
-`PaginationUnavailable` renders text with `aria-disabled="true"` and no focus stop, since a link cannot be disabled. Disabled `PaginationButton` boundaries use native `disabled`. The ellipsis is hidden from assistive technology.
-
-| Key                     | Behavior                                              |
-| ----------------------- | ----------------------------------------------------- |
-| Tab / Shift+Tab         | Move between links and enabled buttons                |
-| Enter on a link         | Follow the URL                                        |
-| Enter / Space on button | Run `onClick`; disabled and pending buttons ignore it |
-
-## Motion
-
-Links and buttons use Button's press motion. It stops under reduced motion and with `motion="off"` inside a `MotionProvider`. Forced colors keep the current page visible.
+Disable Previous and Next buttons at the ends. If the button a user just activated becomes disabled, move focus to the page they reached. For URLs, show `PaginationUnavailable` in place of a missing link.
 
 ## Styling
 
-| Part                      | `data-slot`                                    |
-| ------------------------- | ---------------------------------------------- |
-| Pagination                | `pagination`                                   |
-| PaginationList / Item     | `pagination-list` / `pagination-item`          |
-| PaginationLink            | `link pagination-link`                         |
-| PaginationPrevious / Next | adds `pagination-previous` / `pagination-next` |
-| PaginationButton          | `button pagination-button`                     |
-| PaginationUnavailable     | `pagination-unavailable`                       |
-| PaginationEllipsis        | `pagination-ellipsis`                          |
-
-Links and buttons also set `data-variant`, `data-tone` and `data-control-size`. `className` and `style` reach each part's host, and a caller's `data-slot` follows the part's own.
-
-| Variable                          | Default                        |
-| --------------------------------- | ------------------------------ |
-| `--rad-pagination-gap`            | 0.25rem                        |
-| `--rad-pagination-radius`         | `--rad-control-radius`, 0.5rem |
-| `--rad-pagination-item-min-width` | 2rem                           |
-
-Theme keys are `components.pagination.gap`, `radius` and `itemMinWidth`.
+Page controls share [Button](/docs/button/) and [Link](/docs/link/) styles. Use the same `controlSize` on controls and unavailable labels. Set `--rad-pagination-gap`, `--rad-pagination-radius`, or `--rad-pagination-item-min-width` to adjust the layout.
 
 ## API
 
-### Pagination
-
-| Prop            | Type / default                                |
-| --------------- | --------------------------------------------- |
-| aria-label      | string; this or `aria-labelledby` is required |
-| aria-labelledby | string                                        |
-| Other props     | Native `nav` props                            |
-
-`PaginationList` (`ol`) and `PaginationItem` (`li`) take native props.
-
-### PaginationLink
-
-| Prop        | Type / default                               |
-| ----------- | -------------------------------------------- |
-| href        | Required string                              |
-| current     | boolean; false; sets `aria-current="page"`   |
-| variant     | Link variant; solid when current, else ghost |
-| tone        | accent when current, else neutral            |
-| controlSize | small / medium / large; medium               |
-| external    | boolean; false                               |
-| render      | (props: PaginationLinkRenderProps) => anchor |
-
-### PaginationPrevious / PaginationNext
-
-| Prop        | Type / default                                                    |
-| ----------- | ----------------------------------------------------------------- |
-| children    | ReactNode; "Previous" / "Next"                                    |
-| rel         | string; `prev` / `next`, plus `noopener noreferrer` when external |
-| Other props | PaginationLink props except `current`                             |
-
-### PaginationButton
-
-| Prop               | Type / default                                |
-| ------------------ | --------------------------------------------- |
-| current            | boolean; false; sets `aria-current="page"`    |
-| variant / tone     | As PaginationLink                             |
-| controlSize        | small / medium / large; medium                |
-| disabled / pending | boolean; false                                |
-| type               | "button"                                      |
-| Other props        | Button props except `aria-current` and `role` |
-
-### PaginationUnavailable / PaginationEllipsis
-
-| Prop        | Type / default                                                            |
-| ----------- | ------------------------------------------------------------------------- |
-| children    | ReactNode; ellipsis defaults to "…"                                       |
-| Other props | Native `span` props except `aria-disabled` / `aria-hidden` and `tabIndex` |
-
-Every part strips `role`. Exports `PaginationProps`, `PaginationListProps`, `PaginationItemProps`, `PaginationLinkProps`, `PaginationLinkRenderProps`, `PaginationPreviousProps`, `PaginationNextProps`, `PaginationButtonProps`, `PaginationUnavailableProps` and `PaginationEllipsisProps`.
+| Part                                                                                      | Use                                                                        |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| <span id="pagination" />`Pagination`                                                      | Names the navigation with `aria-label` or `aria-labelledby`.               |
+| `PaginationList` and `PaginationItem`                                                     | Arrange controls in an ordered list.                                       |
+| <span id="paginationlink" />`PaginationLink`                                              | Links to `href`. Use `render` to pass the resolved props to a router link. |
+| <span id="paginationprevious--paginationnext" />`PaginationPrevious` and `PaginationNext` | Link to adjacent pages with `rel="prev"` or `rel="next"`.                  |
+| <span id="paginationbutton" />`PaginationButton`                                          | Runs an action through `onClick`.                                          |
+| <span id="paginationunavailable--paginationellipsis" />`PaginationUnavailable`            | Shows a non-interactive boundary label.                                    |
+| `PaginationEllipsis`                                                                      | Marks skipped pages visually.                                              |
