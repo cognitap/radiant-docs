@@ -1,32 +1,17 @@
+import { CommandExample } from '@/examples/command/CommandExample'
 import { Demo } from './demo/Demo'
-import { CommandPlayground } from '@/examples/command/CommandPlayground'
+import { DemoControls, DemoPreview } from './demo/DemoFrame'
+
 export function CommandDemo() {
   return (
     <Demo
-      title="Manage study projects"
+      title="Run a project command"
       files={['command/CommandExample.tsx']}
     >
-      <CommandPlayground task="projects" />
-    </Demo>
-  )
-}
-export function CommandNavigationDemo() {
-  return (
-    <Demo
-      title="Navigate workspace"
-      files={['command/CommandExample.tsx']}
-    >
-      <CommandPlayground task="navigation" />
-    </Demo>
-  )
-}
-export function CommandLookupDemo() {
-  return (
-    <Demo
-      title="Find study report"
-      files={['command/CommandExample.tsx']}
-    >
-      <CommandPlayground task="lookup" />
+      <DemoControls />
+      <DemoPreview>
+        <CommandExample />
+      </DemoPreview>
     </Demo>
   )
 }
