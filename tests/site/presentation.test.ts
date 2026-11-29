@@ -665,7 +665,7 @@ test('Toolbar formats text with a single keyboard entry', async () => {
   })
 })
 
-test('HoverCard opens supplementary real-link previews and preserves keyboard, controlled and touch-safe destinations', async () => {
+test('HoverCard opens one keyboard-reachable preview and preserves link navigation', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage(),
       errors = track(page)
@@ -677,43 +677,23 @@ test('HoverCard opens supplementary real-link previews and preserves keyboard, c
         )
         const demo = page.getByRole('region', { name: 'Preview a contributor', exact: true }),
           trigger = demo.getByRole('link', { name: 'Lee Chen', exact: true })
+        assert.equal(await page.locator('.demo-stage').count(), 1)
         await trigger.focus()
         const preview = demo.locator('[data-slot~="hover-card-content"]')
         await preview.waitFor({ state: 'visible' })
         assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
         await page.keyboard.press('Tab')
-        assert.equal(
-          await preview
-            .getByRole('link', { name: 'Read full profile', exact: true })
-            .evaluate(node => node === document.activeElement),
-          true
-        )
+        const profile = preview.getByRole('link', { name: 'Read full profile', exact: true })
+        assert.equal(await profile.evaluate(node => node === document.activeElement), true)
+        const href = await trigger.getAttribute('href')
+        assert.equal(await profile.getAttribute('href'), href)
         await page.keyboard.press('Escape')
+        await preview.waitFor({ state: 'hidden' })
         assert.equal(await trigger.getAttribute('aria-expanded'), 'false')
         assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
-        const project = page.getByRole('region', { name: 'Review project progress', exact: true })
-        await project
-          .getByRole('checkbox', { name: 'Keep project preview open', exact: true })
-          .check()
-        assert.equal(
-          await project
-            .getByRole('link', { name: 'Website refresh', exact: true })
-            .getAttribute('aria-expanded'),
-          'true'
-        )
-        await project.getByRole('button', { name: 'Reset preview', exact: true }).click()
-        assert.equal(
-          await project
-            .getByRole('checkbox', { name: 'Keep project preview open', exact: true })
-            .isChecked(),
-          false
-        )
-        const resource = page.getByRole('region', { name: 'Open reference material', exact: true })
-        await resource.getByRole('link', { name: 'Accessibility resources', exact: true }).click()
-        assert.match(
-          await resource.locator('.demo-canvas output[aria-live="polite"]').innerText(),
-          /External resource is ready/
-        )
+        await trigger.press('Enter')
+        await page.waitForURL(url => url.hash === href)
+        assert.equal(await page.evaluate(() => document.activeElement?.id), href?.slice(1))
         assert.deepEqual(errors, [])
       })
     } finally {
