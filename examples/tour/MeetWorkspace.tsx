@@ -1,10 +1,11 @@
 'use client'
 
 import { Button, Tour, TourTrigger, type TourStep } from '@cognitap/radiant'
+import '@cognitap/radiant/styles.css'
 
 const steps: TourStep[] = [
   {
-    target: '[data-tour-point="search"]',
+    target: '[data-tour-point="projects"]',
     title: 'Find a project',
     description: 'Search by project name or owner.'
   },
@@ -19,12 +20,12 @@ export function MeetWorkspace() {
   return (
     <Tour
       steps={steps}
-      className="grid w-full max-w-sm gap-4"
+      style={{ display: 'grid', justifyItems: 'start', gap: '1rem' }}
     >
       <TourTrigger>Start tour</TourTrigger>
-      <div className="flex flex-wrap gap-2">
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
         <Button
-          data-tour-point="search"
+          data-tour-point="projects"
           variant="outline"
         >
           Projects
