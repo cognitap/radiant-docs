@@ -1,132 +1,38 @@
 ---
 title: Collapsible
-description: Show and hide one panel of content under a summary, built on native details.
+description: Show and hide a section of content.
 ---
 
-import {
-  CollapsibleAnswersDemo,
-  CollapsibleDeliveryDemo,
-  CollapsibleDemo,
-  CollapsibleNotesDemo,
-  CollapsibleReviewDemo
-} from '../../components/CollapsibleDemo'
+import { CollapsibleDemo } from '../../components/CollapsibleDemo'
 
 <CollapsibleDemo />
 
 ## Usage
 
-Collapsible renders native `details` and `summary`, so it opens and closes before JavaScript loads, and a shared `name` groups disclosures natively. Use [Accordion](/docs/accordion/) for a set of related sections, [Tabs](/docs/tabs/) to switch between peer panels, and [Dialog](/docs/dialog/) or [Popover](/docs/popover/) for content that overlays the page.
-
-```tsx
-<Collapsible>
-  <CollapsibleTrigger>Shipping details</CollapsibleTrigger>
-  <CollapsibleContent>Standard delivery in two days.</CollapsibleContent>
-</Collapsible>
-```
-
-## Examples
-
-### Start with details open
-
-<CollapsibleNotesDemo />
-
-### Open from another control
-
-<CollapsibleReviewDemo />
-
-### Keep one answer open
-
-Disclosures that share a native `name` form an exclusive group: opening one closes the others.
-
-<CollapsibleAnswersDemo />
-
-### Fold advanced fields in a form
-
-<CollapsibleDeliveryDemo />
+Collapsible opens and closes before JavaScript loads. Use [Accordion](/docs/accordion/) for a set of related sections.
 
 ## State
 
-Use `defaultOpen`, or `open` with `onOpenChange`. Passing both is a type error, and switching owners after mount throws. `onOpenChange` fires only for requests from the user or `setOpen`; a controlled owner can refuse one by keeping `open`. `onToggle` observes the native event. Use `onOpenChange` to write state. A toggle made before hydration is kept when uncontrolled and restored to `open` when controlled.
-
-```tsx
-const [open, setOpen] = useState(false)
-
-<Collapsible open={open} onOpenChange={setOpen}>…</Collapsible>
-```
-
-Closed content stays mounted, so its fields keep their values and still submit. Collapsible submits nothing itself, and form reset leaves the open state unchanged.
-
-`useCollapsible()` returns `{ open, contentId, setOpen }` inside a Collapsible and `null` outside. When an action in the content closes the panel, move focus back to the summary.
+Set `defaultOpen` to start expanded or use `open` with `onOpenChange` to control it. Disclosures with the same `name` form a native group that keeps at most one open. Closed content stays mounted, so its form fields keep their values and can still submit.
 
 ## Accessibility
 
-The summary is the control and announces expanded or collapsed. Its text is its accessible name. Keep one CollapsibleTrigger as a direct child, and put buttons and links in the content, not the trigger. Closed content is skipped by reading and focus.
-
-| Key   | Behavior                                     |
-| ----- | -------------------------------------------- |
-| Tab   | Moves to the summary, then into open content |
-| Enter | Toggles the focused summary                  |
-| Space | Toggles the focused summary                  |
+Use one `CollapsibleTrigger` as a direct child and give it a clear label. **Enter** and **Space** toggle it. Put links and buttons inside `CollapsibleContent`. If a button closes the panel, return focus to its trigger.
 
 ## Motion
 
-Content height animates between closed and its natural height, springing under a [MotionProvider](/docs/foundations/motion/). The chevron mirrors in RTL and rotates down when open. Open state changes at once; motion never delays it. `motion="off"`, theme motion `off` or reduced motion turns it off. Set the duration with `--rad-collapsible-duration`.
+Set `motion="off"` to disable the height and chevron animations. Collapsible respects reduced motion and uses a spring with [MotionProvider](/docs/foundations/motion/).
 
 ## Styling
 
-`className`, `style` and `ref` reach each part's host. A caller `data-slot` adds to the built-in token, so select with `[data-slot~=collapsible]`. The marker draws `chevronRight` from [IconProvider](/docs/icon-provider/) when supplied.
-
-| Part               | Host      | `data-slot`           | Data attributes              |
-| ------------------ | --------- | --------------------- | ---------------------------- |
-| Collapsible        | `details` | `collapsible`         | `data-state="open\|closed"`  |
-| CollapsibleTrigger | `summary` | `collapsible-trigger` | `data-state`                 |
-| CollapsibleContent | `div`     | `collapsible-content` | `data-state`, generated `id` |
-
-`--rad-collapsible-*` tokens cover gap, radius, corner shape, border, background, color, focus ring, content color and size, and duration. `--rad-collapsible-padding` pads the trigger and content together. Set them apart with `--rad-collapsible-trigger-padding`, which takes any padding shorthand, and `--rad-collapsible-content-padding`, which takes one length.
-
-```tsx
-<Collapsible
-  style={{
-    '--rad-collapsible-trigger-padding': '.5rem 1rem',
-    '--rad-collapsible-content-padding': '1rem'
-  }}
->
-  …
-</Collapsible>
-```
+Use `components.collapsible` or `--rad-collapsible-*` variables. The trigger and panel share `--rad-collapsible-padding`. To set them separately, pass padding shorthand to `--rad-collapsible-trigger-padding` and one length to `--rad-collapsible-content-padding`.
 
 ## API
 
-### Collapsible
+| Part                 | Native element and props                                                           |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `Collapsible`        | `details`. Accepts state props, `name`, `motion`, and the native `onToggle` event. |
+| `CollapsibleTrigger` | `summary`. Renders the label and chevron.                                          |
+| `CollapsibleContent` | `div`. Renders the panel and generates its ID.                                     |
 
-| Prop              | Type                                       | Default |
-| ----------------- | ------------------------------------------ | ------- |
-| open              | boolean; controlled state                  | None    |
-| defaultOpen       | boolean; uncontrolled initial state        | false   |
-| onOpenChange      | (open: boolean) => void                    | None    |
-| onToggle          | (event: ToggleEvent) => void; native event | None    |
-| name              | string; native exclusive group             | None    |
-| motion            | inherit / off                              | inherit |
-| className / style | string / ThemeStyle                        | None    |
-| ref               | `Ref<HTMLDetailsElement>`                  | None    |
-| Other props       | Native details props                       | Native  |
-
-### CollapsibleTrigger
-
-| Prop              | Type                              | Default  |
-| ----------------- | --------------------------------- | -------- |
-| children          | ReactNode; visible label and name | Required |
-| className / style | string / ThemeStyle               | None     |
-| ref               | `Ref<HTMLElement>`                | None     |
-| Other props       | Native summary props              | Native   |
-
-### CollapsibleContent
-
-| Prop              | Type                                  | Default |
-| ----------------- | ------------------------------------- | ------- |
-| children          | ReactNode; stays mounted while closed | None    |
-| className / style | string / ThemeStyle                   | None    |
-| ref               | `Ref<HTMLDivElement>`                 | None    |
-| Other props       | Native div props; `id` is replaced    | Native  |
-
-Exports: `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`, `useCollapsible`, `CollapsibleProps`, `CollapsibleTriggerProps`, `CollapsibleContentProps`, `CollapsibleState`.
+Each part accepts native attributes, `className`, `style`, and `ref`. Call `setOpen` from `useCollapsible()` to open or close the panel from inside it.
