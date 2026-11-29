@@ -1,228 +1,47 @@
 ---
 title: Menu
-description: A button that opens a list of commands acting on the current context.
+description: Open a list of actions from a button.
 ---
 
-import { MenuDemo, MenuCanvasDemo, MenuExportDemo, MenuFormDemo } from '../../components/MenuDemo'
+import { MenuDemo } from '../../components/MenuDemo'
 
 <MenuDemo />
 
 ## Usage
 
-Use Menu for a short list of commands behind a button. MenuItem is a command, not a toggle; use MenuCheckboxItem for something that turns on or off. Choose something else when:
-
-- [Select](/docs/select/) or [NativeSelect](/docs/native-select/): people pick a value to submit.
-- NavigationMenu or [Link](/docs/link/): items go to other pages.
-- [Menubar](/docs/menubar/): an app needs a persistent bar of menus.
-- [ContextMenu](/docs/context-menu/): commands open on right-click over a surface.
-- [Command](/docs/command/): people search a long list of commands.
-
-```tsx
-<Menu>
-  <MenuTrigger>File actions</MenuTrigger>
-  <MenuPortal>
-    <MenuContent>
-      <MenuItem onSelect={duplicate}>Duplicate</MenuItem>
-      <MenuCheckboxItem
-        checked={pinned}
-        onCheckedChange={setPinned}
-      >
-        Pinned
-      </MenuCheckboxItem>
-    </MenuContent>
-  </MenuPortal>
-</Menu>
-```
-
-## Examples
-
-### Configure a canvas
-
-<MenuCanvasDemo />
-
-### Export a report
-
-<MenuExportDemo />
-
-### Submit report actions
-
-<MenuFormDemo />
+Use Menu for actions such as duplicating or moving a file. Use [Select](/docs/select/) to pick a form value or [NavigationMenu](/docs/navigation-menu/) for site links.
 
 ## State
 
-Menu takes `open` or `defaultOpen` with `onOpenChange`. MenuCheckboxItem takes `checked` or `defaultChecked` with `onCheckedChange`. MenuRadioGroup takes `value` or `defaultValue`, a string or `null`, with `onValueChange`. Pick one owner per mount; switching throws. A controlled owner may refuse a request.
+Set `defaultOpen` or use `open` with `onOpenChange`. Use `defaultChecked` or `checked` with `onCheckedChange` on checkbox items, and `defaultValue` or `value` with `onValueChange` on radio groups.
 
-Items are real buttons: `type="submit"` with `form`, `name` and `value` submits a form, and `type="reset"` resets it. Checkbox and radio items are `type="button"` and never submit. Call `event.preventDefault()` in `onSelect` to keep the menu open and cancel the native action.
+Commands close the menu. Checkbox and radio items keep it open. Override this with `closeOnSelect`. Call `event.preventDefault()` in `onSelect` to cancel dismissal and any native action. A command with `type="submit"` or `type="reset"` can act on a form.
 
 ## Accessibility
 
-The trigger is a `button` with `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`; its text names the menu. The content is a vertical `menu`. Items are `menuitem`, `menuitemcheckbox` with `aria-checked` true, false or mixed, or `menuitemradio`. Name a MenuGroup with `aria-label`, or `aria-labelledby` pointing at a MenuLabel. Disabled items stay focusable with `aria-disabled`.
+Give the trigger a clear name. Enter, Space, or an arrow key opens the menu. Arrow keys, Home, End, and typing move focus. Escape closes the current menu and returns focus to its opener. Tab or Shift+Tab closes the whole menu and continues from the trigger.
 
-| Key                                   | Behavior                                      |
-| ------------------------------------- | --------------------------------------------- |
-| Enter / Space / Arrow Down on trigger | Open and focus the first item                 |
-| Arrow Up on trigger                   | Open and focus the last item                  |
-| Arrow Down / Up                       | Move to the next or previous item, wrapping   |
-| Home / End                            | Move to the first or last item                |
-| Typing                                | Focus the next item whose `textValue` matches |
-| Enter / Space                         | Activate the focused item                     |
-| Arrow Right on a MenuSubTrigger       | Open the submenu on its first item            |
-| Arrow Left in a submenu               | Close it and focus its MenuSubTrigger         |
-| Escape                                | Close the menu and refocus its opener         |
-| Tab / Shift+Tab                       | Close every menu and move on from the trigger |
-
-Arrow Right and Left swap in right-to-left layouts. Hover focuses an item, except on touch, and opens a MenuSubTrigger's submenu.
+Arrow Right opens a submenu and Arrow Left closes it. Directions reverse in RTL. A submenu also closes when the pointer leaves its opener and panel. Disabled items stay focusable and cannot be activated. Use `textValue` for typeahead when a row has no plain text.
 
 ## Motion
 
-Inside [MotionProvider](/docs/foundations/motion/), the content fades and scales in. `motion="off"` on MenuContent or MenuSubContent, or reduced motion, turns it off.
+[MotionProvider](/docs/foundations/motion/) enables the panel transition. Set `motion="off"` on the content to disable it. The transition respects reduced motion.
 
 ## Styling
 
-Every part except Menu, MenuSub and MenuPortal takes `className`, `style` and `ref`. The trigger and items keep Button's slot, and the content keeps Popover's state and placement attributes. Rows carry `data-tone`, plus empty `data-disabled` when disabled and `data-selected` when checked. The focused row takes the accent fill; a `warning` or `danger` tone tints the row and fills it in that tone.
-
-| Part             | Attributes                                             |
-| ---------------- | ------------------------------------------------------ |
-| MenuTrigger      | `data-slot` includes `menu-trigger`; `data-state`      |
-| MenuContent      | `menu-content`                                         |
-| MenuItem         | `menu-item`, `data-text-value`                         |
-| MenuCheckboxItem | `menu-checkbox-item`                                   |
-| MenuRadioGroup   | `menu-radio-group`                                     |
-| MenuRadioItem    | `menu-radio-item`                                      |
-| Indicator        | `menu-item-indicator`; style it with `parts.indicator` |
-| MenuGroup        | `menu-group`                                           |
-| MenuLabel        | `menu-label`                                           |
-| MenuSeparator    | `menu-separator`                                       |
-| MenuSubTrigger   | `menu-sub-trigger`                                     |
-| MenuSubContent   | `menu-sub-content`                                     |
-
-Theme with `components.menu` or `--rad-menu-*` tokens, such as `--rad-menu-item-focus-background` and the toned rest colors `--rad-menu-item-warning-color` and `--rad-menu-item-danger-color`.
+Use `components.menu` in your [theme](/docs/foundations/theming/) to set the panel width, padding, corners, or row colors. Rows use a highlight for both pointer and keyboard focus.
 
 ## API
 
-### Menu
-
-| Prop         | Type                      | Default |
-| ------------ | ------------------------- | ------- |
-| open         | boolean                   | None    |
-| defaultOpen  | boolean                   | false   |
-| onOpenChange | `(open: boolean) => void` | None    |
-| children     | ReactNode                 | None    |
-
-### MenuTrigger
-
-| Prop                         | Type                                                                                                                        | Default         |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| variant / tone / controlSize | Button's                                                                                                                    | Button defaults |
-| disabled / pending           | boolean                                                                                                                     | false           |
-| render                       | `(props: MenuRenderProps) => ReactElement`                                                                                  | None            |
-| Other props                  | Button props except `id`, `aria-haspopup` and toggle props (`pressed`, `defaultPressed`, `onPressedChange`, `aria-pressed`) | Native          |
-
-### MenuPortal
-
-| Prop     | Type      | Default |
-| -------- | --------- | ------- |
-| children | ReactNode | None    |
-
-Renders no host element.
-
-### MenuContent
-
-| Prop             | Type                                                                                          | Default |
-| ---------------- | --------------------------------------------------------------------------------------------- | ------- |
-| side             | top / right / bottom / left                                                                   | bottom  |
-| align            | start / center / end                                                                          | start   |
-| sideOffset       | number                                                                                        | 8       |
-| collisionPadding | number                                                                                        | 8       |
-| motion           | inherit / off                                                                                 | inherit |
-| style            | ThemeStyle                                                                                    | None    |
-| Other props      | div props except `role`, `aria-labelledby`, `aria-orientation`, `tabIndex`, `initialFocusRef` | Native  |
-
-### MenuItem
-
-| Prop                       | Type                                                                                                                        | Default        |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| onSelect                   | `(event: MouseEvent<HTMLButtonElement>) => void`                                                                            | None           |
-| closeOnSelect              | boolean                                                                                                                     | true           |
-| textValue                  | string; typeahead text                                                                                                      | Text content   |
-| disabled                   | boolean; stays focusable                                                                                                    | false          |
-| pending                    | boolean; blocks activation                                                                                                  | false          |
-| tone                       | `MenuItemTone`: neutral / warning / danger                                                                                  | neutral        |
-| type / form / name / value | Native button attributes                                                                                                    | Button default |
-| render                     | `(props: MenuRenderProps) => ReactElement`                                                                                  | None           |
-| Other props                | Button props except `role`, `tabIndex`, `aria-disabled`, toggle props, `variant`, `controlSize`, `iconOnly` and `fullWidth` | Native         |
-
-### MenuCheckboxItem
-
-| Prop                     | Type                                                     | Default      |
-| ------------------------ | -------------------------------------------------------- | ------------ |
-| checked / defaultChecked | boolean                                                  | None / false |
-| onCheckedChange          | `(checked: boolean) => void`                             | None         |
-| indeterminate            | boolean; `aria-checked="mixed"`, selecting requests true | false        |
-| closeOnSelect            | boolean                                                  | false        |
-| parts.indicator          | PartStyle                                                | None         |
-| Other props              | MenuItem props except `aria-checked` and `type`          | Native       |
-
-### MenuRadioGroup
-
-| Prop                 | Type                              | Default     |
-| -------------------- | --------------------------------- | ----------- |
-| value / defaultValue | string / null                     | None / null |
-| onValueChange        | `(value: string \| null) => void` | None        |
-| Other props          | MenuGroup props                   | Native      |
-
-### MenuRadioItem
-
-| Prop            | Type                                                     | Default  |
-| --------------- | -------------------------------------------------------- | -------- |
-| value           | string                                                   | Required |
-| closeOnSelect   | boolean                                                  | false    |
-| parts.indicator | PartStyle                                                | None     |
-| Other props     | MenuItem props except `aria-checked`, `type` and `value` | Native   |
-
-### MenuGroup
-
-| Prop        | Type                    | Default |
-| ----------- | ----------------------- | ------- |
-| style       | ThemeStyle              | None    |
-| Other props | div props except `role` | Native  |
-
-### MenuLabel
-
-| Prop        | Type                                | Default |
-| ----------- | ----------------------------------- | ------- |
-| style       | ThemeStyle                          | None    |
-| Other props | div props except `role`, `tabIndex` | Native  |
-
-### MenuSeparator
-
-| Prop      | Type            | Default            |
-| --------- | --------------- | ------------------ |
-| All props | Separator props | Separator defaults |
-
-### MenuSub
-
-| Prop               | Type                      | Default      |
-| ------------------ | ------------------------- | ------------ |
-| open / defaultOpen | boolean                   | None / false |
-| onOpenChange       | `(open: boolean) => void` | None         |
-| children           | ReactNode                 | None         |
-
-### MenuSubTrigger
-
-| Prop            | Type                                                                                                   | Default |
-| --------------- | ------------------------------------------------------------------------------------------------------ | ------- |
-| parts.indicator | PartStyle                                                                                              | None    |
-| Other props     | MenuItem props except `closeOnSelect`, `id`, `type`, `aria-haspopup`, `aria-expanded`, `aria-controls` | Native  |
-
-### MenuSubContent
-
-| Prop        | Type                | Default                      |
-| ----------- | ------------------- | ---------------------------- |
-| side        | Same as MenuContent | Inline end for the direction |
-| sideOffset  | number              | 4                            |
-| Other props | MenuContent props   | Same as MenuContent          |
-
-`useMenu()` returns `{ open, setOpen, contentId }` inside a Menu, else `null`.
-
-Exports each part's `Props` type, plus `MenuState`, `MenuItemTone` and `MenuRenderProps`.
+| Part                                                                                                                         | Use                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| <span id="menu" />`Menu`                                                                                                     | Holds open state.                                                                                    |
+| <span id="menutrigger" />`MenuTrigger`                                                                                       | Opens the menu. Takes [Button](/docs/button/) appearance props.                                      |
+| <span id="menuportal" />`MenuPortal`                                                                                         | Renders content near the trigger so it stays in the same theme or form.                              |
+| <span id="menucontent" />`MenuContent`                                                                                       | Holds the items. `side` defaults to bottom, `align` to start.                                        |
+| <span id="menuitem" />`MenuItem`                                                                                             | Runs `onSelect`. Supports `disabled`, `pending`, and `tone`.                                         |
+| <span id="menucheckboxitem" />`MenuCheckboxItem`                                                                             | Toggles a setting. Use `indeterminate` for a mixed state.                                            |
+| <span id="menuradiogroup" />`MenuRadioGroup` / <span id="menuradioitem" />`MenuRadioItem`                                    | Select one string value. Give each item its own `value`.                                             |
+| <span id="menugroup" />`MenuGroup` / <span id="menulabel" />`MenuLabel`                                                      | Group related items. Name the group with `aria-label` or reference the label with `aria-labelledby`. |
+| <span id="menuseparator" />`MenuSeparator`                                                                                   | Divides groups of items.                                                                             |
+| <span id="menusub" />`MenuSub` / <span id="menusubtrigger" />`MenuSubTrigger` / <span id="menusubcontent" />`MenuSubContent` | Add a submenu. The panel opens toward the inline end when space allows.                              |
