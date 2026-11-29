@@ -204,40 +204,28 @@ test('Progress keeps native labels and unknown ranges while announcing only comp
   })
 })
 
-test('Spinner separates decorative and named loading, honors motion off, and clears busy state on completion', async () => {
+test('Spinner docs show one decorative loading example that follows reduced motion', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
+    const page = await browser.newPage({ reducedMotion: 'no-preference' })
     const errors = track(page)
     try {
       await capture(page, 'spinner-loading', async () => {
         await page.goto(`${baseURL}/docs/spinner/`)
         const demo = page.getByRole('region', { name: 'Account loading', exact: true })
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
-        const details = demo.getByRole('region', { name: 'Account details', exact: true })
-        const status = demo.getByRole('status', { name: 'Account result', exact: true })
-        assert.equal(await details.getAttribute('aria-busy'), 'true')
-        assert.equal(await details.locator('svg').getAttribute('aria-hidden'), 'true')
-        assert.equal(await details.getByRole('img').count(), 0)
-        await details.getByText('Loading account…', { exact: true }).waitFor()
-        assert.equal(await status.innerText(), '')
-        await demo.getByRole('checkbox', { name: 'Standalone indicator', exact: true }).check()
-        const spinner = details.getByRole('img', { name: 'Loading account', exact: true })
+        const stage = demo.locator('.demo-stage')
+        const spinner = stage.locator('[data-slot~="spinner"]')
+        await stage.getByText('Loading account…', { exact: true }).waitFor()
         await spinner.waitFor()
-        await demo.getByRole('checkbox', { name: 'Disable indicator motion', exact: true }).check()
+        assert.equal(await page.locator('.demo-stage').count(), 1)
+        assert.equal(await spinner.getAttribute('aria-hidden'), 'true')
+        assert.equal(await stage.getByRole('img').count(), 0)
+        assert.equal(await spinner.evaluate(node => getComputedStyle(node).animationName), 'spin')
+        await page.emulateMedia({ reducedMotion: 'reduce' })
         assert.equal(await spinner.evaluate(node => getComputedStyle(node).animationName), 'none')
-        const complete = demo.getByRole('button', { name: 'Simulate account loaded', exact: true })
-        await complete.click()
-        await status.getByText('Account loaded.', { exact: true }).waitFor()
-        assert.equal(await details.getAttribute('aria-busy'), 'false')
-        assert.equal(await details.locator('svg').count(), 0)
-        await demo.getByRole('button', { name: 'Reload account', exact: true }).click()
-        assert.equal(await details.getAttribute('aria-busy'), 'true')
-        assert.equal(await status.innerText(), '')
-        await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-        assert.equal(await details.getByRole('img').count(), 0)
-        assert.equal(await details.locator('svg').getAttribute('aria-hidden'), 'true')
+        await demo.getByText('View source', { exact: true }).click()
+        await demo
+          .getByRole('button', { name: 'Copy spinner/SpinnerExample.tsx', exact: true })
+          .waitFor()
         assert.deepEqual(errors, [])
       })
     } finally {
