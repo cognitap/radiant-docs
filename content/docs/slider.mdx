@@ -1,97 +1,29 @@
 ---
 title: Slider
-description: Pick one number from a continuous or stepped range with a native range input.
+description: Pick a number within a range.
 ---
 
-import { SliderDemo, SliderStepsDemo, SliderValueDemo } from '../../components/SliderDemo'
+import { SliderDemo } from '../../components/SliderDemo'
 
 <SliderDemo />
 
 ## Usage
 
-Use Slider when an approximate value is easier to choose by feel, such as volume or brightness. Use [Input](/docs/input/) with `type="number"` for exact or very large values, [Meter](/docs/meter/) or [Progress](/docs/progress/) for read-only levels, and [RadioGroup](/docs/radio-group/) for a few named options. Use [RangeSlider](/docs/range-slider/) to choose both endpoints.
+Use Slider for a value like volume or brightness. Use [RangeSlider](/docs/range-slider/) to choose two endpoints.
 
-```tsx
-<Field label="Volume">
-  <Slider
-    name="volume"
-    min={0}
-    max={100}
-    step={5}
-    defaultValue={40}
-  />
-</Field>
-```
-
-## Examples
-
-### Show the current value
-
-<SliderValueDemo />
-
-### Label stepped marks
-
-Native `<datalist>` ticks do not draw on the styled track, so render the marks yourself and hide them from assistive technology.
-
-<SliderStepsDemo />
-
-## State
-
-Choose one value owner per mount: `value` with `onValueChange(value)`, or `defaultValue`. `onValueChange` receives the new number after the native `onChange`, which still fires. Passing both, switching owners or passing a non-finite number throws a TypeError; remount with a new `key` to change owners. With neither, the value starts at the midpoint of `min` and `max`. The browser clamps values to the range and snaps them to `step`.
-
-With `name`, the form submits the value as a string, such as `"1.25"`. A disabled slider submits nothing. Reset restores `defaultValue`; controlled owners reset their own state in `onReset`. A range always has a value, so `required` and `readOnly` are not accepted.
+Set `snapOnRelease` to drag smoothly and settle on the nearest step when you let go. In this mode, omitting `step` or setting `step="any"` keeps the exact position.
 
 ## Accessibility
 
-The input has the native slider role. Give it a name with [Field](/docs/field/), `aria-label` or `aria-labelledby`. The browser supplies the current, minimum and maximum values. Add `aria-valuetext` for units, such as "40 percent". Inside Field, its description and error IDs come before your own `aria-describedby`.
-
-| Key                   | Behavior                                   |
-| --------------------- | ------------------------------------------ |
-| ArrowRight / ArrowUp  | Increase by `step`; ArrowLeft in RTL       |
-| ArrowLeft / ArrowDown | Decrease by `step`; ArrowRight in RTL      |
-| PageUp / PageDown     | Change by a larger, browser-defined amount |
-| Home / End            | Set to `min` / `max`                       |
-
-## Styling
-
-Slider renders one native `<input>`, so `className`, `style` and `ref` all target it. It carries `data-slot="slider"` followed by a caller's tokens, `data-control-size`, `data-orientation` and `data-invalid` when invalid; style disabled with `:disabled`. Vertical sliders put higher values at the top and default to a 12rem length. Forced colors restore the native slider.
-
-Override `--rad-slider-*` variables in `style` or `components.slider` in a theme:
-
-```tsx
-<Slider
-  aria-label="Volume"
-  style={{
-    '--rad-slider-track-size': '.5rem',
-    '--rad-slider-thumb-size': '1.5rem'
-  }}
-/>
-```
-
-Variables cover height, length, track size, radius and color, corner shape, invalid and disabled colors, focus, and the thumb: color, radius, border and shadow. `--rad-slider-thumb-size` sizes the thumb, while `thumb-width`, `thumb-height` and `thumb-border-style` set one aspect.
+Name the slider with [Field](/docs/field/), `aria-label`, or `aria-labelledby`. Use `aria-valuetext` to include units, such as “40 percent”. Arrow keys move by one step. Home and End jump to the bounds.
 
 ## API
 
-### Slider
-
-| Prop                 | Type                                      | Default             |
-| -------------------- | ----------------------------------------- | ------------------- |
-| value / defaultValue | number                                    | None; one owner     |
-| onValueChange        | `(value: number) => void`                 | None                |
-| onChange             | `ChangeEventHandler<HTMLInputElement>`    | None                |
-| min                  | number / string                           | 0                   |
-| max                  | number / string                           | 100                 |
-| step                 | number / string; `"any"` removes snapping | 1                   |
-| orientation          | `Orientation`: horizontal / vertical      | horizontal          |
-| controlSize          | small / medium / large                    | medium              |
-| name / form          | string                                    | None                |
-| disabled             | boolean                                   | Field's, else false |
-| aria-invalid         | Native; mirrored as `data-invalid`        | Field's             |
-| aria-valuetext       | string                                    | None                |
-| className / style    | string / ThemeStyle                       | None                |
-| ref                  | `Ref<HTMLInputElement>`                   | None                |
-| Other props          | Native input attributes and events        | Native defaults     |
-
-Not accepted: `type`, `role`, `required`, `readOnly`, `size`, `children` and the `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-orientation` attributes.
-
-Exports `Slider`, `SliderProps` and `Orientation`.
+| Prop                      | Use                                                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `min` / `max` / `step`    | Set the bounds and increment. Defaults are 0, 100, and 1. Use `step="any"` for continuous values. |
+| `defaultValue`            | Sets the initial value and the value restored by form reset. Defaults to the midpoint.            |
+| `value` / `onValueChange` | Control the value and receive the next number.                                                    |
+| `name` / `form`           | Include the slider in a form.                                                                     |
+| `orientation`             | Defaults to horizontal. Use vertical to increase from bottom to top.                              |
+| `controlSize`             | Sets the control size. Defaults to medium.                                                        |
