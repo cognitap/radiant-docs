@@ -1,144 +1,43 @@
 ---
 title: AlertDialog
-description: An urgent modal decision that waits until the user confirms or cancels.
+description: Ask the user to confirm a consequential action.
 ---
 
-import {
-  AlertDialogDemo,
-  AlertDialogDeleteDemo,
-  AlertDialogAsyncDemo,
-  AlertDialogControlledDemo
-} from '../../components/AlertDialogDemo'
+import { AlertDialogDemo } from '../../components/AlertDialogDemo'
 
 <AlertDialogDemo />
 
 ## Usage
 
-Use AlertDialog when the user must confirm or cancel before continuing, such as discarding work or deleting data. Use [Dialog](/docs/dialog/) when the user isn't being asked to confirm or cancel, [Toast](/docs/toast/) or [Alert](/docs/alert/) for feedback that needs no decision, and [Popover](/docs/popover/) for a choice that shouldn't block the page.
-
-```tsx
-<AlertDialog>
-  <AlertDialogTrigger>Discard draft</AlertDialogTrigger>
-  <AlertDialogContent>
-    <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
-    <AlertDialogDescription>Your latest edits will be lost.</AlertDialogDescription>
-    <AlertDialogCancel
-      variant="outline"
-      tone="neutral"
-    >
-      Keep editing
-    </AlertDialogCancel>
-    <AlertDialogAction
-      tone="danger"
-      onClick={discard}
-    >
-      Discard changes
-    </AlertDialogAction>
-  </AlertDialogContent>
-</AlertDialog>
-```
-
-## Examples
-
-### Confirm a deletion
-
-<AlertDialogDeleteDemo />
-
-### Wait for an async action
-
-<AlertDialogAsyncDemo />
-
-### Own the open state
-
-<AlertDialogControlledDemo />
+Use AlertDialog to confirm actions such as discarding work or deleting data. Use [Dialog](/docs/dialog/) for tasks like editing a form.
 
 ## State
 
-Open state follows [Dialog](/docs/dialog/#state): controlled `open` with `onOpenChange`, or `defaultOpen`. A controlled owner may refuse a request.
-
-AlertDialog is always modal. Backdrop clicks never close it; `modal` and `closeOnBackdrop` are type errors.
-
-Action and Cancel run `onClick`, then request close. Call `event.preventDefault()` to keep it open while async work runs. `pending` or `disabled` blocks both the handler and the request. Both are `type="button"` and never submit an ancestor form.
-
-`useAlertDialog()` returns Dialog state inside AlertDialog, or `null` elsewhere.
+Use `defaultOpen` or control the dialog with `open` and `onOpenChange`. Confirm and cancel buttons run their click handler before requesting close. Call `event.preventDefault()` to keep the dialog open while an async action completes, then close it after success.
 
 ## Accessibility
 
-Content is a native `dialog` with protected `role="alertdialog"` and `aria-modal="true"`. Title names it and Description is always in `aria-describedby`. Use one of each, or `aria-label` with a Description.
+Give the dialog a title and describe what will happen if the user confirms. Cancel receives focus on open, and focus returns to the opener on close. If the action removes the opener, move focus to the next relevant control or result.
 
-Cancel takes focus on every open, even after Action in DOM order. Set `autoFocus={false}` on Cancel to focus something else. Focus returns to the opener; if it's gone, move focus yourself.
-
-| Key                      | Behavior                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| Enter / Space on Trigger | Opens; focus moves to Cancel                                                 |
-| Tab / Shift+Tab          | Moves between controls; the page behind is inert                             |
-| Enter / Space on Cancel  | Closes; focus returns to the opener                                          |
-| Enter / Space on Action  | Runs `onClick`, then closes unless prevented                                 |
-| Escape                   | Closes like Cancel, unless `closeOnEscape={false}` or `onCancel` prevents it |
+The page behind the dialog stays inactive. Backdrop clicks leave the dialog open. Escape closes it by default. Set `closeOnEscape={false}` to require an explicit choice.
 
 ## Motion
 
-Inside a `MotionProvider`, Content springs open and Trigger, Action and Cancel compress on press. Native close never waits. Set `motion="off"` on Content or each button part. Reduced motion removes transitions.
+AlertDialog uses [Dialog’s motion settings](/docs/dialog/#motion).
 
 ## Styling
 
-`className`, `style` and `ref` reach each host. Parts keep Dialog's `data-slot` tokens, add their own, then a caller's; match them with `~=`. The trigger and content carry `data-state="open"` or `"closed"`.
-
-| Part                   | Host     | data-slot                                                    |
-| ---------------------- | -------- | ------------------------------------------------------------ |
-| AlertDialog            | None     | None                                                         |
-| AlertDialogTrigger     | `button` | `button dialog-trigger alert-dialog-trigger`                 |
-| AlertDialogContent     | `dialog` | `dialog-content alert-dialog-content`                        |
-| AlertDialogTitle       | `h2`     | `dialog-title alert-dialog-title`                            |
-| AlertDialogDescription | `p`      | `dialog-description alert-dialog-description`                |
-| AlertDialogAction      | `button` | `button dialog-close alert-dialog-close alert-dialog-action` |
-| AlertDialogCancel      | `button` | `button dialog-close alert-dialog-close alert-dialog-cancel` |
-
-Content uses `--rad-dialog-*` variables, such as `--rad-dialog-width` and `--rad-dialog-backdrop`. Title and Description use `--rad-dialog-title-*` and `--rad-dialog-description-*`.
+Use [Dialog’s theme settings](/docs/dialog/#styling) for panel spacing, corners, and color. The trigger and both actions use [Button](/docs/button/) variants and tones.
 
 ## API
 
-### AlertDialog
-
-| Prop               | Type / default                       |
-| ------------------ | ------------------------------------ |
-| open / defaultOpen | boolean; one owner; initially closed |
-| onOpenChange       | (open: boolean) => void              |
-| closeOnEscape      | boolean; true                        |
-| children           | Trigger and Content                  |
-
-### AlertDialogTrigger, AlertDialogAction, AlertDialogCancel
-
-| Prop                 | Type / default                                     |
-| -------------------- | -------------------------------------------------- |
-| variant              | solid / soft / outline / ghost; solid              |
-| tone                 | accent / neutral / warning / danger; accent        |
-| controlSize          | small / medium / large; medium                     |
-| pending / disabled   | boolean; false; blocks the handler and request     |
-| iconOnly / fullWidth | boolean; false                                     |
-| motion               | inherit / off; inherit                             |
-| type                 | button / submit / reset; button                    |
-| onClick              | Runs first; `preventDefault()` cancels the request |
-| render               | (props: AlertDialogRenderProps) => ReactElement    |
-| autoFocus            | boolean; true on Cancel                            |
-| ref                  | HTMLButtonElement                                  |
-
-### AlertDialogContent
-
-| Prop        | Type / default                                        |
-| ----------- | ----------------------------------------------------- |
-| motion      | inherit / off; inherit                                |
-| onCancel    | Native Escape event; `preventDefault()` keeps it open |
-| onClose     | Native close event                                    |
-| aria-label  | string; names it without a Title                      |
-| ref         | HTMLDialogElement                                     |
-| Other props | Native dialog props except open, role and aria-modal  |
-
-### AlertDialogTitle, AlertDialogDescription
-
-| Prop        | Type / default                            |
-| ----------- | ----------------------------------------- |
-| ref         | HTMLHeadingElement / HTMLParagraphElement |
-| Other props | Native h2 / p props                       |
-
-All parts accept `className` and ThemeStyle. Exports each part's `AlertDialog…Props` type, `AlertDialogState`, `AlertDialogRenderProps` and `useAlertDialog`.
+| Part                                                                                                                     | Use                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| <span id="alertdialog" />`AlertDialog`                                                                                   | Owns the open state and Escape behavior.                                                        |
+| <span id="alertdialogtrigger-alertdialogaction-alertdialogcancel" /><span id="alertdialogtrigger" />`AlertDialogTrigger` | Opens the dialog.                                                                               |
+| <span id="alertdialogcontent" />`AlertDialogContent`                                                                     | Renders a native modal with `role="alertdialog"`. Use `aria-label` if there’s no visible title. |
+| <span id="alertdialogtitle-alertdialogdescription" /><span id="alertdialogtitle" />`AlertDialogTitle`                    | Names the dialog.                                                                               |
+| <span id="alertdialogdescription" />`AlertDialogDescription`                                                             | Describes what the action does.                                                                 |
+| <span id="alertdialogaction" />`AlertDialogAction`                                                                       | Confirms the action. Use `pending` while work is in progress.                                   |
+| <span id="alertdialogcancel" />`AlertDialogCancel`                                                                       | Dismisses the dialog. Set `autoFocus={false}` to choose a different initial focus target.       |
+| <span id="usealertdialog" />`useAlertDialog()`                                                                           | Read `open` or call `setOpen` from a custom control inside AlertDialog.                         |
