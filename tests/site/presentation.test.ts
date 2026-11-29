@@ -1026,12 +1026,15 @@ test('Array fields submit committed values and retain controlled removals', asyn
           true
         )
         await page.goto(`${baseURL}/docs/tag/`)
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
-        const board = page.getByRole('region', { name: 'Filter the project board', exact: true })
-        await board.getByRole('button', { name: 'Remove Research filter', exact: true }).click()
-        assert.equal(await board.getByText('Component kit', { exact: true }).isVisible(), true)
+        const tags = page.getByRole('region', { name: 'Remove tags', exact: true })
+        const research = tags.getByRole('button', { name: 'Remove Research', exact: true })
+        const restore = tags.getByRole('button', { name: 'Restore tags', exact: true })
+        await research.click()
+        await research.waitFor({ state: 'detached' })
+        assert.equal(await tags.getByRole('button', { name: 'Remove Design' }).isVisible(), true)
+        assert.equal(await restore.evaluate(node => node === document.activeElement), true)
+        await restore.click()
+        await research.waitFor()
         assert.deepEqual(errors, [])
       })
     } finally {
