@@ -1,32 +1,16 @@
+import { SliderExample } from '@/examples/slider/SliderExample'
 import { Demo } from './demo/Demo'
-import { SliderPlayground } from '@/examples/slider/SliderPlayground'
+import { DemoPreview } from './demo/DemoFrame'
+
 export function SliderDemo() {
   return (
     <Demo
-      title="Set listening preferences"
-      files={['slider/SliderExample.tsx', 'profile/useHydrated.ts']}
-    >
-      <SliderPlayground />
-    </Demo>
-  )
-}
-export function SliderValueDemo() {
-  return (
-    <Demo
-      title="Show the current value"
+      title="Adjust volume"
       files={['slider/SliderExample.tsx']}
     >
-      <SliderPlayground task="value" />
-    </Demo>
-  )
-}
-export function SliderStepsDemo() {
-  return (
-    <Demo
-      title="Label stepped marks"
-      files={['slider/SliderExample.tsx']}
-    >
-      <SliderPlayground task="steps" />
+      <DemoPreview>
+        <SliderExample />
+      </DemoPreview>
     </Demo>
   )
 }
