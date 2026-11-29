@@ -1,136 +1,41 @@
 ---
 title: Drawer
-description: Open a native dialog from a screen edge that the user can resize between set sizes.
+description: Open a panel from a screen edge.
 ---
 
-import {
-  DrawerDemo,
-  DrawerControlledDemo,
-  DrawerOutlineDemo,
-  DrawerOrderDemo
-} from '../../components/DrawerDemo'
+import { DrawerDemo } from '../../components/DrawerDemo'
 
 <DrawerDemo />
 
 ## Usage
 
-Use Drawer for a task beside the current page, such as settings or an outline. Use [Dialog](/docs/dialog/) for a centered task that blocks the page and [Popover](/docs/popover/) for small content anchored to a trigger. Persistent navigation belongs in the layout.
-
-```tsx
-<Drawer>
-  <DrawerTrigger>Settings</DrawerTrigger>
-  <DrawerContent side="end">
-    <DrawerHandle aria-label="Resize settings" />
-    <DrawerTitle>Project settings</DrawerTitle>
-    <DrawerDescription>Change your preferences.</DrawerDescription>
-    <DrawerClose>Done</DrawerClose>
-  </DrawerContent>
-</Drawer>
-```
-
-## Examples
-
-### Open at a set size
-
-<DrawerControlledDemo />
-
-### Read a report outline
-
-<DrawerOutlineDemo />
-
-### Review an order
-
-<DrawerOrderDemo />
+Use Drawer for a task at a screen edge. Set `side` on `DrawerContent`. The default side is `end`, which follows the text direction. Set `inset` for space above and below a side panel or on either side of a top or bottom panel. Use [Dialog](/docs/dialog/) for a centered task.
 
 ## State
 
-Open state follows [Dialog](/docs/dialog/#state): `open` or `defaultOpen`, with `onOpenChange(open)`. Size is a separate owner: `snapPoint` or `defaultSnapPoint`, with `onSnapPointChange(snapPoint)`. Uncontrolled size starts at the largest point. A controlled owner may refuse either request. Mixing controlled and default props for one state is a type error.
-
-`snapPoints` are distinct fractions in `(0, 1]`. A `snapPoint` outside the set throws. Dragging below the smallest point requests dismissal and keeps the last size for reopening.
-
-Drawer has no form value. Forms inside the content submit and reset natively; reset does not change open or size.
+Open state follows [Dialog](/docs/dialog/#state). Set `modal={false}` to keep the surrounding page interactive.
 
 ## Accessibility
 
-Content is a native `<dialog>` named by DrawerTitle and described by DrawerDescription. Modal content traps focus and returns it to the trigger on close; non-modal content leaves the page usable. Keep a visible Close action. A childless DrawerClose draws a close icon, which [IconProvider](/docs/icon-provider/) can replace, and requires `aria-label` or `aria-labelledby`.
-
-DrawerHandle is a real button. It requires `aria-label` or `aria-labelledby` and throws without one. A polite live region announces the size as a percentage.
-
-| Key                        | Behavior                                         |
-| -------------------------- | ------------------------------------------------ |
-| Enter / Space on trigger   | Open                                             |
-| Escape                     | Close, unless `closeOnEscape={false}` or refused |
-| Tab / Shift+Tab            | Stay inside a modal drawer                       |
-| Enter / Space on handle    | Next larger size, wrapping to the smallest       |
-| Arrow toward the open side | Next larger size                                 |
-| Arrow toward the edge      | Next smaller size; below the smallest closes     |
-| Home / End on handle       | Smallest / largest size                          |
-
-Arrows ignore modifier keys and disabled or pending handles.
+Give the panel a `DrawerTitle` and a close button. Modal drawers keep focus inside and restore it to the opener on close. Escape closes by default.
 
 ## Motion
 
-Under `MotionProvider`, the drawer slides in and out and settles on a spring after a snap or drag. Set `motion="off"` on DrawerContent, or rely on reduced motion, to remove it. Dragging still works. The handle has no press motion.
+[MotionProvider](/docs/foundations/motion/) enables the slide transition. Set `motion="off"` on `DrawerContent` to disable it.
 
 ## Styling
 
-| Part     | Slot and attributes                                                                                         |
-| -------- | ----------------------------------------------------------------------------------------------------------- |
-| Trigger  | `button dialog-trigger drawer-trigger`; `data-state` (open/closed)                                          |
-| Content  | `dialog-content drawer-content`; `data-side`, `data-physical-side` (top/right/bottom/left), `data-dragging` |
-| Viewport | `drawer-viewport`; style with `parts.viewport`                                                              |
-| Handle   | contains `drawer-handle` and `button`                                                                       |
-
-Set `--rad-drawer-size` (default `24rem`) for the maximum extent. Surface spacing uses `--rad-dialog-gap` and `--rad-dialog-padding`.
+Set `--rad-drawer-size` to change the maximum width or height and `--rad-drawer-inset` to adjust the edge spacing. Drawers use [Dialog’s theme settings](/docs/dialog/#styling) for spacing and exposed corners. The border follows the three exposed edges. Set `parts.viewport` to style the scrollable area.
 
 ## API
 
-### Drawer
-
-| Prop                            | Type / default                   |
-| ------------------------------- | -------------------------------- |
-| open / defaultOpen              | boolean; one owner; closed       |
-| onOpenChange                    | (open: boolean) → void           |
-| modal                           | boolean; true                    |
-| closeOnBackdrop / closeOnEscape | boolean; true                    |
-| snapPoints                      | readonly number[]; [0.5, 1]      |
-| snapPoint / defaultSnapPoint    | number; one owner; largest point |
-| onSnapPointChange               | (snapPoint: number) → void       |
-
-### DrawerTrigger / DrawerClose
-
-| Prop        | Type / default                              |
-| ----------- | ------------------------------------------- |
-| render      | Custom element for the action               |
-| Other props | Button props without `pressed`; type button |
-
-### DrawerContent
-
-| Prop              | Type / default                                 |
-| ----------------- | ---------------------------------------------- |
-| side              | top / right / bottom / left / start / end; end |
-| motion            | inherit / off; inherit                         |
-| parts             | `{ viewport?: PartStyle }`                     |
-| className / style | string / ThemeStyle; the dialog                |
-| ref               | HTMLDialogElement                              |
-
-### DrawerHandle
-
-| Prop                         | Type / default                                       |
-| ---------------------------- | ---------------------------------------------------- |
-| aria-label / aria-labelledby | Requires `aria-label` or `aria-labelledby`           |
-| variant                      | Button variant; ghost                                |
-| tone                         | Button tone; neutral                                 |
-| Other props                  | Button props without children, pressed, type, motion |
-
-### DrawerTitle / DrawerDescription
-
-| Prop        | Type / default                                  |
-| ----------- | ----------------------------------------------- |
-| Other props | Same as DialogTitle / DialogDescription; h2 / p |
-
-### useDrawer()
-
-Returns DrawerState (`snapPoint`, `snapPoints`, `setSnapPoint`, `snapControlled` and Dialog state), or `null` outside Drawer.
-
-Exports each part's `Drawer…Props` type, `DrawerSide`, `DrawerState` and `DrawerRenderProps`.
+| Part                                                                               | Use                                                                                 |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| <span id="drawer" />`Drawer`                                                       | Owns the open state.                                                                |
+| <span id="drawertrigger--drawerclose" /><span id="drawertrigger" />`DrawerTrigger` | Opens the drawer.                                                                   |
+| <span id="drawercontent" />`DrawerContent`                                         | Native dialog attached to the chosen edge.                                          |
+| <span id="drawerhandle" />`DrawerHandle`                                           | Optional resize control for a drawer with `snapPoints`. Give it an accessible name. |
+| <span id="drawertitle--drawerdescription" /><span id="drawertitle" />`DrawerTitle` | Names the panel.                                                                    |
+| <span id="drawerdescription" />`DrawerDescription`                                 | Adds an accessible description.                                                     |
+| <span id="drawerclose" />`DrawerClose`                                             | Closes the drawer. Give icon-only buttons an accessible name.                       |
+| <span id="usedrawer" />`useDrawer()`                                               | Read or set the open state from a custom control inside Drawer.                     |
