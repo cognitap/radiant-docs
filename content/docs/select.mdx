@@ -1,197 +1,44 @@
 ---
 title: Select
-description: Pick one value from a themed listbox that submits, validates and resets like a native select.
+description: Choose one option from a styled list.
 ---
 
-import {
-  SelectDemo,
-  SelectCitiesDemo,
-  SelectControlledDemo,
-  SelectDialogDemo,
-  SelectStatesDemo
-} from '../../components/SelectDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { SelectExample } from '../../examples/select/SelectExample'
 
-<SelectDemo />
+<Demo
+  title="Choose a workspace"
+  files={['select/SelectExample.tsx']}
+>
+  <DemoControls />
+  <DemoPreview>
+    <SelectExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Use Select to pick one value from a styled list. A hidden native `<select>` handles form data, validation, reset and autofill. Choose something else when: See the [selection controls recipe](/docs/recipes/selection-controls/).
-
-- [NativeSelect](/docs/native-select/): you want the browser's own picker.
-- [Combobox](/docs/combobox/): people type to filter a long or searchable list.
-- [RadioGroup](/docs/radio-group/): two to five options should stay visible.
-
-```tsx
-<Field label="Workspace">
-  <Select
-    name="workspace"
-    defaultValue="studio"
-    items={[
-      { value: 'personal', label: 'Personal' },
-      { value: 'studio', label: 'Studio' }
-    ]}
-  />
-</Field>
-```
-
-Without children, Select renders a trigger and an item per entry in `items`; compose the parts to change either.
-
-## Examples
-
-### Approve each change
-
-<SelectControlledDemo />
-
-### Jump through a grouped list
-
-<SelectCitiesDemo />
-
-### Pick inside a dialog
-
-<SelectDialogDemo />
-
-### Lock or flag a choice
-
-<SelectStatesDemo />
+Give each item a unique `value` and a `label`. Use [NativeSelect](/docs/native-select/) for the browser picker or [Combobox](/docs/combobox/) for a searchable list.
 
 ## State
 
-Use `defaultValue` or `value` with `onValueChange`; mixing them throws. `null` shows the placeholder, and `''` is a real value when an item has it. `open`, `defaultOpen` and `onOpenChange` follow the same rule.
+Set `defaultValue` for an initial choice or pair `value` with `onValueChange`. Use `null` to show the placeholder.
 
-The native select submits the value under `name`, or `''` when empty. Form reset restores `defaultValue` without firing `onValueChange`. A controlled Select keeps its value, so reset your state in `onReset`. An invalid submit focuses the trigger.
-
-`disabled` blocks the control and leaves its value out of form data. `readOnly` keeps the trigger focusable and the value submitted, but nothing opens or changes and `required` is not checked. Field's `disabled`, `required` and `error` apply too. Pass `aria-invalid` to Select to mark it invalid outside Field.
+Select submits the chosen key under `name`. Set `required` to require a choice. Form reset restores an uncontrolled Select to its initial value. For a controlled Select, reset your state in the form’s `onReset`.
 
 ## Accessibility
 
-The trigger is a `button` with `role="combobox"`, `aria-expanded`, `aria-required`, `aria-invalid` and `aria-readonly`. Name it with Field or `aria-label` on SelectTrigger. The popup is a `listbox` of `option` items; SelectGroup is a labelled `group`. Give rich labels a plain `textValue` for typeahead.
-
-| Key                           | Behavior                                         |
-| ----------------------------- | ------------------------------------------------ |
-| Enter, Space, Arrow Down / Up | On the trigger, open and focus the selected item |
-| Typing on the trigger         | Select the next match without opening            |
-| Arrow Down / Up               | Move to the next or previous enabled item        |
-| Home / End                    | Move to the first or last enabled item           |
-| Typing in the list            | Focus the next matching item                     |
-| Enter, Space                  | Select the item, close and refocus the trigger   |
-| Escape                        | Close and refocus the trigger                    |
-| Tab                           | Blocked while open                               |
+Name the trigger with [Field](/docs/field/) or `aria-label` on `SelectTrigger`. Use arrow keys to move, type to jump to a match, and press Enter to choose. Escape closes the list and returns focus to the trigger. Tab is held while the list is open. Add `textValue` to rich labels for typeahead.
 
 ## Motion
 
-Inside [MotionProvider](/docs/foundations/motion/), the popup fades in; closing is immediate. `motion="off"` on SelectContent or reduced motion shows it at once.
+The popup can fade in with [MotionProvider](/docs/foundations/motion/). Set `motion="off"` on `SelectContent` to opt out.
 
 ## Styling
 
-Every part except SelectPortal takes `className`, `style` and `ref`, and adds a caller's `data-slot` after its own. The trigger `chevronDown` and chosen-item `check` come from [IconProvider](/docs/icon-provider/) when supplied.
-
-| Part                | Attributes                                                                                                              |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| SelectTrigger       | `data-slot="button select-trigger"`, `data-state="open \| closed"`, `data-placeholder`, `data-invalid`, `aria-readonly` |
-| SelectValue         | `data-slot="select-value"`                                                                                              |
-| SelectIcon          | `data-slot="select-icon"`                                                                                               |
-| SelectContent       | `data-slot="select-content"`, `data-state`, `data-motion`, `data-position`                                              |
-| SelectViewport      | `data-slot="select-viewport"`; the scroll container                                                                     |
-| SelectItem          | `data-slot="select-item"`, `data-value`, `data-disabled`, `data-selected`; `:focus` for focus                           |
-| SelectItemText      | `data-slot="select-item-text"`                                                                                          |
-| SelectItemIndicator | `data-slot="select-item-indicator"`; `invisible` when not selected                                                      |
-| SelectGroup         | `data-slot="select-group"`; its heading is `select-label`                                                               |
-
-Theme with `--rad-select-*` tokens, such as `--rad-select-height`, `--rad-select-radius` and `--rad-select-item-background`. `focusColor`, `focusWidth`, `focusOffset` and `focusStyle` set the trigger's focus ring.
+Style individual parts with `className`, `style`, or `--rad-select-*` tokens. Use [IconProvider](/docs/icon-provider/) to supply the chevron and checkmark.
 
 ## API
 
-### Select
-
-| Prop                       | Type                                     | Default                |
-| -------------------------- | ---------------------------------------- | ---------------------- |
-| items                      | `readonly SelectOption[]`; unique values | Required               |
-| value / defaultValue       | string / null                            | None / null; one owner |
-| onValueChange              | `(value: string \| null) => void`        | None                   |
-| open / defaultOpen         | boolean                                  | None / false           |
-| onOpenChange               | `(open: boolean) => void`                | None                   |
-| name / form / autoComplete | string; reach the native select          | None                   |
-| disabled / required        | boolean                                  | Field's, else false    |
-| readOnly                   | boolean                                  | false                  |
-| aria-invalid               | Native; forwarded to the trigger         | Field's                |
-| controlSize                | small / medium / large                   | medium                 |
-| children                   | ReactNode                                | Trigger and items      |
-
-### SelectTrigger
-
-| Prop        | Type                                                                                      | Default           |
-| ----------- | ----------------------------------------------------------------------------------------- | ----------------- |
-| render      | `(props: SelectRenderProps) => ReactElement`                                              | None              |
-| children    | ReactNode                                                                                 | SelectValue, icon |
-| Other props | Button props except variant, tone, type, pending, controlSize, disabled and pressed props | Native            |
-
-### SelectValue
-
-| Prop        | Type      | Default              |
-| ----------- | --------- | -------------------- |
-| placeholder | ReactNode | `'Select an option'` |
-| children    | ReactNode | Selected label       |
-
-### SelectIcon
-
-| Prop        | Type       | Default |
-| ----------- | ---------- | ------- |
-| children    | ReactNode  | Chevron |
-| Other props | span props | Native  |
-
-### SelectPortal
-
-| Prop     | Type      | Default |
-| -------- | --------- | ------- |
-| children | ReactNode | None    |
-
-Renders into the trigger's parent; the popup uses the top layer.
-
-### SelectContent
-
-| Prop             | Type                     | Default      |
-| ---------------- | ------------------------ | ------------ |
-| position         | item-aligned / popper    | item-aligned |
-| sideOffset       | number; popper gap       | 4            |
-| collisionPadding | number                   | 8            |
-| motion           | inherit / off            | inherit      |
-| Other props      | div props except popover | Native       |
-
-### SelectViewport
-
-| Prop        | Type      | Default |
-| ----------- | --------- | ------- |
-| Other props | div props | Native  |
-
-### SelectItem
-
-| Prop        | Type                          | Default            |
-| ----------- | ----------------------------- | ------------------ |
-| value       | string; must exist in `items` | Required           |
-| children    | ReactNode                     | Text and indicator |
-| Other props | div props                     | Native             |
-
-### SelectItemText
-
-| Prop        | Type       | Default    |
-| ----------- | ---------- | ---------- |
-| children    | ReactNode  | Item label |
-| Other props | span props | Native     |
-
-### SelectItemIndicator
-
-| Prop        | Type       | Default |
-| ----------- | ---------- | ------- |
-| children    | ReactNode  | `✓`     |
-| Other props | span props | Native  |
-
-### SelectGroup
-
-| Prop        | Type                     | Default  |
-| ----------- | ------------------------ | -------- |
-| label       | ReactNode; group heading | Required |
-| Other props | div props                | Native   |
-
-`useSelect()` returns `{ value, open, disabled, setValue, setOpen }` inside Select, else `null`.
-
-Exports `SelectProps`, `SelectOption`, `SelectState`, `SelectTriggerProps`, `SelectRenderProps`, `SelectValueProps`, `SelectIconProps`, `SelectContentProps`, `SelectViewportProps`, `SelectItemProps`, `SelectItemTextProps` and `SelectGroupProps`.
+`items` accepts `readonly SelectOption[]`. The default Select renders its trigger and popup. Use `SelectTrigger`, `SelectPortal`, and `SelectContent` to compose your own. Put `SelectItem` and `SelectGroup` inside `SelectViewport` for scrolling. Set `position="popper"` on `SelectContent` to anchor the list beside the trigger.
