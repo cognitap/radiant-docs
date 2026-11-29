@@ -1,194 +1,54 @@
 ---
 title: Combobox
-description: Search a list and commit one or several keys that a form submits.
+description: Search a list and choose an option.
 ---
 
-import {
-  ComboboxDemo,
-  ControlledComboboxDemo,
-  MultipleComboboxDemo,
-  AsyncComboboxDemo
-} from '../../components/ComboboxDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { ComboboxExample } from '../../examples/combobox/ComboboxExample'
 
-<ComboboxDemo />
+<Demo
+  title="Choose a city"
+  files={['combobox/ComboboxExample.tsx']}
+>
+  <DemoControls />
+  <DemoPreview>
+    <ComboboxExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Use Combobox to search known options. [MultiSelect](/docs/multi-select/) is its multiple mode with convenience exports. See the [selection controls recipe](/docs/recipes/selection-controls/) for other patterns.
-
-```tsx
-<Field label="Destination">
-  <Combobox
-    name="city"
-    defaultValue="budapest"
-    items={[
-      { value: 'budapest', label: 'Budapest' },
-      { value: 'vienna', label: 'Vienna' }
-    ]}
-  />
-</Field>
-```
-
-Without children, Combobox renders an input, trigger, clear button and a listbox of `items`. Give rich labels a plain `textValue`.
-
-## Examples
-
-### Clear a choice from outside
-
-<ControlledComboboxDemo />
-
-### Choose several cities
-
-<MultipleComboboxDemo />
-
-### Search results from a server
-
-<AsyncComboboxDemo />
+Use Combobox to search known options. Pass unique `items` with a `value` and `label`. Give rich labels a plain `textValue`. Use [Autocomplete](/docs/autocomplete/) for free text or [MultiSelect](/docs/multi-select/) for the multiple-selection shortcuts.
 
 ## State
 
-| State               | Controlled | Uncontrolled   | Callback                               | Empty   |
-| ------------------- | ---------- | -------------- | -------------------------------------- | ------- |
-| Selection, single   | `value`    | `defaultValue` | `onValueChange(value: string \| null)` | `null`  |
-| Selection, multiple | `value`    | `defaultValue` | `onValueChange(value: string[])`       | `[]`    |
-| Search              | `query`    | `defaultQuery` | `onQueryChange(query: string)`         | `''`    |
-| Popup               | `open`     | `defaultOpen`  | `onOpenChange(open: boolean)`          | `false` |
+Set `defaultValue` or own the selection with `value` and `onValueChange`. Single mode uses a string or `null`. Set `type="multiple"` for an array of keys. The form submits the selected key in single mode and repeated entries under `name` in multiple mode.
 
-Keep one owner per state pair. Remount with a new `key` to change ownership or mode. Prop changes emit no callbacks.
-
-Single mode submits the selected key under `name`, or `''` when empty. Multiple mode submits one `name` entry per key. `required` needs a selection. Native reset restores uncontrolled selection and search. `disabled` leaves the value out of the form; `readOnly` keeps it submitted but blocks edits.
-
-For server results, pass `filter={null}`, `loading` and `errorText`. Use `selectedItem` or `selectedItems` to label selected keys missing from the current results.
+Own search and popup state separately with `query` and `open` when needed. For server results, use `filter={null}` with `loading` and `errorText`. Supply `selectedItem` or `selectedItems` to display choices missing from the current results.
 
 ## Accessibility
 
-Name ComboboxInput with [Field](/docs/field/) or `aria-label`. Combobox accepts `aria-invalid`. Multiple mode uses a multiselectable listbox. A status region announces loading, empty results, and errors.
-
-| Key                       | Behavior                                                                  |
-| ------------------------- | ------------------------------------------------------------------------- |
-| Typing                    | Filter and open; never commits                                            |
-| Arrow Down / Up           | Open and move the highlight past disabled items                           |
-| Alt+Arrow Down / Up       | Open or close without moving the highlight                                |
-| Enter                     | Commit the highlighted item; multiple mode toggles and stays open         |
-| Escape                    | Close and discard the search; with the popup closed, clear a single value |
-| Tab                       | Close and move on without committing                                      |
-| Backspace on empty search | Remove the last value in multiple mode                                    |
-
-Focus stays on the input as the highlight moves. In multiple mode, each tag’s remove button and ComboboxClear are Tab stops.
-
-## Motion
-
-Inside [MotionProvider](/docs/foundations/motion/), ComboboxContent fades in; closing is immediate. `motion="off"` on ComboboxContent and reduced motion show it at once.
+Name the input with [Field](/docs/field/) or `aria-label`. Typing filters the list. Arrow keys move the highlight, and Enter selects it. Multiple mode toggles the highlighted option and keeps the list open. Escape dismisses the popup. Removing a selected tag returns focus to the input.
 
 ## Styling
 
-Hosted parts take `className`, `style` and `ref`. Multiple mode adds `multi-select-*` slots, then a caller's `data-slot`. The chevron (`chevronDown`) and clear button (`close`) come from [IconProvider](/docs/icon-provider/) when supplied.
-
-| Part            | Attributes                                                                                      |
-| --------------- | ----------------------------------------------------------------------------------------------- |
-| ComboboxInput   | `data-slot="combobox-input"`, `data-state`, `data-control-size`, `data-invalid`                 |
-| ComboboxTrigger | `data-slot="button combobox-trigger"`, `data-state="open \| closed"`                            |
-| ComboboxClear   | `data-slot="button combobox-clear"`                                                             |
-| ComboboxContent | `data-slot="combobox-content"`, `data-state="open \| closed"`, `data-motion`                    |
-| ComboboxItem    | `data-slot="combobox-item"`, `data-value`, `data-highlighted`, `data-selected`, `data-disabled` |
-| ComboboxStatus  | `data-slot="combobox-status"`                                                                   |
-| ComboboxControl | `combobox-control`, `data-control-size` in multiple mode                                        |
-| ComboboxTags    | `data-slot="combobox-tags"`                                                                     |
-
-Theme with `--rad-combobox-*` tokens, such as `--rad-combobox-radius` on the input `style`. `focusColor`, `focusWidth`, `focusOffset` and `focusStyle` set the focus ring.
+Use `className`, `style`, and `ref` on the individual parts. Theme them with `--rad-combobox-*` tokens. [IconProvider](/docs/icon-provider/) can supply the chevron and close icons.
 
 ## API
 
-### Combobox
+| Prop                                          | Purpose                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| items                                         | Available options as `readonly ComboboxOption[]`                      |
+| type                                          | `single` (default) or `multiple`                                      |
+| value / defaultValue                          | Selected key or keys                                                  |
+| onValueChange                                 | Receives the proposed selection                                       |
+| query / defaultQuery / onQueryChange          | Search text                                                           |
+| open / defaultOpen / onOpenChange             | Popup state                                                           |
+| filter                                        | Custom matcher, or `null` to use the items as provided                |
+| loading / loadingText / emptyText / errorText | Result feedback                                                       |
+| name / form                                   | Form entry name and optional form ID                                  |
+| required / disabled / readOnly                | Require a selection, disable the control, or keep its value read-only |
+| controlSize                                   | `small`, `medium` (default), or `large`                               |
 
-| Prop                           | Type                                                     | Default                     |
-| ------------------------------ | -------------------------------------------------------- | --------------------------- |
-| items                          | `readonly ComboboxOption[]`; distinct values             | Required                    |
-| type                           | single / multiple; fixed for the mount                   | single                      |
-| value / defaultValue           | `string \| null`, or `string[]` when multiple; one owner | None / `null` or `[]`       |
-| onValueChange                  | `(value) => void`                                        | None                        |
-| selectedItem / selectedItems   | `ComboboxOption` / `readonly ComboboxOption[]`           | None                        |
-| query / defaultQuery           | string; one owner                                        | None / `''`                 |
-| onQueryChange                  | `(query: string) => void`                                | None                        |
-| open / defaultOpen             | boolean; one owner                                       | None / false                |
-| onOpenChange                   | `(open: boolean) => void`                                | None                        |
-| filter                         | `((item, query) => boolean) \| null`                     | Case-insensitive text match |
-| loading                        | boolean; hides results                                   | false                       |
-| loadingText                    | string                                                   | `'Loading results…'`        |
-| emptyText                      | ReactNode                                                | `'No results found.'`       |
-| errorText                      | ReactNode; hides results                                 | None                        |
-| name / form                    | string                                                   | None                        |
-| disabled / readOnly / required | boolean                                                  | Field's, else false         |
-| aria-invalid                   | Native; forwarded to the input                           | Field's                     |
-| controlSize                    | small / medium / large                                   | medium                      |
-| children                       | ReactNode                                                | Default parts               |
-
-### ComboboxInput
-
-| Prop         | Type                                                                                            | Default |
-| ------------ | ----------------------------------------------------------------------------------------------- | ------- |
-| aria-invalid | Native; overrides the root                                                                      | Root's  |
-| style        | ThemeStyle                                                                                      | None    |
-| Other props  | Input props except value, defaultValue, name, form, type, role, disabled, required, ARIA wiring | Native  |
-
-### ComboboxTrigger and ComboboxClear
-
-| Prop        | Type                                                                                                                                          | Default                                |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| render      | `(props: ComboboxRenderProps) => ReactElement`                                                                                                | Native button                          |
-| children    | ReactNode; replaces the icon                                                                                                                  | Chevron / cross                        |
-| aria-label  | string                                                                                                                                        | `'Show options'` / `'Clear selection'` |
-| Other props | Button props except type, disabled, pending, variant, tone, controlSize, iconOnly, fullWidth, motion, tabIndex, ARIA wiring and pressed props | Native                                 |
-
-ComboboxClear hides when nothing is selected.
-
-### ComboboxPortal
-
-| Prop     | Type      | Default |
-| -------- | --------- | ------- |
-| children | ReactNode | None    |
-
-Renders on the top layer. An ancestor dialog or popover hides the list until that ancestor is visible again, while the list stays open.
-
-### ComboboxContent
-
-| Prop             | Type                               | Default                    |
-| ---------------- | ---------------------------------- | -------------------------- |
-| sideOffset       | number; gap from the input in px   | 4                          |
-| collisionPadding | number; viewport margin in px      | 8                          |
-| motion           | inherit / off                      | inherit                    |
-| aria-label       | string; listbox name               | Input's label              |
-| children         | ReactNode                          | An item per visible result |
-| Other props      | div props except popover, role, id | Native                     |
-
-### ComboboxItem
-
-| Prop        | Type                                | Default         |
-| ----------- | ----------------------------------- | --------------- |
-| value       | string; must exist in `items`       | Required        |
-| children    | ReactNode                           | Label and check |
-| Other props | div props except id, role, tabIndex | Native          |
-
-### ComboboxStatus
-
-| Prop        | Type                  | Default     |
-| ----------- | --------------------- | ----------- |
-| children    | ReactNode             | Root status |
-| Other props | div props except role | Native      |
-
-### ComboboxControl
-
-Wraps tags, input, and buttons in multiple mode. Accepts div props and `ThemeStyle`.
-
-### ComboboxTags
-
-| Prop        | Type                                                 | Default          |
-| ----------- | ---------------------------------------------------- | ---------------- |
-| removeLabel | `(text: string) => string`; names each remove button | `Remove ${text}` |
-| Other props | div props except children                            | Selected Tags    |
-
-Throws outside `type="multiple"`.
-
-`useCombobox()` returns `{ value, query, open, disabled, setValue, setQuery, setOpen }` inside a single Combobox; `useCombobox({ type: 'multiple' })` does the same for a multiple one. Both return `null` elsewhere.
-
-Exports `ComboboxProps`, `ComboboxMultipleProps`, `ComboboxOption`, `ComboboxState`, `ComboboxMultipleState`, `ComboboxRenderProps`, `ComboboxInputProps`, `ComboboxTriggerProps`, `ComboboxClearProps`, `ComboboxContentProps`, `ComboboxItemProps`, `ComboboxStatusProps`, `ComboboxControlProps` and `ComboboxTagsProps`.
+Combobox supplies an input, trigger, and popup by default. To compose your own, use `ComboboxInput`, `ComboboxTrigger`, `ComboboxPortal`, and `ComboboxContent`. Add `ComboboxClear` for a clear button or `ComboboxControl` and `ComboboxTags` for a shared multiple-selection field.
