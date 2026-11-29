@@ -159,7 +159,7 @@ test('Toast queues repeated feedback, preserves focus, and exposes a reachable u
   })
 })
 
-test('Progress keeps native labels and unknown ranges while announcing only completion', async () => {
+test('Progress goes from preparing to complete and restarts without moving focus', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage()
     const errors = track(page)
@@ -167,20 +167,19 @@ test('Progress keeps native labels and unknown ranges while announcing only comp
       await capture(page, 'progress-values', async () => {
         await page.goto(`${baseURL}/docs/progress/`)
         const demo = page.getByRole('region', { name: 'Export progress', exact: true })
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
         const bar = demo.getByRole('progressbar', { name: 'Export progress', exact: true })
         const status = demo.getByRole('status', { name: 'Export result', exact: true })
-        assert.equal(await bar.getAttribute('value'), '0')
-        await demo.getByRole('checkbox', { name: 'Unknown remaining amount', exact: true }).check()
+        const region = demo.getByRole('region', { name: 'Export package', exact: true })
+        assert.equal(await page.locator('.demo-stage').count(), 1)
         assert.equal(await bar.getAttribute('value'), null)
         assert.equal(await bar.evaluate(node => (node as HTMLProgressElement).position), -1)
-        await demo
-          .getByRole('checkbox', { name: 'Unknown remaining amount', exact: true })
-          .uncheck()
+        assert.equal(await region.getAttribute('aria-busy'), 'true')
+
         const advance = demo.getByRole('button', { name: 'Advance export', exact: true })
-        await advance.click()
+        await advance.and(page.locator(':enabled')).waitFor()
+        await advance.focus()
+        await advance.press('Enter')
+        await demo.locator('progress[value="25"]').waitFor()
         assert.equal(await bar.getAttribute('value'), '25')
         assert.equal(await status.innerText(), '')
         await advance.click()
@@ -188,14 +187,13 @@ test('Progress keeps native labels and unknown ranges while announcing only comp
         await advance.click()
         await status.getByText('Export complete.', { exact: true }).waitFor()
         assert.equal(await bar.getAttribute('value'), '100')
-        assert.equal(
-          await demo
-            .getByRole('region', { name: 'Export package', exact: true })
-            .getAttribute('aria-busy'),
-          'false'
-        )
-        await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-        assert.equal(await bar.getAttribute('value'), '0')
+        assert.equal(await region.getAttribute('aria-busy'), 'false')
+
+        const restart = demo.getByRole('button', { name: 'Restart export', exact: true })
+        assert.equal(await restart.evaluate(node => node === document.activeElement), true)
+        await restart.press('Enter')
+        assert.equal(await bar.getAttribute('value'), null)
+        assert.equal(await status.innerText(), '')
         assert.deepEqual(errors, [])
       })
     } finally {
