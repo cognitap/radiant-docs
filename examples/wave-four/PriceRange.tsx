@@ -1,69 +1,45 @@
 'use client'
 
 import { useState } from 'react'
-import {
-  Button,
-  Field,
-  NumberFormatter,
-  RangeSlider,
-  type RangeSliderValue
-} from '@cognitap/radiant'
+import { Field, NumberFormatter, RangeSlider, type RangeSliderValue } from '@cognitap/radiant'
+import '@cognitap/radiant/styles.css'
 
-const startingPrice: RangeSliderValue = [60, 180]
+const currency = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 } as const
 
 export function PriceRange() {
-  const [price, setPrice] = useState(startingPrice)
-  const [submitted, setSubmitted] = useState<string[] | null>(null)
+  const [value, setValue] = useState<RangeSliderValue>([60, 180])
   return (
-    <form
-      style={{ display: 'grid', gap: '.75rem', width: '100%', maxWidth: '24rem' }}
-      onSubmit={event => {
-        event.preventDefault()
-        setSubmitted(new FormData(event.currentTarget).getAll('price').map(String))
-      }}
-      onReset={() => {
-        setPrice(startingPrice)
-        setSubmitted(null)
-      }}
+    <Field
+      style={{ width: '100%', maxWidth: '24rem' }}
+      label={
+        <span style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
+          Nightly rate
+          <span
+            aria-hidden="true"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+          >
+            <NumberFormatter
+              value={value[0]}
+              options={currency}
+            />
+            –
+            <NumberFormatter
+              value={value[1]}
+              options={currency}
+            />
+          </span>
+        </span>
+      }
     >
-      <Field
-        label="Nightly rate"
-        description="Choose the lowest and highest rate in US dollars."
-      >
-        <RangeSlider
-          lowerLabel="Minimum nightly rate"
-          upperLabel="Maximum nightly rate"
-          name="price"
-          min={20}
-          max={300}
-          step={5}
-          value={price}
-          onValueChange={setPrice}
-        />
-      </Field>
-      <p>
-        <NumberFormatter
-          value={price[0]}
-          options={{ style: 'currency', currency: 'USD' }}
-        />{' '}
-        to{' '}
-        <NumberFormatter
-          value={price[1]}
-          options={{ style: 'currency', currency: 'USD' }}
-        />
-      </p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.5rem' }}>
-        <Button type="submit">Apply price range</Button>
-        <Button
-          type="reset"
-          variant="outline"
-        >
-          Reset price range
-        </Button>
-      </div>
-      <output aria-live="polite">
-        {submitted && new URLSearchParams(submitted.map(value => ['price', value])).toString()}
-      </output>
-    </form>
+      <RangeSlider
+        lowerLabel="Minimum nightly rate"
+        upperLabel="Maximum nightly rate"
+        min={20}
+        max={300}
+        step={5}
+        value={value}
+        onValueChange={setValue}
+      />
+    </Field>
   )
 }

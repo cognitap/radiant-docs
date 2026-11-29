@@ -1,17 +1,16 @@
 ---
 title: RangeSlider
-description: Choose lower and upper numbers with two native slider thumbs.
+description: Pick the lower and upper ends of a range.
 ---
 
 import { Demo } from '../../components/demo/Demo'
-import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { DemoPreview } from '../../components/demo/DemoFrame'
 import { PriceRange } from '../../examples/wave-four/PriceRange'
 
 <Demo
   title="Filter by nightly rate"
   files={['wave-four/PriceRange.tsx']}
 >
-  <DemoControls />
   <DemoPreview>
     <PriceRange />
   </DemoPreview>
@@ -19,51 +18,19 @@ import { PriceRange } from '../../examples/wave-four/PriceRange'
 
 ## Usage
 
-Use RangeSlider for two endpoints of one interval. Use [Slider](/docs/slider/) for one value.
-
-```tsx
-import { Field, RangeSlider } from '@cognitap/radiant'
-
-export function NightlyRate() {
-  return (
-    <Field label="Nightly rate">
-      <RangeSlider
-        name="price"
-        lowerLabel="Minimum nightly rate"
-        upperLabel="Maximum nightly rate"
-        min={20}
-        max={300}
-        step={5}
-        defaultValue={[60, 180]}
-      />
-    </Field>
-  )
-}
-```
-
-## State
-
-Use `defaultValue` for local state or `value` and `onValueChange` for app state. The tuple is always lower then upper. Endpoints snap to the same step and may meet. Without a default, the selection spans the available positions.
-
-Both values submit under `name` in lower–upper order. Read them with `FormData.getAll(name)`. Reset restores the uncontrolled initial tuple. Disabled controls omit both entries.
+Use RangeSlider for two values, such as a minimum and maximum price. Use [Slider](/docs/slider/) for one value.
 
 ## Accessibility
 
-Name the group with [Field](/docs/field/), `aria-label`, or `aria-labelledby` and supply a distinct label for each thumb. Tab reaches the lower thumb first. Use arrows to step and Home or End to reach each thumb’s current bounds. Horizontal arrows follow writing direction.
-
-## Styling
-
-Target `range-slider`, `range-slider-track`, `range-slider-range` and `range-slider-thumb` slots. Both thumbs inherit `--rad-slider-*` theme variables. `parts.track` and `parts.range` accept `className` and `style`.
+Name the group with [Field](/docs/field/), `aria-label`, or `aria-labelledby`. Give each thumb a distinct label. Tab moves between thumbs. Arrow keys step, and Home and End jump to the focused thumb’s bounds. The thumbs can meet.
 
 ## API
 
-| Prop                       | Contract                                       |
-| -------------------------- | ---------------------------------------------- |
-| `value`, `defaultValue`    | `RangeSliderValue`, a readonly pair of numbers |
-| `onValueChange`            | Receives a changed tuple                       |
-| `min`, `max`, `step`       | Finite numbers. Defaults are 0, 100, and 1.    |
-| `lowerLabel`, `upperLabel` | Required thumb labels                          |
-| `name`, `form`, `disabled` | Native form behavior                           |
-| `controlSize`, `parts`     | Presentation                                   |
-
-The root ref targets a fieldset.
+| Prop                        | Use                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| `lowerLabel` / `upperLabel` | Name each thumb. Both are required.                                            |
+| `min` / `max` / `step`      | Set the bounds and increment. Defaults are 0, 100, and 1.                      |
+| `defaultValue`              | Set the initial pair in lower–upper order. Defaults to the full range.         |
+| `value` / `onValueChange`   | Control the pair and receive updates.                                          |
+| `name` / `form`             | Submit both values under one name. Read the pair with `FormData.getAll(name)`. |
+| `controlSize` / `parts`     | Set the control size or style the track and selected range.                    |
