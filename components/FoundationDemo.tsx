@@ -23,7 +23,7 @@ export function FoundationDemo({ kind }: { kind: FoundationKind }) {
               ...(kind === 'authoring' ? ['foundations/garden.ts'] : []),
               'foundations/foundation-example.css'
             ]),
-        'profile/useHydrated.ts'
+        ...(kind === 'scopes' ? [] : ['profile/useHydrated.ts'])
       ]}
     >
       <FoundationPlayground kind={kind} />

@@ -1,53 +1,34 @@
-'use client'
-
-import { useState } from 'react'
-import { Button, Input, ThemeScope, defaultTheme } from '@cognitap/radiant'
-import { useHydrated } from '../profile/useHydrated'
+import { Field, Input, ThemeScope, defaultTheme } from '@cognitap/radiant'
 import '@cognitap/radiant/styles.css'
 import './foundation-example.css'
 
-export function NestedScopes({ rounded }: { rounded: boolean }) {
+export function NestedScopes() {
   return (
     <ThemeScope
-      style={rounded ? { '--rad-control-radius': '1.5rem' } : undefined}
+      style={{ '--rad-input-radius': '1.5rem' }}
       className="foundation-example foundation-scopes"
     >
-      <ScopePanel label="Outer theme" />
+      <ScopeField label="Outer scope" />
       <ThemeScope
         mode="dark"
         className="foundation-scope"
       >
-        <ScopePanel label="Same theme, dark mode" />
+        <ScopeField label="Dark mode only" />
       </ThemeScope>
       <ThemeScope
         theme={defaultTheme}
         className="foundation-scope"
       >
-        <ScopePanel label="Default theme reset" />
+        <ScopeField label="Default theme reset" />
       </ThemeScope>
     </ThemeScope>
   )
 }
 
-function ScopePanel({ label }: { label: string }) {
-  const [count, setCount] = useState(0)
-  const ready = useHydrated()
+function ScopeField({ label }: { label: string }) {
   return (
-    <section
-      className="foundation-stack"
-      aria-label={label}
-    >
-      <h3 className="foundation-heading">{label}</h3>
-      <Input
-        aria-label={`${label} note`}
-        defaultValue="State stays here"
-      />
-      <Button
-        disabled={!ready}
-        onClick={() => setCount(value => value + 1)}
-      >
-        Count: {count}
-      </Button>
-    </section>
+    <Field label={label}>
+      <Input defaultValue="Sample text" />
+    </Field>
   )
 }
