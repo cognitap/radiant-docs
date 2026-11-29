@@ -1,138 +1,41 @@
 ---
 title: Menubar
-description: Show a persistent bar of application menus, such as File, Edit and View, with one tab stop.
+description: Show a persistent bar of commands such as File, Edit, and View.
 ---
 
-import { MenubarDemo, MenubarBoardDemo, MenubarReportDemo } from '../../components/MenubarDemo'
+import { MenubarDemo } from '../../components/MenubarDemo'
 
 <MenubarDemo />
 
 ## Usage
 
-Use Menubar for an application's persistent command menus. Use [Menu](/docs/menu/) for a single command list, NavigationMenu for site navigation, or [Toolbar](/docs/toolbar/) for a row of tool buttons and toggles.
-
-```tsx
-<Menubar aria-label="Document commands">
-  <MenubarMenu value="file">
-    <MenubarTrigger>File</MenubarTrigger>
-    <MenubarPortal>
-      <MenubarContent>
-        <MenubarItem onSelect={save}>Save</MenubarItem>
-      </MenubarContent>
-    </MenubarPortal>
-  </MenubarMenu>
-</Menubar>
-```
-
-## Examples
-
-### Organize a planning board
-
-<MenubarBoardDemo />
-
-### Submit report commands
-
-<MenubarReportDemo />
+Use Menubar for several related command menus. Use [Menu](/docs/menu/) for a single list or [NavigationMenu](/docs/navigation-menu/) for site links.
 
 ## State
 
-The bar owns which menu is open. Its `value` is the open MenubarMenu's `value`, or `null` when every menu is closed. Menubar takes `value` or `defaultValue` with `onValueChange`. Pick one owner per mount; switching throws. A controlled owner may refuse a request. Give each MenubarMenu a distinct `value`.
-
-`useMenubar()` returns `{ value, controlled, loop, setValue }`, or `null` outside a Menubar.
-
-Items are commands, not toggles: MenubarItem takes no `pressed` props. For a command that turns something on or off, use MenubarCheckboxItem. Checkbox items, radio groups, submenus and native form submission work as in [Menu](/docs/menu/#state).
+Give each `MenubarMenu` a unique `value`. The bar’s value is the open menu’s value, or `null` when all are closed. Set `defaultValue` or use `value` with `onValueChange`. Items and submenus follow [Menu’s state rules](/docs/menu/#state).
 
 ## Accessibility
 
-The bar is a `div` with `role="menubar"`; name it with `aria-label` or `aria-labelledby`. Titles are menu items with `aria-haspopup="menu"` and `aria-expanded`. Disabled and pending titles stay focusable but don't open.
+Name the bar with `aria-label` or `aria-labelledby`. Tab enters the bar once. Left and Right move between titles and reverse in RTL. Home and End go to the first and last titles. Enter, Space, or Down opens a menu at its first item. Up opens at its last item.
 
-| Key                           | Behavior                                                              |
-| ----------------------------- | --------------------------------------------------------------------- |
-| Tab / Shift+Tab               | Enter the bar once; leave and close any open menu                     |
-| Arrow Left / Right on a title | Move between titles, wrapping when `loop`; reversed in RTL            |
-| Home / End on a title         | Move to the first or last title                                       |
-| Enter / Space / Arrow Down    | Open the title's menu at its first item                               |
-| Arrow Up on a title           | Open the title's menu at its last item                                |
-| Arrow Left / Right on an item | Switch to the previous or next menu; forward on a SubTrigger opens it |
-| Other keys inside a menu      | [Menu keyboard](/docs/menu/#accessibility): arrows, typeahead, Escape |
-
-Clicking a title toggles its menu. While a menu is open, hovering another title switches to it.
+Click a title to toggle its menu. With one menu open, hovering another title switches to it. In an open menu, Left and Right switch menus unless the key is used by a submenu. Escape returns focus to the title. See [Menu keyboard shortcuts](/docs/menu/#accessibility) for navigation within a menu.
 
 ## Motion
 
-Inside [MotionProvider](/docs/foundations/motion/), titles keep Button press feedback and the content fades and scales in. Set `motion="off"` on MenubarContent or MenubarSubContent to turn it off for that surface. Reduced motion is honored.
+[MotionProvider](/docs/foundations/motion/) enables the panel transition. Set `motion="off"` on the content to disable it. The transition respects reduced motion.
 
 ## Styling
 
-Props, refs, classes and styles reach each part's native element. Every part adds a `menubar-*` slot to its `menu-*` slot, such as `menubar-trigger` and `menubar-item`. The bar and each title expose `data-state="open"` or `"closed"`. Titles also expose `data-value`, and an empty `data-disabled` when disabled.
-
-Use `components.menubar` or `--rad-menubar-gap`, `--rad-menubar-padding`, `--rad-menubar-radius` and `--rad-menubar-background` for the bar. Popups and items follow [Menu](/docs/menu/#styling).
+Use `components.menubar` in your [theme](/docs/foundations/theming/) to set the bar’s gap, padding, corners, or background. Panels and rows follow [Menu styling](/docs/menu/#styling).
 
 ## API
 
-### Menubar
-
-| Prop                         | Type                                                 | Default  |
-| ---------------------------- | ---------------------------------------------------- | -------- |
-| aria-label / aria-labelledby | string; one is required                              | Required |
-| value                        | string / null; controlled                            | None     |
-| defaultValue                 | string / null                                        | null     |
-| onValueChange                | `(value: string \| null) => void`                    | None     |
-| loop                         | boolean; arrow keys wrap between titles              | true     |
-| style                        | ThemeStyle                                           | None     |
-| ref                          | `Ref<HTMLDivElement>`                                | None     |
-| Other props                  | div props except role, aria-orientation and tabIndex | Native   |
-
-### MenubarMenu
-
-| Prop     | Type                      | Default  |
-| -------- | ------------------------- | -------- |
-| value    | string; unique in the bar | Required |
-| children | ReactNode                 | None     |
-
-### MenubarTrigger
-
-| Prop        | Type                                                      | Default |
-| ----------- | --------------------------------------------------------- | ------- |
-| variant     | solid / soft / outline / ghost                            | ghost   |
-| tone        | accent / neutral / warning / danger                       | neutral |
-| disabled    | boolean                                                   | false   |
-| pending     | boolean                                                   | false   |
-| ref         | `Ref<HTMLButtonElement>`                                  | None    |
-| Other props | MenuTrigger props except role, tabIndex and aria-disabled | Native  |
-
-### MenubarPortal
-
-| Prop     | Type      | Default |
-| -------- | --------- | ------- |
-| children | ReactNode | None    |
-
-### MenubarContent
-
-| Prop             | Type                         | Default |
-| ---------------- | ---------------------------- | ------- |
-| side             | top / right / bottom / left  | bottom  |
-| align            | start / center / end         | start   |
-| sideOffset       | number                       | 8       |
-| collisionPadding | number                       | 8       |
-| motion           | inherit / off                | inherit |
-| Other props      | MenuContent props; `div` ref | Native  |
-
-### Items, groups and submenus
-
-These parts take the same props and defaults as their [Menu parts](/docs/menu/#api).
-
-| Part                | Same as                                          | Key defaults                        |
-| ------------------- | ------------------------------------------------ | ----------------------------------- |
-| MenubarItem         | [MenuItem](/docs/menu/#menuitem)                 | closeOnSelect true; no toggle props |
-| MenubarCheckboxItem | [MenuCheckboxItem](/docs/menu/#menucheckboxitem) | checked false; closeOnSelect false  |
-| MenubarRadioGroup   | [MenuRadioGroup](/docs/menu/#menuradiogroup)     | value null                          |
-| MenubarRadioItem    | [MenuRadioItem](/docs/menu/#menuradioitem)       | value required; closeOnSelect false |
-| MenubarGroup        | [MenuGroup](/docs/menu/#menugroup)               | Native                              |
-| MenubarLabel        | [MenuLabel](/docs/menu/#menulabel)               | Native                              |
-| MenubarSeparator    | [MenuSeparator](/docs/menu/#menuseparator)       | Separator defaults                  |
-| MenubarSub          | [MenuSub](/docs/menu/#menusub)                   | defaultOpen false                   |
-| MenubarSubTrigger   | [MenuSubTrigger](/docs/menu/#menusubtrigger)     | No close on activation              |
-| MenubarSubContent   | [MenuSubContent](/docs/menu/#menusubcontent)     | Inline end; sideOffset 4            |
-
-Exports each part's `Menubar…Props` type, plus `MenubarState` and `MenubarRenderProps` for `render` adapters on items.
+| Part                                                               | Use                                                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| <span id="menubar" />`Menubar`                                     | Manages the open menu. Set `loop={false}` to stop arrow keys from wrapping.    |
+| <span id="menubarmenu" />`MenubarMenu`                             | Groups a title and its panel under one value.                                  |
+| <span id="menubartrigger" />`MenubarTrigger`                       | The button for a menu. Defaults to ghost and neutral.                          |
+| <span id="menubarportal" />`MenubarPortal`                         | Renders the panel near its title so it keeps the same theme and form.          |
+| <span id="menubarcontent" />`MenubarContent`                       | Holds the actions. Defaults to bottom placement and start alignment.           |
+| <span id="items-groups-and-submenus" />Items, groups, and submenus | Use the corresponding [Menu parts](/docs/menu/#api) with the `Menubar` prefix. |
