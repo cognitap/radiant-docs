@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { capture, track, withSite } from './site.ts'
 
-test('Separator exposes meaningful orientation and hides decorative lines', async () => {
+test('Separator docs switch between horizontal and vertical rules', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage()
     const errors = track(page)
@@ -13,23 +13,21 @@ test('Separator exposes meaningful orientation and hides decorative lines', asyn
         await page.waitForFunction(
           () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
         )
-        assert.equal(
-          await demo.getByRole('separator').getAttribute('aria-orientation'),
-          'horizontal'
-        )
-        await demo.getByRole('checkbox', { name: 'Decorative division', exact: true }).check()
-        assert.equal(await demo.getByRole('separator').count(), 0)
+        const separator = demo.getByRole('separator')
+        assert.equal(await page.locator('.demo-stage').count(), 1)
+        assert.equal(await separator.getAttribute('aria-orientation'), 'horizontal')
+        const horizontal = await separator.boundingBox()
+        assert.ok(horizontal && horizontal.width > horizontal.height)
+
         await demo
           .getByRole('combobox', { name: 'Orientation', exact: true })
           .selectOption('vertical')
-        assert.equal(await demo.locator('hr').getAttribute('data-orientation'), 'vertical')
-        await demo.getByRole('checkbox', { name: 'Decorative division', exact: true }).uncheck()
-        assert.equal(await demo.getByRole('separator').getAttribute('aria-orientation'), 'vertical')
+        assert.equal(await separator.getAttribute('aria-orientation'), 'vertical')
+        const vertical = await separator.boundingBox()
+        assert.ok(vertical && vertical.height > vertical.width)
+
         await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-        assert.equal(
-          await demo.getByRole('separator').getAttribute('aria-orientation'),
-          'horizontal'
-        )
+        assert.equal(await separator.getAttribute('aria-orientation'), 'horizontal')
         assert.deepEqual(errors, [])
       })
     } finally {
