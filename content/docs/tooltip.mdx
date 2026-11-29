@@ -1,133 +1,31 @@
 ---
 title: Tooltip
-description: Add a short, nonessential description to a button on hover and keyboard focus.
+description: Add a short description to a button on hover or keyboard focus.
 ---
 
-import {
-  TooltipDemo,
-  TooltipToolbarDemo,
-  TooltipDelayDemo,
-  TooltipControlledDemo
-} from '../../components/TooltipDemo'
+import { TooltipDemo } from '../../components/TooltipDemo'
 
 <TooltipDemo />
 
 ## Usage
 
-Use Tooltip for a brief description of a button. Use [Popover](/docs/popover/) for interactive content such as links, buttons or inputs, and [HoverCard](/docs/hover-card/) for rich previews on links. Keep names, instructions and anything essential in visible text.
-
-```tsx
-<Tooltip>
-  <TooltipTrigger onClick={exportReport}>Export report</TooltipTrigger>
-  <TooltipPortal>
-    <TooltipContent>Download the report as a CSV file.</TooltipContent>
-  </TooltipPortal>
-</Tooltip>
-```
-
-## Examples
-
-### Describe icon buttons
-
-<TooltipToolbarDemo />
-
-### Open without a delay
-
-<TooltipDelayDemo />
-
-### Show a tooltip from your own state
-
-<TooltipControlledDemo />
-
-### Point at an SVG shape
-
-`anchor` works as on [Popover](/docs/popover/#anchor-to-an-svg-shape-or-a-rect). Without a trigger, spread `useTooltip()` `anchorProps` on the anchor for `aria-describedby`, delays and dismissal, as with a trigger.
-
-```tsx
-function Seat({ setSeat }) {
-  const { anchorProps } = useTooltip()!
-  return (
-    <rect
-      ref={setSeat}
-      tabIndex={0}
-      aria-label="A1"
-      {...anchorProps}
-    />
-  )
-}
-
-;<Tooltip anchor={seat}>
-  <svg>
-    <Seat setSeat={setSeat} />
-  </svg>
-  <TooltipPortal>
-    <TooltipContent>Window seat, extra legroom.</TooltipContent>
-  </TooltipPortal>
-</Tooltip>
-```
-
-## State
-
-Use `open` with `onOpenChange`, or `defaultOpen`, never both. A controlled owner may refuse a change: the tooltip stays open after Escape while `open` stays true. Prop changes do not call `onOpenChange`. `useTooltip()` returns `{ open, setOpen, contentId, anchorProps }`, or `null` outside a Tooltip.
-
-Tooltip takes no part in forms. TooltipTrigger defaults to `type="button"`.
+Use Tooltip for a short description. Keep essential information visible for touch users. Use [Popover](/docs/popover/) for interactive content or [HoverCard](/docs/hover-card/) for a link preview.
 
 ## Accessibility
 
-A tooltip only describes. It never holds essential information, because touch never opens it. Content is a `span` with `role="tooltip"` that cannot take focus and must contain no interactive elements. The trigger gets `aria-describedby` pointing at it, after any description IDs you pass. The tooltip never names the button, so an icon-only trigger needs `aria-label`.
-
-A natively `disabled` button cannot take focus, so keyboard users never see its tooltip; put the reason in visible text.
-
-TooltipTrigger keeps `pressed` for toolbar toggles. It has no `aria-expanded` or `aria-haspopup`; clicking runs the button's action and closes the tooltip.
-
-| Key           | Behavior                                                           |
-| ------------- | ------------------------------------------------------------------ |
-| Tab           | Focus the trigger and open at once, ignoring `openDelay`           |
-| Tab away      | Close after `closeDelay`                                           |
-| Escape        | Close without moving focus until focus or hover leaves and returns |
-| Enter / Space | Run the button's action and close the tooltip                      |
-
-Hover opens after `openDelay`; the pointer can cross to the content. Inside a Popover, the tooltip gets Escape first.
-
-## Motion
-
-With `MotionProvider` from `@cognitap/radiant/motion/react`, content fades in. Closing never waits. `motion="off"` on TooltipContent or reduced motion shows it at full opacity.
+Give an icon button its own accessible name. Tooltip attaches its text as a description. Keyboard focus opens it immediately. **Escape** dismisses it and leaves focus on the trigger.
 
 ## Styling
 
-Tooltip and TooltipPortal render no element. The portal mounts content beside the trigger or anchor element, keeping theme and modal ancestry, in the top layer.
-
-TooltipTrigger renders [Button](/docs/button/) with `data-slot="button tooltip-trigger"`. TooltipContent has `data-slot="tooltip-content"` followed by a caller's tokens, `data-state`, `data-motion`, and the `data-side` and `data-align` used after flipping. `className`, `style` and `ref` target the span.
-
-Use `components.tooltip` or `--rad-tooltip-*` variables: `max-width` (20rem), `padding`, `radius`, `background`, `color`, `border-color`, `border-width`, `border-style`, `shadow`, `font-size` and `font-weight`.
+Use `components.tooltip` or `--rad-tooltip-*` variables to adjust the bubble. The trigger and content accept `className`, `style`, and `ref`.
 
 ## API
 
-| Tooltip prop       | Type                                          | Default |
-| ------------------ | --------------------------------------------- | ------- |
-| open / defaultOpen | boolean; exclusive owner                      | false   |
-| onOpenChange       | (open: boolean) => void                       | None    |
-| openDelay          | Finite nonnegative ms; focus ignores it       | 500     |
-| closeDelay         | Finite nonnegative ms                         | 150     |
-| anchor             | [`PopoverAnchor`](/docs/popover/#api) or null | Trigger |
-| children           | ReactNode                                     | None    |
+| Part             | Purpose                                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Tooltip`        | Manages open state. Use `open` with `onOpenChange`, or `defaultOpen`. Hover waits `openDelay` (500 ms). Leaving waits `closeDelay` (150 ms). |
+| `TooltipTrigger` | A [Button](/docs/button/) that opens the tooltip.                                                                                            |
+| `TooltipPortal`  | Mounts content next to the trigger or anchor so it inherits the theme.                                                                       |
+| `TooltipContent` | The description. Set `side`, `align`, or `sideOffset` to adjust its preferred placement.                                                     |
 
-| TooltipTrigger prop | Type                                                         | Default         |
-| ------------------- | ------------------------------------------------------------ | --------------- |
-| Button props        | Includes variant, tone, iconOnly, pending, disabled, pressed | Button defaults |
-| render              | (props: TooltipRenderProps) => ReactElement                  | Native button   |
-| ref                 | `Ref<HTMLButtonElement>`                                     | None            |
-
-| TooltipContent prop           | Type                                           | Default         |
-| ----------------------------- | ---------------------------------------------- | --------------- |
-| side                          | top / right / bottom / left; flips when needed | top             |
-| align                         | start / center / end                           | center          |
-| sideOffset / collisionPadding | Pixels                                         | 8 / 8           |
-| motion                        | inherit / off                                  | inherit         |
-| className / style             | string / ThemeStyle                            | None            |
-| ref                           | `Ref<HTMLSpanElement>`                         | None            |
-| Native span attributes        | Except id, role, popover and tabIndex          | Native defaults |
-
-Tooltip composes the trigger's focus, blur, pointer and click handlers with yours.
-
-Exports: `Tooltip`, `TooltipTrigger`, `TooltipContent`, `TooltipPortal`, `useTooltip`; types `TooltipProps`, `TooltipState`, `TooltipTriggerProps`, `TooltipContentProps`, `TooltipPortalProps`, `TooltipRenderProps`, `TooltipAnchorProps`.
+To [anchor to an SVG shape or rect](/docs/popover/#anchor-to-an-svg-shape-or-a-rect), set `anchor`. Without a trigger, spread `useTooltip().anchorProps` on the anchor to connect its hover and focus behavior.

@@ -4,28 +4,31 @@ import { capture, track, withSite } from './site.ts'
 
 test('Tooltip describes a working action and resets independently', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
+    const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
     const errors = track(page)
     try {
       await capture(page, 'tooltip-action', async () => {
         await page.goto(`${baseURL}/docs/tooltip/`)
-        const demo = page.getByRole('region', { name: 'A little more context', exact: true })
+        const demo = page.getByRole('region', { name: 'Save a draft', exact: true })
         const trigger = demo.getByRole('button', { name: 'Save draft', exact: true })
-        await demo
-          .getByRole('button', { name: 'Reset preview', exact: true })
-          .waitFor({ state: 'visible' })
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
+        const tip = demo.getByRole('tooltip')
+        await trigger.and(page.locator(':enabled')).waitFor()
+        assert.equal(await page.locator('.demo-stage').count(), 1)
         await trigger.focus()
-        await page.getByRole('tooltip').waitFor({ state: 'visible' })
+        await tip.getByText('You can keep editing after saving.', { exact: true }).waitFor()
         assert.equal(await trigger.getAttribute('aria-expanded'), null)
+        assert.equal(await trigger.getAttribute('aria-describedby'), await tip.getAttribute('id'))
         await page.keyboard.press('Escape')
-        await page.getByRole('tooltip').waitFor({ state: 'hidden' })
-        await trigger.click()
+        await tip.waitFor({ state: 'hidden' })
+        assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
+        await trigger.press('Enter')
         await demo.getByText('Draft saved locally.', { exact: true }).waitFor()
         await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
         await demo.getByText('Unsaved draft.', { exact: true }).waitFor()
+        await demo.getByText('View source', { exact: true }).click()
+        await demo
+          .getByRole('button', { name: 'Copy tooltip/TooltipExample.tsx', exact: true })
+          .waitFor()
         assert.deepEqual(errors, [])
       })
     } finally {

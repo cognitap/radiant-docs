@@ -1,42 +1,16 @@
+import { TooltipExample } from '@/examples/tooltip/TooltipExample'
 import { Demo } from './demo/Demo'
-import { TooltipPlayground } from '@/examples/tooltip/TooltipPlayground'
+import { DemoPreview } from './demo/DemoFrame'
+
 export function TooltipDemo() {
   return (
     <Demo
-      title="A little more context"
-      files={['tooltip/TooltipExample.tsx']}
+      title="Save a draft"
+      files={['tooltip/TooltipExample.tsx', 'profile/useHydrated.ts']}
     >
-      <TooltipPlayground />
-    </Demo>
-  )
-}
-export function TooltipToolbarDemo() {
-  return (
-    <Demo
-      title="Describe icon buttons"
-      files={['tooltip/TooltipExample.tsx']}
-    >
-      <TooltipPlayground task="toolbar" />
-    </Demo>
-  )
-}
-export function TooltipDelayDemo() {
-  return (
-    <Demo
-      title="Open without a delay"
-      files={['tooltip/TooltipExample.tsx']}
-    >
-      <TooltipPlayground task="delay" />
-    </Demo>
-  )
-}
-export function TooltipControlledDemo() {
-  return (
-    <Demo
-      title="Show a tooltip from your own state"
-      files={['tooltip/TooltipExample.tsx']}
-    >
-      <TooltipPlayground task="controlled" />
+      <DemoPreview>
+        <TooltipExample />
+      </DemoPreview>
     </Demo>
   )
 }
