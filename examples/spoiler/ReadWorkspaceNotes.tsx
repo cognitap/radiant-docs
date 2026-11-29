@@ -1,19 +1,16 @@
-'use client'
-
 import { Spoiler } from '@cognitap/radiant'
+import '@cognitap/radiant/styles.css'
 
 export function ReadWorkspaceNotes() {
   return (
     <Spoiler
-      maxHeight={96}
-      className="max-w-md"
+      maxHeight={56}
+      style={{ maxWidth: '26rem' }}
     >
-      <div className="grid gap-3">
-        <p>Workspace members can subscribe to a weekly summary of their open projects.</p>
-        <p>
-          Every report lists owners, upcoming milestones, and changes since the previous review.
-        </p>
-        <p>Before the next report goes out, project owners can add a short update for the team.</p>
+      <div style={{ display: 'grid', gap: 'var(--rad-spacing-group-gap)' }}>
+        <p style={{ margin: 0 }}>Updates ship on Fridays.</p>
+        <p style={{ margin: 0 }}>The weekly report lists what shipped and what is due next.</p>
+        <p style={{ margin: 0 }}>Add your project update before Thursday afternoon.</p>
       </div>
     </Spoiler>
   )
