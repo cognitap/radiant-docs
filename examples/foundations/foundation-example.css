@@ -15,18 +15,13 @@
 
 .foundation-scopes {
   display: grid;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .foundation-scope {
   padding: 1rem;
   border: 1px solid var(--rad-color-border);
   border-radius: var(--rad-surface-radius);
-}
-
-.foundation-heading {
-  margin: 0;
-  font-size: 1rem;
 }
 
 .foundation-result {

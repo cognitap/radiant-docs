@@ -100,29 +100,18 @@ chosen tab, segment or page, and `control.item` for list rows. See the
 
 ## Nested scopes
 
-`ThemeScope` renders a `div`, accepts native props and a ref, and paints canvas,
-foreground and body typography inside its subtree. It does not change the
-document, persist preferences or install mode listeners. A native top-layer
-Dialog remains in its original DOM scope.
+`ThemeScope` paints the canvas, text color, and body typography of its subtree.
+It renders a `div` with native props and a ref.
 
 <FoundationDemo kind="scopes" />
 
-Omit `theme` or `mode` to inherit it. A scope with neither follows ordinary CSS
-inheritance. A scope
-with `theme={defaultTheme}` resets the theme and component effects. At the
-root, the stylesheet follows the system preference. `mode="system"` uses CSS
-media queries, so server markup and the first client render match.
+Omit `theme` or `mode` to inherit it. Use `mode="system"` to follow the system
+preference.
 
-Known theme variables, such as `--rad-control-radius`, set in an ancestor
-ThemeScope's `style` survive mode-only scopes. A new named theme starts from
-library defaults and clears inherited exceptions. A preset's explicit component
-radius can take precedence over the shared radius.
-
-Explicit inline styles win on their own scope host. Token overrides from
-ordinary stylesheet rules or DOM wrappers are lost when a mode-only scope
-re-materializes the theme. Put an exception that must survive into the theme
-or a ThemeScope's inline `style`. Other properties, such as body font size,
-follow normal CSS inheritance.
+A mode-only scope reapplies the theme and keeps token overrides from an ancestor
+`ThemeScope`'s inline `style`. The example sets `--rad-input-radius` on the outer
+scope. A named theme clears inherited token overrides. Use `theme={defaultTheme}`
+to restore the baseline.
 
 ## Customize without breaking behavior
 

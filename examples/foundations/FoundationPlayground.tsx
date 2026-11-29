@@ -14,7 +14,6 @@ export type FoundationKind = 'setup' | 'presets' | 'authoring' | 'scopes'
 
 export function FoundationPlayground({ kind }: { kind: FoundationKind }) {
   const [buttonCorners, setButtonCorners] = useState(false)
-  const [rounded, setRounded] = useState(true)
   return (
     <>
       {kind !== 'setup' && (
@@ -26,20 +25,13 @@ export function FoundationPlayground({ kind }: { kind: FoundationKind }) {
               onChange={event => setButtonCorners(event.target.checked)}
             />
           )}
-          {kind === 'scopes' && (
-            <Checkbox
-              label="Inline shared radius"
-              checked={rounded}
-              onChange={event => setRounded(event.target.checked)}
-            />
-          )}
         </DemoControls>
       )}
       <DemoPreview>
         {kind === 'setup' ? (
           <FollowButton />
         ) : kind === 'scopes' ? (
-          <NestedScopes rounded={rounded} />
+          <NestedScopes />
         ) : (
           <ThemeExample
             theme={
