@@ -36,7 +36,7 @@ import { Tree } from '@cognitap/radiant'
 
 ### Choose reports to export
 
-Use checkboxes and own the selected keys when the surrounding interface needs them.
+Checking a folder selects its loaded, enabled files. The folder shows a mixed checkbox when only some are selected.
 
 <Demo
   title="Choose reports to export"
@@ -80,7 +80,7 @@ Name the tree with native ARIA. Focus stays on the tree while the active item ch
 
 ## Styling
 
-`className`, `style`, and `ref` target the tree. Use `tree-item` and `tree-disclosure` slots for rows and expansion controls.
+`className`, `style`, and `ref` target the tree. Use the `tree-item` and `tree-disclosure` slots for rows and chevrons. Set `--rad-tree-indent` to adjust the spacing between levels. Use [IconProvider](/docs/icon-provider/) to replace the chevrons and checkbox marks.
 
 ## API
 
