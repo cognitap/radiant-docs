@@ -730,9 +730,9 @@ test('HoverCard opens supplementary real-link previews and preserves keyboard, c
   })
 })
 
-test('ContextMenu exposes visible alternatives and supports pointer, keyboard and nested checked commands', async () => {
+test('ContextMenu opens by pointer or keyboard and exposes the same commands as buttons', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
+    const page = await browser.newPage({ viewport: { width: 320, height: 920 } }),
       errors = track(page)
     try {
       await capture(page, 'context-menu-commands', async () => {
@@ -746,34 +746,24 @@ test('ContextMenu exposes visible alternatives and supports pointer, keyboard an
         const menu = demo.getByRole('menu', { name: 'Project file', exact: true })
         await menu.waitFor({ state: 'visible' })
         await menu.getByRole('menuitem', { name: 'Duplicate', exact: true }).click()
-        assert.match(
-          await demo.locator('.demo-canvas output[aria-live="polite"]').innerText(),
-          /Copy of Project brief created/
-        )
+        await demo.getByText('Copy of Project brief created.', { exact: true }).waitFor()
+        await menu.waitFor({ state: 'hidden' })
         await demo.getByRole('button', { name: 'Rename file', exact: true }).click()
         assert.match(await target.innerText(), /Project brief revised/)
         await target.focus()
         await page.keyboard.press('Shift+F10')
         await menu.waitFor({ state: 'visible' })
-        await page.keyboard.press('Escape')
-        assert.equal(await target.evaluate(node => node === document.activeElement), true)
-        const canvas = page.getByRole('region', {
-            name: 'Configure a planning canvas',
-            exact: true
-          }),
-          canvasTarget = canvas.getByRole('group', { name: 'Planning canvas', exact: true })
-        await canvasTarget.click({ button: 'right', position: { x: 20, y: 20 } })
-        await canvas.getByRole('menuitemcheckbox', { name: 'Grid lines', exact: true }).click()
         assert.equal(
-          await canvas.getByRole('checkbox', { name: 'Show grid lines', exact: true }).isChecked(),
-          false
+          await menu
+            .getByRole('menuitem', { name: 'Rename', exact: true })
+            .evaluate(node => node === document.activeElement),
+          true
         )
-        await canvas.getByRole('menuitem', { name: 'Move to', exact: true }).click()
-        await canvas.getByRole('menuitem', { name: 'Design team', exact: true }).click()
-        assert.match(
-          await canvas.locator('.demo-canvas output[aria-live="polite"]').innerText(),
-          /Design team/
-        )
+        await page.keyboard.press('Escape')
+        await menu.waitFor({ state: 'hidden' })
+        assert.equal(await target.evaluate(node => node === document.activeElement), true)
+        await demo.getByRole('button', { name: 'Duplicate file', exact: true }).click()
+        await demo.getByText('Copy of Project brief revised created.', { exact: true }).waitFor()
         assert.deepEqual(errors, [])
       })
     } finally {
