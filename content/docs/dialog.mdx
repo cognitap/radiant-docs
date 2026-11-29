@@ -1,141 +1,44 @@
 ---
 title: Dialog
-description: A native dialog panel for a focused task, modal by default.
+description: Open a native dialog for a focused task.
 ---
 
-import {
-  DialogDemo,
-  DialogProfileDemo,
-  DialogOrdersDemo,
-  DialogPolicyDemo
-} from '../../components/DialogDemo'
+import { DialogDemo } from '../../components/DialogDemo'
 
 <DialogDemo />
 
 ## Usage
 
-Use Dialog for a short task that needs attention before the user returns to the page. Use [AlertDialog](/docs/alert-dialog/) to confirm or cancel a consequential action, [Drawer](/docs/drawer/) for a panel at a screen edge, [Command](/docs/command/) for a search-and-run palette and [Popover](/docs/popover/) for small content that leaves the page usable.
-
-```tsx
-<Dialog>
-  <DialogTrigger>Edit profile</DialogTrigger>
-  <DialogContent>
-    <DialogTitle>Edit profile</DialogTitle>
-    <DialogDescription>Update the details your team sees.</DialogDescription>
-    <DialogClose>Done</DialogClose>
-  </DialogContent>
-</Dialog>
-```
-
-## Examples
-
-### Edit a profile
-
-<DialogProfileDemo />
-
-### Open one dialog from many rows
-
-<DialogOrdersDemo />
-
-### Read a long policy
-
-<DialogPolicyDemo />
+Use Dialog for a task that interrupts the page. Use [AlertDialog](/docs/alert-dialog/) to confirm a consequential action, [Drawer](/docs/drawer/) for an edge panel, or [Popover](/docs/popover/) for a small anchored panel.
 
 ## State
 
-Pass `open` with `onOpenChange` to own the state, or `defaultOpen` to let Dialog own it. Mixing them is a type error. `onOpenChange` is a request: a controlled owner can decline it, even after native Escape.
+Use `defaultOpen` for an initially open dialog or control it with `open` and `onOpenChange`. A controlled owner can decline a request to open or close.
 
-DialogContent is a native `<dialog>`. A `<form method="dialog">` inside it closes the dialog, and Dialog reports `onOpenChange(false)`. Other forms submit normally and stay open; close them after saving. A dialog inside an ancestor form keeps its fields in that form. DialogTrigger and DialogClose default to `type="button"`.
+A form with `method="dialog"` closes the dialog on submit. For a regular form, close it after saving. Set `modal={false}` to keep the surrounding page interactive.
 
 ## Accessibility
 
-DialogContent is named by DialogTitle through `aria-labelledby` and described by DialogDescription through `aria-describedby`. Always render a DialogTitle, or pass `aria-label` to DialogContent. DialogTrigger sets `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`. A childless DialogClose draws a close icon, which [IconProvider](/docs/icon-provider/) can replace, and requires `aria-label` or `aria-labelledby`.
+Give the dialog a `DialogTitle` or an `aria-label` on `DialogContent`. Add `DialogDescription` when a short description helps explain the task.
 
-A modal dialog uses `showModal()`. The browser makes the rest of the page inert and moves focus inside, respecting `autoFocus`. Focus returns to the opener on close.
-
-| Key                            | Behavior                                                                         |
-| ------------------------------ | -------------------------------------------------------------------------------- |
-| Enter / Space on DialogTrigger | Opens the dialog                                                                 |
-| Tab / Shift+Tab                | Moves focus within a modal dialog                                                |
-| Escape                         | Closes the topmost modal dialog unless `closeOnEscape={false}`; never its parent |
-| Enter / Space on DialogClose   | Closes the dialog                                                                |
+The browser moves focus into a modal dialog, keeps the rest of the page inert, and restores focus on close. Use `autoFocus` on the control that should receive focus first. Escape closes the topmost modal and a click on its backdrop dismisses it. Set `closeOnEscape={false}` or `closeOnBackdrop={false}` to change those defaults.
 
 ## Motion
 
-Inside a [`MotionProvider`](/docs/foundations/motion/), DialogContent springs open and closed. Closing and focus return never wait for the exit. Turn it off with `motion="off"` on DialogContent, theme `motion.mode: 'off'` or reduced motion.
+[MotionProvider](/docs/foundations/motion/) enables a panel transition that respects reduced motion. Set `motion="off"` on `DialogContent` to disable it.
 
 ## Styling
 
-`className` and `style` target each part's own element; a caller's `data-slot` follows the part's. DialogContent and DialogTrigger carry `data-state="open"` or `"closed"`. The panel's height is capped at `min(40rem, 100dvh - 2rem)`; longer content scrolls.
-
-| Part              | `data-slot`             |
-| ----------------- | ----------------------- |
-| DialogContent     | `dialog-content`        |
-| DialogTitle       | `dialog-title`          |
-| DialogDescription | `dialog-description`    |
-| DialogTrigger     | `button dialog-trigger` |
-| DialogClose       | `button dialog-close`   |
-
-Set `--rad-dialog-width` (default `32rem`) on DialogContent for a local width. Other `--rad-dialog-*` variables cover gap, padding, radius, corner shape, border, background, backdrop filter, color, shadow, backdrop, focus ring, title and description.
+Nonmodal panels use compact spacing. Use `components.dialog` in your [theme](/docs/foundations/theming/) for panel spacing, corners, or color. Set `--rad-dialog-width` on `DialogContent` to change its width. Long content scrolls inside the panel.
 
 ## API
 
-### Dialog
-
-| Prop            | Type                    | Default | Description                                      |
-| --------------- | ----------------------- | ------- | ------------------------------------------------ |
-| open            | boolean                 | None    | Controlled open state                            |
-| defaultOpen     | boolean                 | false   | Initial state when uncontrolled                  |
-| onOpenChange    | (open: boolean) => void | None    | Requested change; a controlled owner may decline |
-| modal           | boolean                 | true    | `false` uses `show()` and leaves the page active |
-| closeOnBackdrop | boolean                 | true    | Modal only; a click outside closes it            |
-| closeOnEscape   | boolean                 | true    | Modal only; Escape closes it                     |
-| children        | ReactNode               | None    | Parts                                            |
-
-### DialogTrigger
-
-| Prop                         | Type                                       | Default         |
-| ---------------------------- | ------------------------------------------ | --------------- |
-| variant / tone / controlSize | [Button](/docs/button/) presentation       | Button defaults |
-| pending / disabled           | boolean                                    | false           |
-| type                         | button / submit / reset                    | button          |
-| render                       | (props: DialogRenderProps) => ReactElement | Native button   |
-| ref                          | `Ref<HTMLButtonElement>`                   | None            |
-| Other props                  | Native button props                        | Native          |
-
-Triggers do not accept `pressed`, `defaultPressed`, `onPressedChange` or `aria-pressed`.
-
-### DialogContent
-
-| Prop        | Type                                                | Default |
-| ----------- | --------------------------------------------------- | ------- |
-| motion      | inherit / off                                       | inherit |
-| style       | ThemeStyle; accepts `--rad-dialog-*`                | None    |
-| onCancel    | Native cancel event; `preventDefault` keeps it open | None    |
-| onClose     | Native close event                                  | None    |
-| ref         | `Ref<HTMLDialogElement>`                            | None    |
-| Other props | Native dialog props except `open`                   | Native  |
-
-### DialogTitle
-
-| Prop              | Type                                   | Default |
-| ----------------- | -------------------------------------- | ------- |
-| className / style | string / ThemeStyle                    | None    |
-| Other props       | Native `h2` props; the id is generated | Native  |
-
-### DialogDescription
-
-| Prop              | Type                                  | Default |
-| ----------------- | ------------------------------------- | ------- |
-| className / style | string / ThemeStyle                   | None    |
-| Other props       | Native `p` props; the id is generated | Native  |
-
-### DialogClose
-
-Same props as DialogTrigger, without pressed state. Closes the dialog on click.
-
-### useDialog
-
-Returns `DialogState` inside a Dialog, or `null` outside one. The state has `open`, `setOpen`, `contentId`, `titleId`, `descriptionId`, `modal`, `closeOnBackdrop`, `closeOnEscape` and `controlled`.
-
-Exports each part's Props type, `DialogState` and `DialogRenderProps`.
+| Part                                               | Use                                                                                                               |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| <span id="dialog" />`Dialog`                       | Owns open state and dismissal settings.                                                                           |
+| <span id="dialogtrigger" />`DialogTrigger`         | Opens the dialog. Accepts the [Button](/docs/button/) presentation and render props. Defaults to `type="button"`. |
+| <span id="dialogcontent" />`DialogContent`         | Native `<dialog>` panel. Accepts native props and a ref.                                                          |
+| <span id="dialogtitle" />`DialogTitle`             | Heading that names the dialog.                                                                                    |
+| <span id="dialogdescription" />`DialogDescription` | Optional text associated with the dialog.                                                                         |
+| <span id="dialogclose" />`DialogClose`             | Closes the dialog. With no children, renders a close icon and requires an accessible name.                        |
+| <span id="usedialog" />`useDialog()`               | Use `open` and `setOpen` to build a custom control inside Dialog. The hook returns `null` outside Dialog.         |
