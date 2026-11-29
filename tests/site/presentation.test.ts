@@ -800,9 +800,9 @@ test('Menu docs demonstrate checkable state and nested destination commands', as
   })
 })
 
-test('Menubar keeps one keyboard entry, switches menus, shares nested commands and preserves controlled native forms', async () => {
+test('Menubar keeps one keyboard entry, switches menus, and runs document commands', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
+    const page = await browser.newPage({ viewport: { width: 320, height: 920 } }),
       errors = track(page)
     try {
       await capture(page, 'menubar-commands', async () => {
@@ -810,9 +810,10 @@ test('Menubar keeps one keyboard entry, switches menus, shares nested commands a
         await page.waitForFunction(
           () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
         )
-        const demo = page.getByRole('region', { name: 'Edit a document', exact: true }),
+        const demo = page.getByRole('region', { name: 'Document commands', exact: true }),
           bar = demo.getByRole('menubar', { name: 'Document commands', exact: true }),
           file = bar.getByRole('menuitem', { name: 'File', exact: true })
+        assert.equal(await bar.locator('[data-slot~="menubar-trigger"][tabindex="0"]').count(), 1)
         await file.focus()
         await page.keyboard.press('ArrowDown')
         await page.keyboard.press('ArrowRight')
@@ -830,43 +831,24 @@ test('Menubar keeps one keyboard entry, switches menus, shares nested commands a
             .getAttribute('aria-checked'),
           'false'
         )
+        await demo.getByText('5 words', { exact: true }).waitFor({ state: 'hidden' })
         await page.keyboard.press('Escape')
         await page.keyboard.press('Tab')
         assert.equal(
           await demo
-            .getByRole('button', { name: 'Continue editing', exact: true })
+            .locator('summary')
+            .filter({ hasText: 'View source' })
             .evaluate(node => node === document.activeElement),
           true
         )
-        const board = page.getByRole('region', { name: 'Organize a planning board', exact: true })
-        await board.getByRole('menuitem', { name: 'File', exact: true }).click()
-        await board.getByRole('menuitem', { name: 'Move board', exact: true }).click()
-        await board.getByRole('menuitem', { name: 'Team spaces', exact: true }).click()
-        await board.getByRole('menuitem', { name: 'Design team', exact: true }).click()
-        assert.match(
-          await board.locator('.demo-canvas output[aria-live="polite"]').innerText(),
-          /Design team/
-        )
-        const report = page.getByRole('region', { name: 'Submit report commands', exact: true })
-        await report.getByRole('checkbox', { name: 'Keep File menu open', exact: true }).check()
-        const exportItem = report.getByRole('menuitem', { name: 'Export report', exact: true })
-        await exportItem.focus()
-        await page.keyboard.press('ArrowRight')
-        assert.equal(await exportItem.evaluate(node => node === document.activeElement), true)
-        await report.getByRole('checkbox', { name: 'Review before export', exact: true }).check()
-        await exportItem.click()
-        assert.match(
-          await report.locator('.demo-canvas output[aria-live="polite"]').innerText(),
-          /Review the report/
-        )
-        await report.getByRole('checkbox', { name: 'Keep File menu open', exact: true }).uncheck()
-        await report.getByRole('checkbox', { name: 'Review before export', exact: true }).uncheck()
-        await report.getByRole('menuitem', { name: 'File', exact: true }).click()
-        await exportItem.click()
-        assert.match(
-          await report.locator('.demo-canvas output[aria-live="polite"]').innerText(),
-          /Export requested for Quarterly review/
-        )
+        await file.click()
+        await demo.getByRole('menuitem', { name: 'Save', exact: true }).click()
+        await demo.getByText('Draft saved.', { exact: true }).waitFor()
+        await bar.getByRole('menuitem', { name: 'Edit', exact: true }).click()
+        await demo.getByRole('menuitem', { name: 'Undo save', exact: true }).click()
+        await demo.getByText('Save undone.', { exact: true }).waitFor()
+        await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
+        await demo.getByText('5 words', { exact: true }).waitFor()
         assert.deepEqual(errors, [])
       })
     } finally {

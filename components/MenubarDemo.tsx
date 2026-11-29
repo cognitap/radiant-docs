@@ -1,32 +1,17 @@
+import { MenubarExample } from '@/examples/menubar/MenubarExample'
 import { Demo } from './demo/Demo'
-import { MenubarPlayground } from '@/examples/menubar/MenubarPlayground'
+import { DemoControls, DemoPreview } from './demo/DemoFrame'
+
 export function MenubarDemo() {
   return (
     <Demo
-      title="Edit a document"
+      title="Document commands"
       files={['menubar/MenubarExample.tsx']}
     >
-      <MenubarPlayground task="document" />
-    </Demo>
-  )
-}
-export function MenubarBoardDemo() {
-  return (
-    <Demo
-      title="Organize a planning board"
-      files={['menubar/MenubarExample.tsx']}
-    >
-      <MenubarPlayground task="board" />
-    </Demo>
-  )
-}
-export function MenubarReportDemo() {
-  return (
-    <Demo
-      title="Submit report commands"
-      files={['menubar/MenubarExample.tsx']}
-    >
-      <MenubarPlayground task="report" />
+      <DemoControls />
+      <DemoPreview>
+        <MenubarExample />
+      </DemoPreview>
     </Demo>
   )
 }
