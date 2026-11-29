@@ -1,32 +1,16 @@
+import { ResizableExample } from '@/examples/resizable/ResizableExample'
 import { Demo } from './demo/Demo'
-import { ResizablePlayground } from '@/examples/resizable/ResizablePlayground'
+import { DemoPreview } from './demo/DemoFrame'
+
 export function ResizableDemo() {
   return (
     <Demo
-      title="Review project documents"
+      title="Resize two panels"
       files={['resizable/ResizableExample.tsx']}
     >
-      <ResizablePlayground task="files" />
-    </Demo>
-  )
-}
-export function ResizableNotesDemo() {
-  return (
-    <Demo
-      title="Edit interview notes"
-      files={['resizable/ResizableExample.tsx']}
-    >
-      <ResizablePlayground task="notes" />
-    </Demo>
-  )
-}
-export function ResizableSavedDemo() {
-  return (
-    <Demo
-      title="Restore workspace layout"
-      files={['resizable/ResizableExample.tsx']}
-    >
-      <ResizablePlayground task="saved" />
+      <DemoPreview>
+        <ResizableExample />
+      </DemoPreview>
     </Demo>
   )
 }
