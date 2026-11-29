@@ -2,6 +2,33 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { capture, track, withSite } from './site.ts'
 
+test('AudioPlayer demo can seek on a static host', async () => {
+  await withSite(async (baseURL, browser) => {
+    const page = await browser.newPage()
+    try {
+      await page.goto(`${baseURL}/docs/audio-player/`)
+      const demo = page.getByRole('region', { name: 'Play a clip', exact: true })
+      const scrubber = demo.getByRole('slider', { name: 'Seek', exact: true })
+      await scrubber.and(page.locator(':enabled')).waitFor()
+      await scrubber.press('PageUp')
+      await page.waitForFunction(
+        () => {
+          const audio = document.querySelector('audio[data-slot="audio-player-media"]')
+          return (
+            audio instanceof HTMLAudioElement &&
+            audio.duration > 0 &&
+            Math.abs(audio.currentTime - audio.duration / 10) < 0.05
+          )
+        },
+        undefined,
+        { timeout: 5_000 }
+      )
+    } finally {
+      await page.close()
+    }
+  })
+})
+
 test('Button demo keeps focus and blocks repeat activation while a native submit is pending', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage({ viewport: { width: 320, height: 900 } }),
