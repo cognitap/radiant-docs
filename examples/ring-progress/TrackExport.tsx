@@ -1,24 +1,31 @@
 'use client'
+
 import { useState } from 'react'
 import { Button, RingProgress } from '@cognitap/radiant'
 import { MotionProvider } from '@cognitap/radiant/motion/react'
+import '@cognitap/radiant/styles.css'
+import { useHydrated } from '../profile/useHydrated'
 
 export function TrackExport() {
-  const [value, setValue] = useState(25)
+  const ready = useHydrated()
+  const [value, setValue] = useState<number | null>(null)
+  const complete = value === 100
+
   return (
     <MotionProvider>
-      <div className="grid justify-items-center gap-4">
+      <div style={{ display: 'grid', justifyItems: 'center', gap: '1rem' }}>
         <RingProgress
           aria-label="Export progress"
           value={value}
-          label={value + '%'}
+          label={value == null ? 'Preparing' : `${value}%`}
         />
         <Button
-          onClick={() => setValue(value => Math.min(100, value + 25))}
-          disabled={value >= 100}
+          disabled={!ready}
+          onClick={() => setValue(current => (current === 100 ? null : (current ?? 0) + 25))}
         >
-          Finish next file
+          {complete ? 'Restart export' : 'Advance export'}
         </Button>
+        <output aria-label="Export result">{complete ? 'Export complete.' : ''}</output>
       </div>
     </MotionProvider>
   )
