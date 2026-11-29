@@ -10,7 +10,7 @@ const templates: ListBoxOption[] = [
     label: (
       <>
         <strong>Research notes</strong>
-        <div>Collect findings and sources as you go.</div>
+        <div>Collect findings and sources.</div>
       </>
     )
   },
@@ -20,13 +20,13 @@ const templates: ListBoxOption[] = [
     label: (
       <>
         <strong>Product launch</strong>
-        <div>Plan milestones, approvals, and rollout.</div>
+        <div>Plan milestones and rollout.</div>
       </>
     )
   },
   {
     value: 'archive',
-    label: 'Archive (unavailable)',
+    label: 'Archive',
     disabled: true
   }
 ]
@@ -35,34 +35,29 @@ export function TemplateChooser() {
   const [submitted, setSubmitted] = useState('')
   return (
     <form
-      style={{ display: 'grid', gap: '.75rem', width: '100%', maxWidth: '24rem' }}
+      className="grid w-full max-w-sm gap-3"
       onSubmit={event => {
         event.preventDefault()
-        setSubmitted('template=' + new FormData(event.currentTarget).get('template'))
+        const key = new FormData(event.currentTarget).get('template')
+        setSubmitted(templates.find(template => template.value === key)?.textValue ?? '')
       }}
-      onReset={() => setSubmitted('')}
     >
       <Field
         label="Project template"
-        description="Choose a starting point for your workspace."
         required
       >
         <ListBox
           name="template"
           items={templates}
-          defaultValue="research"
         />
       </Field>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.5rem' }}>
-        <Button type="submit">Use template</Button>
-        <Button
-          type="reset"
-          variant="outline"
-        >
-          Reset choice
-        </Button>
-      </div>
-      <output aria-live="polite">{submitted}</output>
+      <Button
+        type="submit"
+        className="justify-self-start"
+      >
+        Use template
+      </Button>
+      <output>{submitted && `Selected: ${submitted}.`}</output>
     </form>
   )
 }

@@ -19,49 +19,22 @@ import { TemplateChooser } from '../../examples/wave-four/TemplateChooser'
 
 ## Usage
 
-Use ListBox when the options should stay visible and can benefit from descriptive labels. See the [selection controls recipe](/docs/recipes/selection-controls/) for other presentations.
-
-```tsx
-import { Field, ListBox } from '@cognitap/radiant'
-
-export function ProjectTemplates() {
-  return (
-    <Field label="Project templates">
-      <ListBox
-        type="multiple"
-        name="templates"
-        defaultValue={['research']}
-        items={[
-          { value: 'research', label: 'Research notes' },
-          { value: 'launch', label: 'Product launch' }
-        ]}
-      />
-    </Field>
-  )
-}
-```
+Give each option a unique string `value` and a readable `label`. Add `textValue` for typeahead when the label contains JSX. See the [selection controls recipe](/docs/recipes/selection-controls/) for other layouts.
 
 ## State
 
-Use `value` and `onValueChange` or `defaultValue`. Single mode starts at `null` and submits an empty string until selected. Multiple mode starts at `[]` and submits selected keys as repeated entries in option order. Read them with `FormData.getAll`. Reset restores uncontrolled defaults and retains a controlled owner’s current value.
+Set `defaultValue` for an initial selection or pair `value` with `onValueChange`. Use `type="multiple"` for an array of keys.
+
+Set `required` to require a choice. Read multiple form values with `FormData.getAll(name)`. Reset restores an uncontrolled list’s default selection.
 
 ## Accessibility
 
-Name the list with [Field](/docs/field/), `aria-label`, or `aria-labelledby`. Arrows, Home, End and locale-sensitive typing move the active option. Space or Enter selects it, or toggles it in multiple mode. Navigation skips disabled options and keeps focus separate from selection.
-
-Give rich, display-only labels a readable `textValue` for typeahead. The visible label also names the option.
+Name the list with [Field](/docs/field/) or `aria-label`. Use the arrow keys, Home, End, or type to move between enabled options. Press Space or Enter to select or toggle the active option.
 
 ## Styling
 
-Use `list-box`, `list-box-option`, and `list-box-indicator` slots. Options expose `data-active`, `data-selected`, and `data-disabled`. Style options and indicators through `parts`.
+`className`, `style`, and `ref` target the list. Use `parts.option` and `parts.indicator` for the rows and checkmarks.
 
 ## API
 
-| Prop                                   | Contract                                                     |
-| -------------------------------------- | ------------------------------------------------------------ |
-| `items`                                | `readonly ListBoxOption[]` with unique, nonempty string keys |
-| `type`                                 | `single` (default) or `multiple`, fixed for the mount        |
-| `value`, `defaultValue`                | `string \| null` or `string[]` in multiple mode              |
-| `onValueChange`                        | Receives the value for the current mode                      |
-| `name`, `form`, `required`, `disabled` | Native form behavior                                         |
-| `controlSize`, `parts`                 | Presentation                                                 |
+`items` accepts `readonly ListBoxOption[]`. Set `disabled` on an option or the whole list. Remount with a new key to change the selection mode.
