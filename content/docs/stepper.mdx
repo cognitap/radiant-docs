@@ -1,16 +1,14 @@
 ---
 title: Stepper
-description: Navigate an ordered workflow and show the current step, completion, and errors.
+description: Show progress through a workflow and move between steps.
 ---
 
 import { Demo } from '../../components/demo/Demo'
 import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
 import { ReviewShipping } from '../../examples/stepper/ReviewShipping'
-import { ReviewApplication } from '../../examples/stepper/ReviewApplication'
-import { InspectWorkspaceChecks } from '../../examples/stepper/InspectWorkspaceChecks'
 
 <Demo
-  title="Move through shipping steps"
+  title="Shipping steps"
   files={['stepper/ReviewShipping.tsx']}
 >
   <DemoControls />
@@ -21,77 +19,28 @@ import { InspectWorkspaceChecks } from '../../examples/stepper/InspectWorkspaceC
 
 ## Usage
 
-Use Stepper for a workflow with progress and status. Use [Tabs](/docs/tabs/) for peer views.
-
-```tsx
-import { Stepper } from '@cognitap/radiant'
-
-;<Stepper
-  aria-label="Setup"
-  steps={[
-    { value: 'profile', label: 'Profile' },
-    { value: 'review', label: 'Review' }
-  ]}
-/>
-```
-
-## Examples
-
-### Show what an application still needs
-
-Use a vertical layout when step details and error messages need more room.
-
-<Demo
-  title="Show what an application still needs"
-  files={['stepper/ReviewApplication.tsx']}
->
-  <DemoControls />
-  <DemoPreview>
-    <ReviewApplication />
-  </DemoPreview>
-</Demo>
-
-### Review workspace checks in any order
-
-Free navigation lets people jump to any available step. Own the current value to show its content.
-
-<Demo
-  title="Review workspace checks in any order"
-  files={['stepper/InspectWorkspaceChecks.tsx']}
->
-  <DemoControls />
-  <DemoPreview>
-    <InspectWorkspaceChecks />
-  </DemoPreview>
-</Demo>
+Give each step a unique `value` and a `label`. Linear navigation lets users revisit earlier steps and choose the next enabled step. Use `navigation="free"` to let them choose any enabled step.
 
 ## State
 
-Use `defaultValue` to start on a step. An uncontrolled workflow starts on the first enabled step by default. Use `value` and `onValueChange` to decide when navigation is allowed. Linear navigation permits earlier steps and the next enabled step. Free navigation permits any enabled step.
+Use `defaultValue` to choose the starting step. It defaults to the first enabled step. Use `value` and `onValueChange` when your application needs to approve a step change or show different content for each step.
 
 ## Accessibility
 
-Name the navigation landmark. The current step uses `aria-current="step"`. Status text identifies completion and errors.
-
-| Key               | Action                               |
-| ----------------- | ------------------------------------ |
-| Tab / Shift + Tab | Move between available step buttons. |
-| Enter or Space    | Activate a step.                     |
+Name the navigation with `aria-label` or `aria-labelledby`. The current button has `aria-current="step"`. Tab moves between enabled steps, and Enter or Space activates the focused one.
 
 ## Styling
 
-`className`, `style`, and `ref` target the navigation. Horizontal layouts scroll if the steps need more space. Parts style the list, step controls, and text.
+Horizontal steps scroll when space is tight. Use `orientation="vertical"` for longer labels or error details.
 
 ## API
 
-| Prop                                       | Type and default                                                         |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| `steps`                                    | Ordered StepperStep array with unique keys and labels.                   |
-| `value` / `defaultValue` / `onValueChange` | Current key and change handler.                                          |
-| `navigation`                               | linear (default) or free.                                                |
-| `orientation`                              | horizontal (default) or vertical.                                        |
-| `controlSize`                              | small, medium (default), or large.                                       |
-| `statusLabels`                             | Localize current, completed, upcoming, and error labels.                 |
-| `parts`                                    | list, step, indicator, label, description, status, error, and connector. |
-
-Exports Stepper, StepperProps, and StepperStep.
+| Prop                                       | Use                                                                                                               |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `steps`                                    | Ordered steps with `value`, `label`, and optional `description`, `disabled`, `completed`, and `error`.            |
+| `value` / `defaultValue` / `onValueChange` | Current step, starting step, and change handler.                                                                  |
+| `navigation`                               | `linear` (default) or `free`.                                                                                     |
+| `orientation`                              | `horizontal` (default) or `vertical`.                                                                             |
+| `controlSize`                              | `small`, `medium` (default), or `large`.                                                                          |
+| `statusLabels`                             | Localize the screen reader status labels.                                                                         |
+| `parts`                                    | Style the list, label, description, status, error, and connector. `step` and `indicator` style the marker button. |
