@@ -928,71 +928,53 @@ test('Array fields submit committed values and restore focus after removal', asy
   })
 })
 
-test('OTP docs keep one native value through paste, verification and refused recovery edits', async () => {
+test('OTP docs validate, paste, submit and reset one native value', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
+    const page = await browser.newPage({ viewport: { width: 320, height: 800 } }),
       errors = track(page)
     try {
-      await capture(page, 'otp-field-tasks', async () => {
+      await capture(page, 'otp-field', async () => {
         await page.goto(`${baseURL}/docs/otp-field/`)
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
-        const email = page.getByRole('region', { name: 'Verify an email code', exact: true }),
-          input = email.getByRole('textbox', { name: 'Email verification code', exact: true })
-        await input.focus()
+        assert.equal(await page.locator('main article .demo-frame').count(), 1)
+        const demo = page.getByRole('region', { name: 'Enter a verification code', exact: true }),
+          input = demo.getByRole('textbox', { name: 'Verification code', exact: true }),
+          submit = demo.getByRole('button', { name: 'Submit code', exact: true }),
+          reset = demo.getByRole('button', { name: 'Reset preview', exact: true }),
+          submitted = demo.getByText('Code submitted.', { exact: true })
+        await demo.locator('.demo-reset:enabled').waitFor()
+        await input.fill('12')
+        await submit.click()
+        assert.equal(await submitted.count(), 0)
+        assert.equal(await input.evaluate(node => node === document.activeElement), true)
+        await input.selectText()
         await input.evaluate(node => {
           const data = new DataTransfer()
           data.setData('text', 'Code: 123 456')
           node.dispatchEvent(
             new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data })
           )
-        })
-        await input.evaluate(node => {
           if (!(node instanceof HTMLInputElement)) throw new Error('Code must use a native input')
           node.setSelectionRange(1, 5)
         })
         await page.keyboard.press('ArrowRight')
-        assert.equal(
-          await input.evaluate(node =>
-            node instanceof HTMLInputElement ? node.selectionStart : null
-          ),
-          5
-        )
-        await email.getByRole('button', { name: 'Verify email', exact: true }).click()
-        assert.match(
-          await email.getByRole('status').last().innerText(),
-          /Email verified with code 123456/
-        )
-        assert.equal(await email.locator('input[name="emailCode"]').count(), 1)
-        await email.getByRole('button', { name: 'Start again', exact: true }).click()
-        assert.equal(await input.inputValue(), '')
-        const access = page.getByRole('region', {
-          name: 'Approve temporary workspace access',
-          exact: true
-        })
-        await access
-          .getByRole('textbox', { name: 'Temporary approval code', exact: true })
-          .fill('AB12CD34')
-        await access.getByRole('button', { name: 'Approve access', exact: true }).click()
-        assert.match(await access.getByRole('status').last().innerText(), /approved using AB12CD34/)
-        const recovery = page.getByRole('region', {
-            name: 'Review an account recovery code',
-            exact: true
+        assert.deepEqual(
+          await input.evaluate(node => {
+            if (!(node instanceof HTMLInputElement) || !node.form)
+              throw new Error('Code must use one native form input')
+            return { caret: node.selectionStart, values: Array.from(new FormData(node.form)) }
           }),
-          code = recovery.getByRole('textbox', { name: 'Recovery code', exact: true })
-        await code.fill('987654')
-        assert.equal(await code.inputValue(), '12')
-        assert.match(await recovery.getByRole('status').last().innerText(), /prefix is protected/)
-        await recovery
-          .getByRole('checkbox', { name: 'Keep the account prefix', exact: true })
-          .uncheck()
-        await code.fill('987654')
-        await recovery.getByRole('button', { name: 'Continue recovery', exact: true }).click()
-        assert.match(
-          await recovery.getByRole('status').last().innerText(),
-          /Recovery continued with 987654/
+          { caret: 5, values: [['code', '123456']] }
         )
+        const form = await demo.locator('form').boundingBox()
+        const slots = await demo.locator('[data-slot~="otp-field-wrapper"]').boundingBox()
+        assert.ok(
+          form && slots && slots.x >= form.x && slots.x + slots.width <= form.x + form.width
+        )
+        await submit.click()
+        await submitted.waitFor()
+        await reset.click()
+        assert.equal(await input.inputValue(), '')
+        assert.equal(await submitted.count(), 0)
         assert.deepEqual(errors, [])
       })
     } finally {
