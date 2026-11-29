@@ -71,11 +71,13 @@ Use `defaultValue` for an initial date or own `value` with `onValueChange`. Subm
 
 ## Accessibility
 
-Give the group a [Field](/docs/field/) label, `aria-label`, or `aria-labelledby`. Each textbox has a localized segment name. `calendarLabel` names the trigger and its dialog.
+Give the group a [Field](/docs/field/) label, `aria-label`, or `aria-labelledby`. Each segment has a localized name. `calendarLabel` names the trigger and its dialog.
 
 | Key                             | Action                                                            |
 | ------------------------------- | ----------------------------------------------------------------- |
 | Tab / Shift + Tab               | Move between date segments and the trigger                        |
+| Left / Right in a segment       | Move the caret. At an edge, move to the adjacent segment.         |
+| Up / Down in a segment          | Increase or decrease the focused part                             |
 | Digits                          | Edit the focused segment. A complete segment advances to the next |
 | Enter / Space on the trigger    | Open the calendar and focus a day                                 |
 | Arrow keys in the grid          | Move by day or week                                               |

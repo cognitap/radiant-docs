@@ -78,13 +78,15 @@ Use `defaultValue` for initial dates. For controlled state, pass `value` and `on
 
 Provide a visible label for each editor. A surrounding Field group supplies shared descriptions and errors. The calendar button and dialog take their name from `calendarLabel`.
 
-| Key                                  | Action                                                      |
-| ------------------------------------ | ----------------------------------------------------------- |
-| Tab / Shift + Tab                    | Move between segments and the calendar button.              |
-| Digits                               | Edit a segment. When full, focus moves to the next segment. |
-| Enter / Space on the calendar button | Open the calendar and focus a date.                         |
-| Enter / Space on a calendar day      | Select the focused day if available.                        |
-| Escape in the calendar               | Close and return focus to the first segment.                |
+| Key                                  | Action                                                                     |
+| ------------------------------------ | -------------------------------------------------------------------------- |
+| Tab / Shift + Tab                    | Move between segments and the calendar button.                             |
+| Left / Right in a segment            | Move the caret. At an edge, move to the adjacent segment in the same date. |
+| Up / Down in a segment               | Increase or decrease the focused part.                                     |
+| Digits                               | Edit a segment. When full, focus moves to the next segment.                |
+| Enter / Space on the calendar button | Open the calendar and focus a date.                                        |
+| Enter / Space on a calendar day      | Select the focused day if available.                                       |
+| Escape in the calendar               | Close and return focus to the first segment.                               |
 
 The [Calendar keyboard reference](/docs/calendar/#accessibility) covers day and month navigation.
 
