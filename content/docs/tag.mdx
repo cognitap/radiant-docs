@@ -1,91 +1,47 @@
 ---
 title: Tag
-description: Show a removable filter, recipient or label with a named remove Button.
+description: Show a label people can remove.
 ---
 
-import {
-  TagDemo,
-  TagRecipientsDemo,
-  TagSavingDemo,
-  TagReviewersDemo
-} from '../../components/TagDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { TagExample } from '../../examples/tag/TagExample'
 
-<TagDemo />
+<Demo
+  title="Remove tags"
+  files={['tag/TagExample.tsx']}
+  reset={false}
+>
+  <DemoControls />
+  <DemoPreview>
+    <TagExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Use Tag for a filter, recipient or label that people can remove. Use [Badge](/docs/badge/) when the value is not removable, and [TagsInput](/docs/tags-input/) when people also type new values.
+Use Tag for a removable label. Use [Badge](/docs/badge/) for a static label or [TagsInput](/docs/tags-input/) to let people enter new values.
 
-```tsx
-<Tag
-  removeLabel="Remove Research filter"
-  onRemove={() => remove('research')}
->
-  Research
-</Tag>
-```
-
-`tone` only sets color, as on Badge: `neutral` (default) for information, `accent` for success or confirmation, `warning` for a problem the user can still avoid, and `danger` for a failure. The remove Button uses the same tone.
-
-## Examples
-
-### Refuse a removal
-
-<TagRecipientsDemo />
-
-`onRemove` is a request. Keep the value in your list to refuse it, and say why in nearby text.
-
-### Show a pending removal
-
-<TagSavingDemo />
-
-Set `pending` while the removal saves. The Button keeps focus and its name, sets `aria-busy` and ignores further presses.
-
-### Name rich content
-
-<TagReviewersDemo />
-
-## State
-
-Tag holds no state. The application owns the list, removes the value after `onRemove` and gives mapped Tags stable keys. Tag contributes no form value.
+Keep the tags in your list and remove a value in `onRemove`. Set `pending` while a removal saves or `disabled` when removal is unavailable.
 
 ## Accessibility
 
-The root is a passive `span`. The remove control is a native Button, and `removeLabel` is its accessible name. The visible content is not part of that name, so `removeLabel` must say what is removed, such as "Remove Ana Lima from reviewers". Keep labels distinct when several Tags sit together. An empty `removeLabel` throws.
-
-| Key             | Behavior                         |
-| --------------- | -------------------------------- |
-| Tab / Shift+Tab | Visit each enabled remove Button |
-| Enter / Space   | Call `onRemove`                  |
-
-Disabled and pending Buttons do not call `onRemove`. After a Tag is removed, the application chooses where focus goes and announces the result when it matters.
-
-## Motion
-
-Tag has no motion. The remove Button uses `motion="off"`, and insertion or removal is not animated.
+Give each remove button a specific `removeLabel`, such as “Remove Research”. Move focus to a remaining control after removing the focused tag.
 
 ## Styling
 
-| Part   | Element  | data-slot    | Data attributes         |
-| ------ | -------- | ------------ | ----------------------- |
-| Tag    | `span`   | `badge tag`  | `data-tone`             |
-| Remove | `button` | `tag-remove` | Button's own attributes |
-
-`className`, `style` and the ref reach the root span. `parts.remove` sets the remove Button's className and style. `components.tag.gap` (`--rad-tag-gap`, default `0.25rem`) sets the space between content and Button; other appearance follows [Badge](/docs/badge/).
+`className`, `style`, and `ref` target the outer span (`data-slot="badge tag"`). Use `parts.remove` to style the button and `--rad-tag-gap` to adjust the space before it.
 
 ## API
 
-| Tag prop          | Type                                             | Default        |
-| ----------------- | ------------------------------------------------ | -------------- |
-| children          | ReactNode                                        | Required       |
-| removeLabel       | string                                           | Required       |
-| onRemove          | `(event: MouseEvent<HTMLButtonElement>) => void` | Required       |
-| tone              | neutral / accent / warning / danger              | neutral        |
-| disabled          | boolean                                          | false          |
-| pending           | boolean                                          | false          |
-| parts             | `{ remove?: { className, style } }`              | None           |
-| className / style | string / ThemeStyle                              | None           |
-| ref               | `Ref<HTMLSpanElement>`                           | None           |
-| Other props       | Badge props except decorative                    | Badge defaults |
+| Prop         | Type                                             | Default  |
+| ------------ | ------------------------------------------------ | -------- |
+| children     | ReactNode                                        | Required |
+| removeLabel  | string                                           | Required |
+| onRemove     | `(event: MouseEvent<HTMLButtonElement>) => void` | Required |
+| tone         | neutral / accent / warning / danger              | neutral  |
+| disabled     | boolean                                          | false    |
+| pending      | boolean                                          | false    |
+| parts.remove | PartStyle                                        | None     |
 
-Exports: `Tag`; type `TagProps`.
+Tag also accepts Badge props except `decorative`. Exports `Tag` and `TagProps`.
