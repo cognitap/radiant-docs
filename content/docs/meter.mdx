@@ -1,75 +1,35 @@
 ---
 title: Meter
-description: Show a measured level with native ranges and meaningful units.
+description: Show a measured level in a known range.
 ---
 
-import { MeterDemo, MeterRecorderDemo, MeterRoomDemo } from '../../components/MeterDemo'
+import { MeterDemo } from '../../components/MeterDemo'
 
 <MeterDemo />
 
 ## Usage
 
-Use Meter for a measured level in a known range, such as storage, battery or temperature. Use [Progress](/docs/progress/) for task completion and [Slider](/docs/slider/) for a value the user changes.
-
-```tsx
-<label htmlFor="quota">Storage used</label>
-<Meter id="quota" value={7.2} max={10} low={6} high={8.5}
-  optimum={0} aria-valuetext="7.2 GB of 10 GB used" />
-<p>7.2 GB of 10 GB used. Warning band: 6–8.5 GB.</p>
-```
-
-## Examples
-
-### Choose a recorder
-
-<MeterRecorderDemo />
-
-### Choose a study room
-
-<MeterRoomDemo />
+Use [Progress](/docs/progress/) for task completion and [Slider](/docs/slider/) for a value the user changes.
 
 ## State
 
-The consumer supplies the measurement. Updates change the native meter immediately, without change callbacks, timers or live announcements. Meter contributes no form value.
-
-Values and bounds must be finite; min must be less than max, and value and optimum must stay inside the range. Thresholds must satisfy min ≤ low ≤ high ≤ max. Invalid combinations throw.
-
-With optimum below low, lower values are best; above high, higher values are best. An optimum inside the threshold band makes that band best. Boundary values follow the native meter rules. Tone supplements the visible measurement and explanation.
+Set `value` and `optimum` within the range. Use finite bounds with `min < max` and thresholds ordered `min ≤ low ≤ high ≤ max`. The band containing `optimum` is preferred. Updates are immediate.
 
 ## Accessibility
 
-Give the native meter an associated label, aria-label or aria-labelledby. Fallback text is not its accessible name. Show units and thresholds in nearby text; use aria-valuetext for meaningful spoken units.
-
-| Key             | Behavior                                           |
-| --------------- | -------------------------------------------------- |
-| Tab / Shift+Tab | Skip the passive meter; visit surrounding controls |
-| Arrow keys      | No adjustment; the consumer owns the measurement   |
-
-The browser supplies meter semantics and numeric bounds. Applications choose meaningful milestone announcements; avoid announcing every sample.
-
-## Motion
-
-Measurements change without authored animation. Forced colors use system track, fill and border colors. Example Buttons retain their own motion behavior.
+Give the meter a visible label or an accessible name. Show the measurement with its units and use `aria-valuetext` to provide spoken units. Meter is read-only and stays out of the tab order.
 
 ## Styling
 
-Native props, className, style and ref target the actual meter. The meter slot retains caller identity tokens. data-tone is accent, warning or danger.
-
-`components.meter` provides height, radius, borderWidth, borderStyle, borderColor, trackColor, indicatorColor, warningColor and dangerColor through `--rad-meter-*` variables. Native browser fill widths remain browser-owned. Preserve contrast and visible explanations when replacing colors.
+Use `components.meter` for theme overrides or `--rad-meter-height`, `--rad-meter-track-color`, and `--rad-meter-indicator-color` for local styling. The reading's threshold band sets `data-tone` to `accent`, `warning`, or `danger`.
 
 ## API
 
-### Meter
-
-| Prop              | Type / default                                                                 |
-| ----------------- | ------------------------------------------------------------------------------ |
-| value             | Required number                                                                |
-| min / max         | number; 0 / 1                                                                  |
-| low / high        | number; min / max                                                              |
-| optimum           | number; range midpoint                                                         |
-| aria-valuetext    | string; value of max                                                           |
-| ref               | HTMLMeterElement                                                               |
-| className / style | string / ThemeStyle; actual meter                                              |
-| Other props       | Native meter props except children, defaultValue, role and numeric ARIA bounds |
-
-Exports MeterProps.
+| Prop                        | Purpose                                       |
+| --------------------------- | --------------------------------------------- |
+| `value`                     | Measured number within the range              |
+| `min`, `max`                | Finite bounds. Defaults to 0 and 1.           |
+| `low`, `high`               | Thresholds. Default to the bounds.            |
+| `optimum`                   | Preferred value. Defaults to the midpoint.    |
+| `aria-valuetext`            | Spoken measurement                            |
+| `className`, `style`, `ref` | Target the native `<meter data-slot="meter">` |
