@@ -1,32 +1,17 @@
+import { NavigationMenuExample } from '@/examples/navigation-menu/NavigationMenuExample'
 import { Demo } from './demo/Demo'
-import { NavigationMenuPlayground } from '@/examples/navigation-menu/NavigationMenuPlayground'
+import { DemoControls, DemoPreview } from './demo/DemoFrame'
+
 export function NavigationMenuDemo() {
   return (
     <Demo
-      title="Find study materials"
+      title="Browse site sections"
       files={['navigation-menu/NavigationMenuExample.tsx']}
     >
-      <NavigationMenuPlayground task="library" />
-    </Demo>
-  )
-}
-export function NavigationMenuHelpDemo() {
-  return (
-    <Demo
-      title="Find help resources"
-      files={['navigation-menu/NavigationMenuExample.tsx']}
-    >
-      <NavigationMenuPlayground task="help" />
-    </Demo>
-  )
-}
-export function NavigationMenuWorkspaceDemo() {
-  return (
-    <Demo
-      title="Switch research workspaces"
-      files={['navigation-menu/NavigationMenuExample.tsx']}
-    >
-      <NavigationMenuPlayground task="workspace" />
+      <DemoControls />
+      <DemoPreview>
+        <NavigationMenuExample />
+      </DemoPreview>
     </Demo>
   )
 }
