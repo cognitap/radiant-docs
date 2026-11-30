@@ -467,14 +467,33 @@ test('ScrollArea shows keyboard scrolling, wheel scrolling and thumb dragging in
           { x: true, y: true }
         )
 
+        async function scroll(action: () => Promise<void>) {
+          // Chromium animates native scrolling. Wait for it before sending another gesture.
+          await Promise.all([
+            viewport.evaluate(
+              node =>
+                new Promise<void>((resolve, reject) => {
+                  const timer = setTimeout(() => {
+                    node.removeEventListener('scrollend', done)
+                    reject(new Error('Native scroll did not finish.'))
+                  }, 3000)
+                  function done() {
+                    clearTimeout(timer)
+                    resolve()
+                  }
+                  node.addEventListener('scrollend', done, { once: true })
+                })
+            ),
+            action()
+          ])
+        }
         await viewport.focus()
-        await page.keyboard.press('PageDown')
-        const host = await viewport.elementHandle()
-        await page.waitForFunction(node => node!.scrollTop > 0, host)
+        await scroll(() => page.keyboard.press('PageDown'))
+        assert.ok((await viewport.evaluate(node => node.scrollTop)) > 0)
 
         await viewport.hover()
-        await page.mouse.wheel(120, 0)
-        await page.waitForFunction(node => node!.scrollLeft > 0, host)
+        await scroll(() => page.mouse.wheel(120, 0))
+        assert.ok((await viewport.evaluate(node => node.scrollLeft)) > 0)
         await viewport.evaluate(node => node.scrollTo({ top: 0, left: 0, behavior: 'instant' }))
 
         const thumb = viewport.locator('[data-slot="scroll-area-thumb"][data-axis="vertical"]')
