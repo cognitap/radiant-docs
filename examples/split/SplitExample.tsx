@@ -1,31 +1,38 @@
 import {
   Card,
-  CardContent,
-  CardHeader,
+  CardDescription,
   CardTitle,
   Split,
   SplitMain,
-  SplitSecondary,
-  type SplitProps
+  SplitSecondary
 } from '@cognitap/radiant'
 import '@cognitap/radiant/styles.css'
-export function SplitExample(props: SplitProps) {
+
+const panelStyle = {
+  height: '100%',
+  borderRadius:
+    'var(--rad-card-radius, max(var(--rad-surface-radius), min(var(--rad-control-radius), calc(var(--rad-control-medium-height) / 2))))'
+}
+
+export function SplitExample() {
   return (
-    <Split {...props}>
+    <Split style={{ maxWidth: '45rem' }}>
       <SplitMain>
-        <Card>
-          <CardHeader>
-            <CardTitle>Itinerary</CardTitle>
-          </CardHeader>
-          <CardContent>Day one: ride from the station to the lake.</CardContent>
+        <Card
+          padding="tight"
+          style={panelStyle}
+        >
+          <CardTitle level={3}>Itinerary</CardTitle>
+          <CardDescription>Ride from the station to the lake.</CardDescription>
         </Card>
       </SplitMain>
       <SplitSecondary>
-        <Card>
-          <CardHeader>
-            <CardTitle>Summary</CardTitle>
-          </CardHeader>
-          <CardContent>Three days, 140 km.</CardContent>
+        <Card
+          padding="tight"
+          style={panelStyle}
+        >
+          <CardTitle level={3}>Summary</CardTitle>
+          <CardDescription>Three days, 140 km.</CardDescription>
         </Card>
       </SplitSecondary>
     </Split>

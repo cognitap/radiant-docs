@@ -3,46 +3,37 @@ title: Split
 description: Places a main area beside a secondary area, stacking them when the container is narrow.
 ---
 
-import { SplitDemo } from '../../components/SplitDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { SplitExample } from '../../examples/split/SplitExample'
 
-<SplitDemo />
+<Demo
+  title="Plan a trip"
+  files={['split/SplitExample.tsx']}
+  reset={false}
+>
+  <DemoPreview>
+    <SplitExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Use `Split` for main content with supporting content, such as results with their filters. Say how the width is shared; Split decides the geometry. To show the secondary area at the start, put it first. Use [Grid](/docs/grid/) for equal items and [Compare](/docs/compare/) for options weighed against each other.
-
-```tsx
-<Split>
-  <SplitSecondary>
-    <Filters />
-  </SplitSecondary>
-  <SplitMain>
-    <Results />
-  </SplitMain>
-</Split>
-```
+Put the main content in `SplitMain` and supporting content in `SplitSecondary`. Put `SplitSecondary` first to show it at the start. Use [Grid](/docs/grid/) for a collection of equal items.
 
 ## Accessibility
 
-The divs add no role or focus stop. Stacked or side by side, the parts keep source order, so reading and focus order always match what people see.
+Reading and keyboard focus follow the order of the panels in your markup.
 
 ## Styling
 
-Split is an inline-size container, so it follows its own width, not the viewport. Below 40rem each part takes the full width; from 40rem they share a row. In a box that sizes to its content, Split takes 20rem. `gap` reads `--rad-spacing-tight`, `--rad-spacing-normal` or `--rad-spacing-airy`.
-
-| Part           | Element                                | data-slot         |
-| -------------- | -------------------------------------- | ----------------- |
-| Split          | `div`, wrapping row, container `split` | `split`           |
-| SplitMain      | `div`                                  | `split-main`      |
-| SplitSecondary | `div`                                  | `split-secondary` |
+Panels stack when Split is narrower than `40rem` and share a row at `40rem` and above.
 
 ## API
 
-Every part takes the native props of a div, `className`, `style` as ThemeStyle, additive `data-slot` and a ref.
+| Prop    | Use                                                        | Default  |
+| ------- | ---------------------------------------------------------- | -------- |
+| `ratio` | Use `main` for a 2:1 split or `balanced` for equal widths. | `main`   |
+| `gap`   | Use `tight`, `normal`, or `airy` spacing from the theme.   | `normal` |
 
-| Split prop | Type                            | Default    |
-| ---------- | ------------------------------- | ---------- |
-| ratio      | `'balanced' \| 'main'`          | `'main'`   |
-| gap        | `'tight' \| 'normal' \| 'airy'` | `'normal'` |
-
-`ratio="main"` gives the main area two thirds of the row; `balanced` halves it. Other values throw. Exports: `Split`, `SplitMain`, `SplitSecondary`, `SplitProps`, `SplitMainProps`, `SplitSecondaryProps`, `SplitRatio`.
+All three components accept `className`, `style`, `ref`, and native div attributes.
