@@ -4,16 +4,13 @@ description: Collect a whole-number score or display an existing rating.
 ---
 
 import { Demo } from '../../components/demo/Demo'
-import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { DemoPreview } from '../../components/demo/DemoFrame'
 import { RateDelivery } from '../../examples/rating/RateDelivery'
-import { SubmitFeedback } from '../../examples/rating/SubmitFeedback'
-import { ShowStoreRating } from '../../examples/rating/ShowStoreRating'
 
 <Demo
   title="Rate a delivery"
   files={['rating/RateDelivery.tsx']}
 >
-  <DemoControls />
   <DemoPreview>
     <RateDelivery />
   </DemoPreview>
@@ -21,84 +18,51 @@ import { ShowStoreRating } from '../../examples/rating/ShowStoreRating'
 
 ## Usage
 
-Use Rating for whole-number scores. Use [RadioGroup](/docs/radio-group/) for named choices.
+Hover any mark to preview its score. Click or drag across the marks and release to select.
 
-```tsx
-import { Rating } from '@cognitap/radiant'
-
-export function DeliveryRating() {
-  return (
-    <Rating
-      label="Delivery experience"
-      name="score"
-    />
-  )
-}
-```
+Use `readOnly` to display a saved score. Use [RadioGroup](/docs/radio-group/) for named choices.
 
 ## Examples
 
-### Submit a service rating
+### Hearts
 
-Require a score before sending feedback. Reset returns to the initial value.
+```tsx
+import { Rating } from '@cognitap/radiant'
+import { Heart } from 'lucide-react'
 
-<Demo
-  title="Submit a service rating"
-  files={['rating/SubmitFeedback.tsx']}
->
-  <DemoControls />
-  <DemoPreview>
-    <SubmitFeedback />
-  </DemoPreview>
-</Demo>
-
-### Show an average store rating
-
-Display the same scale as a read-only score.
-
-<Demo
-  title="Show an average store rating"
-  files={['rating/ShowStoreRating.tsx']}
->
-  <DemoControls />
-  <DemoPreview>
-    <ShowStoreRating />
-  </DemoPreview>
-</Demo>
+;<Rating
+  label="How much did you like it?"
+  defaultValue={3}
+  icon={{
+    filled: (
+      <Heart
+        fill="currentColor"
+        strokeWidth={1.25}
+      />
+    ),
+    empty: <Heart strokeWidth={1.25} />
+  }}
+/>
+```
 
 ## State
 
-Use `value` and `onValueChange` to own the score. `defaultValue` seeds the uncontrolled value. The interactive group submits the chosen integer through `name`; native reset restores the uncontrolled initial value.
+Use `defaultValue` for an initial score or pass `value` with `onValueChange`. Use `null` for no selection. Set `name` to submit the score with a form. Form reset restores the uncontrolled initial score.
 
 ## Accessibility
 
-Provide a group label. The input uses native radios. `formatValue` names each option and supplies the spoken score for read-only display.
+Give the group a `label`. Tab enters or leaves the group, arrow keys move and select, and Space selects the focused score. Horizontal arrows follow the reading direction.
 
-| Key               | Action                                               |
-| ----------------- | ---------------------------------------------------- |
-| Tab / Shift + Tab | Enter or leave the radio group.                      |
-| Arrow keys        | Move and select. Horizontal arrows follow direction. |
-| Space             | Select the focused score.                            |
-
-## Styling
-
-`className`, `style`, and `ref` target the fieldset. Use `parts.item` for the radio label and `parts.icon` for the mark. Filled marks have `data-filled`.
+Use `formatValue` to localize option names and the read-only score. It defaults to “n out of m”.
 
 ## API
 
-### Rating
+| Prop                           | Purpose                                                          |
+| ------------------------------ | ---------------------------------------------------------------- |
+| `max`                          | A positive integer. Defaults to 5.                               |
+| `icon`                         | Custom filled and empty marks. Defaults to stars.                |
+| `controlSize`                  | `small`, `medium` (default), or `large`.                         |
+| `required`, `disabled`, `form` | Native form behavior for editable ratings.                       |
+| `parts`                        | Style the [Field](/docs/field/) parts, options, items, or marks. |
 
-| Prop                                      | Type and default                                           |
-| ----------------------------------------- | ---------------------------------------------------------- |
-| `label`                                   | Group label, required.                                     |
-| `max`                                     | Positive integer, defaults to 5.                           |
-| `value` / `defaultValue`                  | Integer in the scale or null. Uncontrolled starts at null. |
-| `onValueChange`                           | Receives the selected number.                              |
-| `readOnly`                                | Boolean, defaults to false.                                |
-| `formatValue`                             | Defaults to “n out of m”.                                  |
-| `icon`                                    | Optional filled and empty marks. Defaults to stars.        |
-| `name` / `form` / `required` / `disabled` | Native interactive group props.                            |
-| `controlSize`                             | small, medium (default), or large.                         |
-| `parts`                                   | Grouped Field parts plus options, item, and icon.          |
-
-Exports Rating and RatingProps.
+`className`, `style`, and `ref` target the fieldset.
