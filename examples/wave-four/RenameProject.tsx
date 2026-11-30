@@ -9,11 +9,7 @@ export function RenameProject() {
       defaultValue="Spring launch"
       editLabel="Rename project"
       inputLabel="Project name"
-      validate={draft => {
-        const name = draft.trim()
-        if (!name) return 'Enter a project name.'
-        if (name.toLowerCase() === 'archive') return 'Archive is already in use.'
-      }}
+      validate={draft => (draft.trim() ? undefined : 'Enter a project name.')}
     />
   )
 }
