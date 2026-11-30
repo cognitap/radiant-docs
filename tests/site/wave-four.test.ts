@@ -10,7 +10,7 @@ async function demo(page: Page, baseURL: string, route: string, title: string) {
   return region
 }
 
-test('Wave 4 demos adjust a range, submit a civil date, and preserve invalid rename drafts', async () => {
+test('Wave 4 demos adjust a range and submit a civil date', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage()
     const errors = track(page)
@@ -47,19 +47,38 @@ test('Wave 4 demos adjust a range, submit a civil date, and preserve invalid ren
       assert.equal(await day.inputValue(), '29')
       await date.getByRole('button', { name: 'Mentés' }).click()
       await date.getByText('2028-02-29', { exact: true }).waitFor()
+      assert.deepEqual(errors, [])
+    } finally {
+      await page.close()
+    }
+  })
+})
 
+test('InlineEdit keeps an invalid draft and restores focus on cancel or save', async () => {
+  await withSite(async (baseURL, browser) => {
+    const page = await browser.newPage({ viewport: { width: 360, height: 850 } })
+    const errors = track(page)
+    try {
       const rename = await demo(page, baseURL, 'inline-edit', 'Rename a project')
+      assert.equal(await rename.locator('.demo-stage').count(), 1)
       const trigger = rename.getByRole('button', { name: 'Rename project', exact: true })
       await trigger.click()
       const input = rename.getByRole('textbox', { name: 'Project name' })
-      await input.fill('Archive')
+      await input.fill(' ')
       await input.press('Enter')
-      await rename.getByText('Archive is already in use.', { exact: true }).waitFor()
-      assert.equal(await input.inputValue(), 'Archive')
+      await rename.getByText('Enter a project name.', { exact: true }).waitFor()
+      assert.equal(await input.inputValue(), ' ')
+      assert.equal(await input.getAttribute('aria-invalid'), 'true')
+      await input.press('Escape')
+      await rename.getByText('Spring launch', { exact: true }).waitFor()
+      assert.equal(await trigger.evaluate(button => button === document.activeElement), true)
+      await trigger.click()
       await input.fill('Release briefing')
       await input.press('Enter')
       await rename.getByText('Release briefing', { exact: true }).waitFor()
       assert.equal(await trigger.evaluate(button => button === document.activeElement), true)
+      await rename.getByText('View source', { exact: true }).click()
+      await rename.getByText('wave-four/RenameProject.tsx', { exact: true }).waitFor()
       assert.deepEqual(errors, [])
     } finally {
       await page.close()
