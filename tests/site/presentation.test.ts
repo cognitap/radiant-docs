@@ -1536,6 +1536,42 @@ test('Resizable docs show one split with pointer, keyboard, and button resizing'
   })
 })
 
+test('SortableList docs fit one reorderable list at narrow widths', async () => {
+  await withSite(async (baseURL, browser) => {
+    const page = await browser.newPage({ viewport: { width: 360, height: 850 } })
+    const errors = track(page)
+    try {
+      await capture(page, 'sortable-list', async () => {
+        await page.goto(baseURL + '/docs/sortable-list/', { waitUntil: 'domcontentloaded' })
+        const demo = page.getByRole('region', { name: 'Rank weekly priorities', exact: true })
+        const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
+        await reset.and(page.locator(':enabled')).waitFor()
+        assert.equal(await page.locator('.demo-stage').count(), 1)
+
+        const list = demo.getByRole('list', { name: 'Weekly priorities', exact: true })
+        const frame = await demo.boundingBox()
+        const contents = await list.boundingBox()
+        assert.ok(frame && contents && contents.x >= frame.x)
+        assert.ok(contents.x + contents.width <= frame.x + frame.width)
+
+        const first = () => list.getByRole('listitem').first().textContent()
+        const handle = list.getByRole('button', { name: 'Check the backup', exact: true })
+        assert.equal(await first(), 'Send the invoice')
+        await handle.press('Space')
+        await handle.press('Home')
+        await handle.press('Enter')
+        assert.equal(await first(), 'Check the backup')
+        assert.equal(await handle.evaluate(node => node === document.activeElement), true)
+        await reset.click()
+        assert.equal(await first(), 'Send the invoice')
+        assert.deepEqual(errors, [])
+      })
+    } finally {
+      await page.close()
+    }
+  })
+})
+
 test('NavigationMenu docs disclose and follow native links at narrow widths', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage({ viewport: { width: 320, height: 850 } })
