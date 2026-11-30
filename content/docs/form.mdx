@@ -1,175 +1,50 @@
 ---
 title: Form
-description: Validate a native form, submit it once and show field and server errors beside the controls.
+description: Validate form controls and handle submission errors.
 ---
 
-import { FormDemo, FormRecoveryDemo, FormProfileDemo } from '../../components/FormDemo'
 import { Demo } from '../../components/demo/Demo'
-import {
-  RetryResultsExport,
-  ResumeSurveyDraft,
-  ReviewStudyNotes
-} from '../../examples/form/FormStateExample'
+import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { InviteMember } from '../../examples/form/FormExample'
 
-<FormDemo />
+<Demo
+  title="Invite a teammate"
+  files={['form/FormExample.tsx']}
+>
+  <DemoControls />
+  <DemoPreview>
+    <InviteMember />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Use Form when a submission can fail and the user must fix it. Use a plain `<form>` with [Field](/docs/field/) when the browser can submit it unaided.
+Use `FormField` around each control and give both the same `name`. Return errors from `onSubmitValues` as `{ fields: { email: '…' }, form: '…' }`. Field errors appear beside their controls, and `FormError` shows the form message.
 
-```tsx
-<Form
-  aria-label="Join workspace"
-  onSubmitValues={async data => (await invite(data)).errors}
->
-  {({ pending }) => (
-    <>
-      <FormField
-        name="email"
-        label="Email"
-        required
-      >
-        <Input
-          name="email"
-          type="email"
-        />
-      </FormField>
-      <FormError />
-      <Button
-        type="submit"
-        pending={pending}
-      >
-        Join workspace
-      </Button>
-    </>
-  )}
-</Form>
-```
-
-## Examples
-
-### Recover from a server rejection
-
-<FormRecoveryDemo />
-
-### Retry a failed request
-
-<Demo
-  title="Retry a failed request"
-  files={['form/FormStateExample.tsx']}
->
-  <RetryResultsExport />
-</Demo>
-
-### Resume a draft with errors
-
-<Demo
-  title="Resume a draft with errors"
-  files={['form/FormStateExample.tsx']}
->
-  <ResumeSurveyDraft />
-</Demo>
-
-### Keep values in TanStack Form
-
-<FormProfileDemo />
-
-TanStack owns the values; Form owns submission. Install TanStack yourself.
+[Field](/docs/field/) covers labels and help text. See the [profile form recipe](/docs/recipes/profile-form/) for a larger example with native and TanStack values.
 
 ## State
 
-Form stores errors and pending status, never values.
+Form checks native constraints and `validate` before submission. Native messages take priority for the same field. Editing clears that field's error and the form error. Reset clears errors and aborts a pending request. Controlled values need their own reset handler.
 
-Errors have one owner: `errors` with `onErrorsChange`, or `defaultErrors`. Mixing them is a type error.
-
-<Demo
-  title="Load errors from your server"
-  files={['form/FormStateExample.tsx']}
->
-  <ReviewStudyNotes />
-</Demo>
-
-On submit, Form checks native constraints, then runs `validate(data)`. A native message wins over a custom one for the same field. Any error blocks submission. A submitter with `formNoValidate` skips the native check.
-
-Without `onSubmitValues` the browser submits. With it, Form prevents navigation, sets `pending` and calls `onSubmitValues(data, { form, submitter, signal })`. Return errors, or nothing to clear them. If it throws or rejects, FormError shows `submitErrorText`. Further submits are ignored while pending.
-
-Editing a control clears its error and the form error, and discards a pending result. Reset clears errors and aborts `signal`, as does unmount. Pass `signal` to `fetch` to cancel the request. Reset controlled values yourself.
-
-Children may be a function of `FormState`: `errors`, `pending` and `focusInvalid`.
+While `onSubmitValues` runs, `pending` is available to render children and repeat submissions are blocked. Pass its `signal` to your request. A rejected request shows `submitErrorText` in `FormError`.
 
 ## Accessibility
 
-Form requires `aria-label` or `aria-labelledby` and throws without one. FormField composes [Field](/docs/field/), for labels and error IDs. Match its `name` to the control's `name`. NumberField, TagsInput and Combobox report their errors on that FormField too.
-
-After a failed submit, focus moves to the first invalid enabled control in document order. With only a form error, it moves to FormError, an assertive `role="alert"`. While pending, the form has `aria-busy`.
-
-| Key                     | Behavior                               |
-| ----------------------- | -------------------------------------- |
-| Enter in a text field   | Submits the form (native)              |
-| Enter / Space on submit | Submits the form                       |
-| Enter / Space on reset  | Resets values and clears errors        |
-| Tab / Shift+Tab         | Moves between controls; Form adds none |
-
-## Motion
-
-Form does not animate. Button and Alert keep their own motion.
+Name the form with `aria-label` or `aria-labelledby`. After a failed submit, focus moves to the first invalid control or to `FormError` for a form-only error.
 
 ## Styling
 
-| Part      | Element            | `data-slot` and attributes                          |
-| --------- | ------------------ | --------------------------------------------------- |
-| Form      | `form`             | `form`; `data-pending`, `data-invalid`, `aria-busy` |
-| FormField | `div` / `fieldset` | `field form-field`; Field's attributes              |
-| FormError | `div role="alert"` | `alert form-error`; `data-tone`, `data-announce`    |
-
-`className`, `style` and `ref` reach each part's element. Set `--rad-form-gap`, or `components.form.gap` in a theme, for the space between rows.
+Set `--rad-form-gap` to adjust spacing between rows. Controls keep their own focus and motion.
 
 ## API
 
-### Form
+| Form prop                                           | Purpose                                                                                        |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `validate(data)`                                    | Return field or form errors before submitting.                                                 |
+| `onSubmitValues(data, { form, submitter, signal })` | Handle submission with `FormData`. May return errors or a promise. Omit for native submission. |
+| `errors`, `onErrorsChange`, `defaultErrors`         | Control errors or set their initial value.                                                     |
+| `submitErrorText`                                   | Message for a thrown error or rejected submission.                                             |
+| `children`                                          | Content or a function receiving `{ errors, pending, focusInvalid }`.                           |
 
-| Prop                         | Type / default                                                        |
-| ---------------------------- | --------------------------------------------------------------------- |
-| aria-label / aria-labelledby | string; one is required                                               |
-| errors / defaultErrors       | FormErrors; one owner; `{}`                                           |
-| onErrorsChange               | (errors: FormErrors) → void                                           |
-| validate                     | (data: FormData) → FormErrors \| void                                 |
-| onSubmitValues               | (data, context: FormSubmitContext) → FormErrors \| void, or a promise |
-| submitErrorText              | string; `'Unable to save. Try again.'`                                |
-| children                     | ReactNode \| (state: FormState) → ReactNode                           |
-| className / style            | string / ThemeStyle                                                   |
-| ref                          | HTMLFormElement                                                       |
-| onSubmit / onReset           | Run first; `preventDefault()` skips Form's handling                   |
-| Other props                  | Native form props except `noValidate`, which Form always sets         |
-
-### FormField
-
-| Prop        | Type / default                                   |
-| ----------- | ------------------------------------------------ |
-| name        | Required string; the control's `name`            |
-| error       | ReactNode; overrides the form's error for `name` |
-| Other props | Field props                                      |
-
-### FormError
-
-| Prop        | Type / default                             |
-| ----------- | ------------------------------------------ |
-| tone        | Alert tone; danger                         |
-| announce    | off / polite / assertive; assertive        |
-| Other props | Alert props without children or `tabIndex` |
-
-Renders nothing until there is a form error.
-
-### useForm()
-
-Returns the `FormState` of the enclosing Form, or `null` outside one.
-
-### Types
-
-| Type              | Shape                                                             |
-| ----------------- | ----------------------------------------------------------------- |
-| FormErrors        | `{ fields?: Record<string, string \| undefined>; form?: string }` |
-| FormState         | `{ errors, pending, focusInvalid: () => void }`                   |
-| FormSubmitContext | `{ form, submitter: HTMLElement \| null, signal: AbortSignal }`   |
-
-Each part also exports its `Props` type.
+`FormField` takes [Field props](/docs/field/#api) plus a required `name`. `FormError` takes [Alert props](/docs/alert/#api) except `children` and `tabIndex`. `useForm()` returns the same state as function children, or `null` outside a Form.

@@ -1690,61 +1690,39 @@ test('AppShell preserves routing, responsive navigation, notes and saved layouts
   })
 })
 
-test('Form coordinates native validation, custom rules, server recovery and optional TanStack values', async () => {
+test('Form docs show validation, submission recovery and reset in one example', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
+    const page = await browser.newPage({ viewport: { width: 375, height: 850 } })
+    const errors = track(page)
     try {
       await capture(page, 'form', async () => {
         await page.goto(baseURL + '/docs/form/')
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
-        const workspace = page.getByRole('region', {
-            name: 'Create a research workspace',
-            exact: true
-          }),
-          email = workspace.getByRole('textbox', { name: 'Owner email', exact: true }),
-          slug = workspace.getByRole('textbox', { name: 'Workspace address', exact: true })
-        await workspace.getByRole('button', { name: 'Create workspace', exact: true }).click()
-        await page.waitForFunction(() => document.activeElement?.getAttribute('name') === 'email')
-        assert.equal(await email.getAttribute('aria-invalid'), 'true')
-        await email.fill('owner@example.com')
-        await slug.fill('bad address')
-        await workspace.getByRole('button', { name: 'Create workspace', exact: true }).click()
-        await workspace
-          .getByText('Use at least three lowercase letters, numbers or hyphens.', { exact: true })
+        const demo = page.getByRole('region', { name: 'Invite a teammate', exact: true })
+        const form = demo.getByRole('form', { name: 'Invite a teammate', exact: true })
+        const email = form.getByRole('textbox', { name: 'Email', exact: true })
+        const submit = form.getByRole('button', { name: 'Send invitation', exact: true })
+        const reset = form.getByRole('button', { name: 'Reset', exact: true })
+        await demo
+          .getByRole('button', { name: 'Reset preview' })
+          .and(page.locator(':enabled'))
           .waitFor()
-        await slug.fill('atlas-research')
-        await workspace.getByRole('button', { name: 'Create workspace', exact: true }).click()
-        await workspace
-          .getByRole('status')
-          .filter({ hasText: 'Created atlas-research for owner@example.com.' })
-          .waitFor()
-        const recovery = page.getByRole('region', {
-            name: 'Recover a collaborator invitation',
-            exact: true
-          }),
-          collaborator = recovery.getByRole('textbox', { name: 'Collaborator email', exact: true })
-        await collaborator.fill('taken@example.com')
-        await recovery.getByRole('button', { name: 'Send invitation', exact: true }).click()
-        await recovery
-          .getByText('The invitation was not sent. Check the email address.', { exact: true })
-          .waitFor()
-        assert.equal(await collaborator.getAttribute('aria-invalid'), 'true')
-        await collaborator.fill('new@example.com')
-        await recovery.getByRole('button', { name: 'Send invitation', exact: true }).click()
-        await recovery
-          .getByRole('status')
-          .filter({ hasText: 'Invitation sent to new@example.com.' })
-          .waitFor()
-        const profile = page.getByRole('region', { name: 'Edit a research profile', exact: true }),
-          profileEmail = profile.getByRole('textbox', { name: 'Email', exact: true })
-        await profileEmail.fill('changed@example.com')
-        await profile.getByRole('button', { name: 'Save profile', exact: true }).click()
-        await profile.getByRole('status').filter({ hasText: 'changed@example.com' }).waitFor()
-        await profile.getByRole('button', { name: 'Reset profile', exact: true }).click()
-        assert.equal(await profileEmail.inputValue(), 'researcher@example.com')
+        assert.equal(await page.locator('.demo-stage').count(), 1)
+
+        await submit.click()
+        await email.and(page.locator(':focus[aria-invalid="true"]')).waitFor()
+        await email.fill('taken@example.com')
+        await email.press('Enter')
+        await form.getByText('This person is already a member.', { exact: true }).waitFor()
+        await form.getByRole('alert').filter({ hasText: 'Invitation not sent.' }).waitFor()
+        await email.and(page.locator(':focus[aria-invalid="true"]')).waitFor()
+
+        await email.fill('new@example.com')
+        assert.equal(await form.getByRole('alert').count(), 0)
+        await email.press('Enter')
+        await form.getByRole('status').filter({ hasText: 'Invitation sent.' }).waitFor()
+        await reset.click()
+        assert.equal(await email.inputValue(), '')
+        assert.equal(await form.getByText('Invitation sent.').count(), 0)
         assert.deepEqual(errors, [])
       })
     } finally {
