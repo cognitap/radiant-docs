@@ -5,7 +5,7 @@ import { Rating } from '@cognitap/radiant'
 export function RateDelivery() {
   return (
     <Rating
-      label="Delivery experience"
+      label="Rate this delivery"
       defaultValue={3}
     />
   )
