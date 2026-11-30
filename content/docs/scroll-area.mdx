@@ -1,85 +1,43 @@
 ---
 title: ScrollArea
-description: Scroll long or wide content natively with themed overlay scrollbars.
+description: Scroll long or wide content with themed overlay scrollbars.
 ---
 
-import {
-  ScrollAreaDemo,
-  ScrollAreaTableDemo,
-  ScrollAreaSelectDemo,
-  ScrollAreaFilterDemo
-} from '../../components/ScrollAreaDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { ScrollAreaExample } from '../../examples/scrollarea/ScrollAreaExample'
 
-<ScrollAreaDemo />
+<Demo
+  title="Browse an activity log"
+  files={['scrollarea/ScrollAreaExample.tsx']}
+>
+  <DemoControls />
+  <DemoPreview>
+    <ScrollAreaExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Use ScrollArea for themed scrolling in constrained content. Use plain `overflow: auto` when default scrollbars are fine, and [TableContainer](/docs/table/) for a table's native overflow. Virtualize very long data.
-
-```tsx
-<ScrollArea
-  aria-label="Messages"
-  style={{ height: 160 }}
->
-  {messages.map(message => (
-    <p key={message.id}>{message.text}</p>
-  ))}
-</ScrollArea>
-```
-
-## Examples
-
-### Explore wide records
-
-<ScrollAreaTableDemo />
-
-### Choose from a long list
-
-<ScrollAreaSelectDemo />
-
-### Filter activity
-
-<ScrollAreaFilterDemo />
+Constrain the height for vertical scrolling or the width for horizontal scrolling. Use `orientation="both"` when content can overflow in either direction. For a table with native scrollbars, use [TableContainer](/docs/table/#api).
 
 ## State
 
-The browser owns scroll positions. Use the viewport ref's `scrollTo` for application actions; content changes clamp offsets natively. `onScroll` observes the native viewport. Prevent default in `onPointerDown` to cancel bar dragging. ScrollArea has no controlled state and no form value.
+Use the viewport ref to read offsets or call `scrollTo`. `onScroll` reports native scroll events. Thumbs follow the scroll position directly.
 
 ## Accessibility
 
-Supply `aria-label` or `aria-labelledby`. The viewport is a named group with `tabIndex=0`; decorative bars share its native keyboard scrolling. Inside Select, Combobox or Menu, set `tabIndex={-1}` to preserve the widget's focus owner. Focused content keeps bars visible.
-
-| Key                            | Behavior                                       |
-| ------------------------------ | ---------------------------------------------- |
-| Tab / Shift+Tab                | Reach the viewport and its interactive content |
-| Arrow keys                     | Native scrolling on the focused viewport       |
-| PageUp / PageDown / Home / End | Browser-native scroll navigation               |
-
-## Motion
-
-Thumbs follow native scroll positions directly; dragging adds no easing. Scrollbars fade by opacity. With `visibility="scroll"` they hide 900 ms after scrolling stops; use `always` to keep them shown. MotionProvider has no effect.
+Name the viewport with `aria-label` or `aria-labelledby`. Tab focuses it for native keyboard scrolling. Set `tabIndex={-1}` inside a widget that already manages focus, such as [Select](/docs/select/).
 
 ## Styling
 
-Root props, ref, classes and typed styles reach the native scroll div. Constrain its height, width or maximum size. `parts.content` styles content; `scrollbar` and `thumb` style their visual spans. Hit areas keep a separate gutter.
-
-Root identity is `scroll-area`; parts use `scroll-area-content`, `scroll-area-scrollbar` and `scroll-area-thumb`. Bars expose `data-axis`, `data-state="visible|hidden"`; thumbs expose `data-dragging`. Root exposes `data-orientation` and `data-visibility`.
-
-Theme hooks: `components.scrollArea.size`, `radius`, `thumbColor`, `trackColor`, or their `--rad-scroll-area-*` variables. Size changes the visible mark within its hit area.
+Use `parts.content`, `parts.scrollbar`, and `parts.thumb` to style those elements. A theme can set `components.scrollArea` size, radius, thumb color, and track color.
 
 ## API
 
-### ScrollArea
-
-| Prop                         | Type / default                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| aria-label / aria-labelledby | string; one required                                                                 |
-| orientation                  | `Orientation \| 'both'`; vertical                                                    |
-| visibility                   | hover / scroll / always; hover                                                       |
-| tabIndex                     | number; 0                                                                            |
-| parts                        | `{ content?, scrollbar?, thumb?: PartStyle }`                                        |
-| className / style            | string / ThemeStyle; the viewport                                                    |
-| ref                          | HTMLDivElement                                                                       |
-| Other props                  | Native div props and events except role, contentEditable and dangerouslySetInnerHTML |
-
-Exports `ScrollAreaProps`, `ScrollAreaOrientation` (`Orientation | 'both'`) and `ScrollAreaVisibility`.
+| Prop                        | Purpose                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `orientation`               | `vertical` (default), `horizontal`, or `both`.                                    |
+| `visibility`                | `hover` (default), `scroll`, or `always`. Focused content keeps the bars visible. |
+| `tabIndex`                  | Defaults to `0`.                                                                  |
+| `className`, `style`, `ref` | Target the scroll viewport.                                                       |

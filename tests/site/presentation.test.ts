@@ -439,78 +439,55 @@ test('AspectRatio keeps the image crop proportional through responsive reflow', 
   })
 })
 
-test('ScrollArea keeps native scrolling, both-axis content, popup selection and shrinking datasets usable', async () => {
+test('ScrollArea shows keyboard scrolling, wheel scrolling and thumb dragging in one demo', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
+    const page = await browser.newPage({ viewport: { width: 375, height: 850 } })
     const errors = track(page)
     try {
-      await capture(page, 'scroll-area-tasks', async () => {
+      await capture(page, 'scroll-area-activity', async () => {
         await page.goto(`${baseURL}/docs/scroll-area/`)
-        await page.waitForFunction(() =>
-          [...document.querySelectorAll<HTMLButtonElement>('.demo-heading button')].every(
-            button => !button.disabled
-          )
+        const demo = page.getByRole('region', { name: 'Browse an activity log', exact: true })
+        const viewport = demo.getByRole('group', { name: 'Activity log', exact: true })
+        const scrollbar = viewport.locator('[data-slot="scroll-area-scrollbar"]')
+        await scrollbar.and(viewport.locator('[data-axis="horizontal"]')).waitFor()
+        assert.equal(await demo.locator('.demo-stage').count(), 1)
+        assert.equal(await scrollbar.count(), 2)
+        assert.equal(
+          await viewport.evaluate(node => {
+            const { left, right } = node.getBoundingClientRect()
+            return left >= 0 && right <= node.ownerDocument.documentElement.clientWidth
+          }),
+          true
         )
-        const activity = page.getByRole('region', { name: 'Scroll recent activity', exact: true })
-        const viewport = activity.getByRole('group', { name: 'Recent activity', exact: true })
-        await viewport.focus()
-        // Native keyboard scrolling is animated independently of React.
-        // Finish that action before testing a second scroll command.
-        await Promise.all([
-          viewport.evaluate(
-            node =>
-              new Promise<void>((resolve, reject) => {
-                const timer = setTimeout(() => {
-                  node.removeEventListener('scrollend', done)
-                  reject(new Error('Native PageDown did not finish scrolling.'))
-                }, 3000)
-                function done() {
-                  clearTimeout(timer)
-                  resolve()
-                }
-                node.addEventListener('scrollend', done, { once: true })
-              })
-          ),
-          page.keyboard.press('PageDown')
-        ])
-        assert.ok((await viewport.evaluate(node => node.scrollTop)) > 0)
-        await activity.getByRole('button', { name: 'Back to top', exact: true }).click()
-        assert.equal(await viewport.evaluate(node => node.scrollTop), 0)
-        const table = page
-          .getByRole('region', { name: 'Explore wide records', exact: true })
-          .getByRole('group', { name: 'Quarterly estimates', exact: true })
         assert.deepEqual(
-          await table.evaluate(node => ({
+          await viewport.evaluate(node => ({
             x: node.scrollWidth > node.clientWidth,
             y: node.scrollHeight > node.clientHeight
           })),
           { x: true, y: true }
         )
-        assert.equal(await table.locator('[data-slot="scroll-area-scrollbar"]').count(), 2)
-        const choosing = page.getByRole('region', { name: 'Choose from a long list', exact: true })
-        const project = choosing.getByRole('combobox', { name: 'Project', exact: true })
-        await project.click()
-        await page.keyboard.press('End')
-        await page.keyboard.press('Enter')
-        assert.ok((await project.textContent())!.includes('Project 24'))
-        await choosing.getByRole('button', { name: 'Reset preview', exact: true }).click()
-        assert.ok((await project.textContent())!.includes('Choose a project'))
-        const filtering = page.getByRole('region', { name: 'Filter activity', exact: true })
-        const filtered = filtering.getByRole('group', { name: 'Filtered activity', exact: true })
-        await filtered.evaluate(node => {
-          node.scrollTop = 1e5
-        })
-        await filtering.getByRole('button', { name: 'Show recent activity', exact: true }).click()
-        assert.equal(await filtered.getByRole('listitem').count(), 2)
-        assert.deepEqual(
-          await filtered.evaluate(node => ({
-            top: node.scrollTop,
-            overflow: node.scrollHeight > node.clientHeight
-          })),
-          { top: 0, overflow: false }
-        )
-        await filtering.getByRole('button', { name: 'Reset preview', exact: true }).click()
-        assert.equal(await filtered.getByRole('listitem').count(), 24)
+
+        await viewport.focus()
+        await page.keyboard.press('PageDown')
+        const host = await viewport.elementHandle()
+        await page.waitForFunction(node => node!.scrollTop > 0, host)
+
+        await viewport.hover()
+        await page.mouse.wheel(120, 0)
+        await page.waitForFunction(node => node!.scrollLeft > 0, host)
+        await viewport.evaluate(node => node.scrollTo({ top: 0, left: 0, behavior: 'instant' }))
+
+        const thumb = viewport.locator('[data-slot="scroll-area-thumb"][data-axis="vertical"]')
+        const box = await thumb.boundingBox()
+        assert.ok(box)
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+        await page.mouse.down()
+        await thumb.and(page.locator('[data-dragging]')).waitFor()
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 35)
+        await page.mouse.up()
+        assert.ok((await viewport.evaluate(node => node.scrollTop)) > 0)
+        assert.equal(await viewport.evaluate(node => node === document.activeElement), true)
+        await thumb.and(page.locator('[data-dragging]')).waitFor({ state: 'detached' })
         assert.deepEqual(errors, [])
       })
     } finally {
