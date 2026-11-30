@@ -468,10 +468,23 @@ test('ScrollArea shows keyboard scrolling, wheel scrolling and thumb dragging in
         )
 
         await viewport.focus()
+        const keyboardScroll = await viewport.evaluateHandle(node => {
+          const state = { settled: false }
+          node.addEventListener(
+            'scrollend',
+            () => {
+              state.settled = true
+            },
+            { once: true }
+          )
+          return state
+        })
         await page.keyboard.press('PageDown')
-        const host = await viewport.elementHandle()
-        await page.waitForFunction(node => node!.scrollTop > 0, host)
+        await page.waitForFunction(state => state.settled, keyboardScroll)
+        await keyboardScroll.dispose()
+        assert.ok((await viewport.evaluate(node => node.scrollTop)) > 0)
 
+        const host = await viewport.elementHandle()
         await viewport.hover()
         await page.mouse.wheel(120, 0)
         await page.waitForFunction(node => node!.scrollLeft > 0, host)
