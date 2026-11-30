@@ -3,41 +3,37 @@ title: Grid
 description: Lays out equal items in as many columns as fit, up to a maximum you set.
 ---
 
-import { GridDemo } from '../../components/GridDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { GridExample } from '../../examples/grid/GridExample'
 
-<GridDemo />
+<Demo
+  title="List courses"
+  files={['grid/GridExample.tsx']}
+  reset={false}
+>
+  <DemoPreview>
+    <GridExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Use `Grid` for equal items such as cards or tiles. Set the most columns you want; Grid fits as many as its width holds. Use [Stack](/docs/stack/) for one line of items and [Split](/docs/split/) for areas of different weight. Use [Matrix](/docs/matrix/) when rows and columns carry meaning.
-
-```tsx
-<Grid maxColumns={3}>
-  {courses.map(course => (
-    <CourseCard
-      key={course.id}
-      course={course}
-    />
-  ))}
-</Grid>
-```
+Use Grid for equal-width items such as cards or tiles. The column count follows Grid’s own width, so it adapts inside a sidebar. See [Stack](/docs/stack/) for a single sequence of items.
 
 ## Accessibility
 
-The div adds no role or focus stop. Items keep source order in every layout, reading row by row. For list semantics, pass `role="list"` and give each item `role="listitem"`.
+Items keep their source order as columns change. For a collection, give Grid `role="list"` and each item `role="listitem"`.
 
 ## Styling
 
-Each column is at least `components.grid.minItemWidth` (`--rad-grid-min-item-width`, 12rem) and at most the Grid's own width, so a narrow Grid shows one column. Grid is an inline-size container, so columns follow its width, not the viewport; in a box that sizes to its content, it takes 20rem. Set spacing with `gap`, not a gap class: the column count reads it. `gap` reads `--rad-spacing-tight`, `--rad-spacing-normal` or `--rad-spacing-airy`. The root is a `div` with `data-slot="grid"`.
+Columns are at least `12rem` by default and can shrink to the container’s width when only one fits. Change the minimum with `components.grid.minItemWidth` or `--rad-grid-min-item-width`. Set spacing with the `gap` prop so the column calculation uses the same value.
 
 ## API
 
-| Grid prop             | Type                            | Default         |
-| --------------------- | ------------------------------- | --------------- |
-| maxColumns            | `1 \| 2 \| 3 \| 4 \| 5 \| 6`    | `3`             |
-| gap                   | `'tight' \| 'normal' \| 'airy'` | `'normal'`      |
-| className / style     | string / ThemeStyle             | None            |
-| ref                   | `Ref<HTMLDivElement>`           | None            |
-| Native div attributes | Includes id, ARIA and events    | Native defaults |
+| Prop         | Use                                                      | Default  |
+| ------------ | -------------------------------------------------------- | -------- |
+| `maxColumns` | Set the upper limit from `1` to `6`.                     | `3`      |
+| `gap`        | Use `tight`, `normal`, or `airy` spacing from the theme. | `normal` |
 
-Other `maxColumns` values throw. Exports: `Grid`, `GridProps`, `GridColumns`.
+`className`, `style`, `ref`, and native attributes go to the wrapper div.
