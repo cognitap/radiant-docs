@@ -1,108 +1,55 @@
 'use client'
+
 import { useState } from 'react'
-import { Fieldset, Field, Input, Button } from '@cognitap/radiant'
+import { Button, Checkbox, Field, Fieldset, Input } from '@cognitap/radiant'
 import '@cognitap/radiant/styles.css'
-export type FieldsetTask = 'shipping' | 'locked' | 'validation'
-export function FieldsetExample({ task = 'shipping' }: { task?: FieldsetTask }) {
-  const contact = task === 'validation'
-  const [locked, setLocked] = useState(task === 'locked')
-  const [invalid, setInvalid] = useState(false)
-  const [result, setResult] = useState('')
+
+export function FieldsetExample() {
+  const [locked, setLocked] = useState(false)
+  const [valid, setValid] = useState<boolean>()
   return (
     <form
-      style={{ display: 'grid', gap: '1rem', width: '24rem', maxWidth: '100%' }}
+      style={{ display: 'grid', gap: '1rem', width: 'min(24rem, 100%)' }}
       onSubmit={event => {
         event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        const missing =
-          contact &&
-          !String(data.get('email') ?? '').trim() &&
-          !String(data.get('phone') ?? '').trim()
-        setInvalid(missing)
-        setResult(missing ? '' : contact ? 'Contact details accepted' : 'Address accepted')
-      }}
-      onReset={() => {
-        setInvalid(false)
-        setResult('')
+        const details = new FormData(event.currentTarget)
+        setValid(['email', 'phone'].some(name => String(details.get(name) ?? '').trim()))
       }}
     >
-      {task === 'locked' ? (
-        <Button
-          variant="outline"
-          onClick={() => setLocked(!locked)}
-        >
-          {locked ? 'Unlock address' : 'Lock address'}
-        </Button>
-      ) : null}
+      <Checkbox
+        label="Lock contact details"
+        checked={locked}
+        onChange={event => setLocked(event.target.checked)}
+      />
       <Fieldset
-        legend={
-          contact ? 'Contact details' : task === 'locked' ? 'Saved address' : 'Shipping address'
-        }
+        legend="Contact details"
+        description="Enter an email address or a phone number."
         disabled={locked}
-        description={
-          contact
-            ? 'Enter an email address or a phone number.'
-            : 'Where should we deliver your order?'
-        }
-        error={invalid ? 'Enter at least one contact method.' : undefined}
+        error={valid === false ? 'Enter at least one contact method.' : undefined}
+        onChange={() => setValid(undefined)}
       >
-        {contact ? (
-          <>
-            <Field label="Email">
-              <Input
-                type="email"
-                name="email"
-                autoComplete="email"
-              />
-            </Field>
-            <Field label="Phone">
-              <Input
-                type="tel"
-                name="phone"
-                autoComplete="tel"
-              />
-            </Field>
-          </>
-        ) : (
-          <>
-            <Field
-              label="Street"
-              required
-            >
-              <Input
-                name="street"
-                autoComplete="shipping street-address"
-                defaultValue="10 Main St"
-              />
-            </Field>
-            <Field label="City">
-              <Input
-                name="city"
-                autoComplete="shipping address-level2"
-                defaultValue="Budapest"
-              />
-            </Field>
-          </>
-        )}
+        <Field label="Email">
+          <Input
+            type="email"
+            name="email"
+            autoComplete="email"
+          />
+        </Field>
+        <Field label="Phone">
+          <Input
+            type="tel"
+            name="phone"
+            autoComplete="tel"
+          />
+        </Field>
         <Button
           type="submit"
-          variant="soft"
+          variant="outline"
         >
-          {contact ? 'Check contact details' : 'Use address'}
+          Check details
         </Button>
       </Fieldset>
-      <Button
-        type="reset"
-        variant="ghost"
-      >
-        Reset fields
-      </Button>
-      <output
-        aria-label={contact ? 'Contact result' : 'Address result'}
-        aria-live="polite"
-      >
-        {result}
-      </output>
+      <output aria-label="Contact result">{valid && 'Contact details accepted.'}</output>
     </form>
   )
 }
