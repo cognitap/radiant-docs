@@ -1,23 +1,29 @@
 'use client'
+
 import { useState } from 'react'
-import { Button, LocaleProvider, NumberFormatter } from '@cognitap/radiant'
+import { Button, NumberFormatter } from '@cognitap/radiant'
+import '@cognitap/radiant/styles.css'
 
 export function ReadInvoiceTotal() {
-  const [locale, setLocale] = useState('en-US')
+  const [german, setGerman] = useState(false)
+
   return (
-    <div className="grid justify-items-start gap-3">
-      <LocaleProvider locale={locale}>
+    <div className="grid min-w-0 justify-items-start gap-3">
+      <p className="m-0">
         Invoice total{' '}
-        <NumberFormatter
-          value={1299.95}
-          options={{ style: 'currency', currency: 'EUR' }}
-        />
-      </LocaleProvider>
+        <output>
+          <NumberFormatter
+            value={1299.95}
+            locale={german ? 'de-DE' : 'en-US'}
+            options={{ style: 'currency', currency: 'EUR' }}
+          />
+        </output>
+      </p>
       <Button
         variant="outline"
-        onClick={() => setLocale(locale === 'en-US' ? 'fr-FR' : 'en-US')}
+        onClick={() => setGerman(current => !current)}
       >
-        {locale === 'en-US' ? 'Use French formatting' : 'Use US formatting'}
+        {german ? 'Use US formatting' : 'Use German formatting'}
       </Button>
     </div>
   )
