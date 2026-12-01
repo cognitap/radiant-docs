@@ -7,16 +7,23 @@ export function TrackShipment() {
       className="w-full max-w-md"
     >
       <TimelineItem
-        label="Packed"
+        label="Order packed"
         dateTime="2026-05-12T09:15:00"
         time="9:15 AM"
       >
-        The order is ready for collection.
+        Ready for collection.
+      </TimelineItem>
+      <TimelineItem
+        label="Parcel collected"
+        dateTime="2026-05-12T10:40:00"
+        time="10:40 AM"
+      >
+        Picked up by the carrier.
       </TimelineItem>
       <TimelineItem
         label="Out for delivery"
-        dateTime="2026-05-12T11:30:00"
-        time="11:30 AM"
+        dateTime="2026-05-12T12:10:00"
+        time="12:10 PM"
         tone="accent"
         active
       >
