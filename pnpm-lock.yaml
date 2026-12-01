@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@cognitap/radiant':
-        specifier: 0.10.0
-        version: 0.10.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)
+        specifier: 0.10.1
+        version: 0.10.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)
       '@tanstack/react-form':
         specifier: 1.33.5
         version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -276,8 +276,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@cognitap/radiant@0.10.0':
-    resolution: {integrity: sha512-gTH48dAP6M0vG51O68PI/Z+GcNYz+1tspT72/HwglUScKwLQ8oBdF3l/n/SXtDVYNPe0Y7tvU+L0iMlbLBAHqQ==}
+  '@cognitap/radiant@0.10.1':
+    resolution: {integrity: sha512-s0HzzfPhKEfS1n5s0ZnKAOLA7gPqyZALynt7kL3MtvKQPRohMNSMuYjeHUCS7sX0f4qwhZkwf01gSe8IlEpjdg==}
     peerDependencies:
       lucide-react: ^1.0.0
       react: ^19.3.0
@@ -2533,7 +2533,7 @@ snapshots:
   '@cloudflare/workerd-windows-64@1.20261019.1':
     optional: true
 
-  '@cognitap/radiant@0.10.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)':
+  '@cognitap/radiant@0.10.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(tailwindcss@4.3.3)':
     dependencies:
       '@a2ui/web_core': 0.15.0
       class-variance-authority: 0.7.1
