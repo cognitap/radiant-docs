@@ -227,7 +227,7 @@ test('Pagination actions update local records, preserve current page and expose 
 
 test('Table preserves native relationships, interactive cells and keyboard overflow', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
+    const page = await browser.newPage({ viewport: { width: 390, height: 780 } })
     const errors = track(page)
     try {
       await capture(page, 'table-directory', async () => {
@@ -236,7 +236,13 @@ test('Table preserves native relationships, interactive cells and keyboard overf
         await page.waitForFunction(
           () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
         )
-        const table = demo.getByRole('table', { name: 'Team members', exact: true })
+        const region = demo.getByRole('region', { name: 'Team members', exact: true })
+        const table = region.getByRole('table', { name: 'Team members', exact: true })
+        assert.equal(await demo.locator('.demo-stage').count(), 1)
+        assert.equal(
+          await region.getAttribute('aria-labelledby'),
+          await table.locator('caption').getAttribute('id')
+        )
         assert.equal(await table.getByRole('columnheader').count(), 3)
         assert.equal(
           await table
@@ -251,22 +257,26 @@ test('Table preserves native relationships, interactive cells and keyboard overf
           'col'
         )
         assert.equal(
-          await table
-            .getByRole('link', { name: 'About cell actions', exact: true })
-            .getAttribute('href'),
-          '/docs/button/'
+          await table.getByRole('cell', { name: '2 members', exact: true }).getAttribute('colspan'),
+          '3'
         )
-        const select = table.getByRole('button', { name: 'Select Jordan', exact: true })
-        await select.focus()
+        const action = table.getByRole('button', {
+          name: 'Show email for Jordan Rivera',
+          exact: true
+        })
+        const email = demo.getByRole('status', { name: 'Member email', exact: true })
+        await action.focus()
         await page.keyboard.press('Enter')
-        assert.equal(
-          await demo.getByRole('status', { name: 'Selected member', exact: true }).textContent(),
-          'Selected: Jordan Rivera'
-        )
-        const region = demo.getByRole('region', { name: 'Scrollable team directory', exact: true })
+        assert.equal(await email.textContent(), 'jordan@example.com')
         assert.equal(await region.evaluate(node => node.scrollWidth <= node.clientWidth), true)
         await demo.getByRole('checkbox', { name: 'Use wide columns', exact: true }).check()
         assert.equal(await region.evaluate(node => node.scrollWidth > node.clientWidth), true)
+        assert.ok(
+          await region.evaluate(node => {
+            const { left, right } = node.getBoundingClientRect()
+            return left >= 0 && right <= node.ownerDocument.documentElement.clientWidth
+          })
+        )
         await region.focus()
         await page.keyboard.press('ArrowRight')
         await page.waitForFunction(
@@ -274,10 +284,7 @@ test('Table preserves native relationships, interactive cells and keyboard overf
         )
         assert.equal(await table.evaluate(node => getComputedStyle(node).display), 'table')
         await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-        assert.equal(
-          await demo.getByRole('status', { name: 'Selected member', exact: true }).textContent(),
-          'Selected: None'
-        )
+        assert.equal(await email.textContent(), '')
         assert.equal(
           await demo.getByRole('checkbox', { name: 'Use wide columns', exact: true }).isChecked(),
           false

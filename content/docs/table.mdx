@@ -1,138 +1,44 @@
 ---
 title: Table
-description: Show records in rows and columns with native table semantics, a caption and real headers.
+description: Show records in rows and columns with a caption and native headers.
 ---
 
-import {
-  TableDemo,
-  TableEmptyDemo,
-  TableTotalsDemo,
-  TableWideDemo
-} from '../../components/TableDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { TableExample } from '../../examples/table/TableExample'
 
-<TableDemo />
+<Demo
+  title="Team directory"
+  files={['table/TableExample.tsx']}
+>
+  <DemoPreview>
+    <TableExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
-Use Table for records that people compare across rows and columns. Each part renders its native element, and links and buttons in cells are ordinary [Link](/docs/link/) and [Button](/docs/button/) controls.
-
-Use [DataTable](/docs/data-table/) for client-side sorting, row selection, or windowed rows. Use [Card](/docs/card/) for layout and [ScrollArea](/docs/scroll-area/) for a general scroll surface.
-
-```tsx
-<Table>
-  <TableCaption>Team members</TableCaption>
-  <TableHead>
-    <TableRow>
-      <TableHeader>Name</TableHeader>
-      <TableHeader>Role</TableHeader>
-    </TableRow>
-  </TableHead>
-  <TableBody>
-    <TableRow>
-      <TableHeader scope="row">Jordan Rivera</TableHeader>
-      <TableCell>Designer</TableCell>
-    </TableRow>
-  </TableBody>
-</Table>
-```
-
-## Examples
-
-### Total a budget
-
-End-align numeric headers and cells, use tabular numerals, and put the total in `TableFoot` with a row header.
-
-<TableTotalsDemo />
-
-### Scroll a wide report
-
-Wrap a wide table in `TableContainer`. Pointing `aria-labelledby` at the caption id names the region without repeating text.
-
-<TableWideDemo />
-
-### Show an empty table
-
-Keep the headers and put the message in one `TableCell` whose `colSpan` equals the column count. For a full-page placeholder with actions, use [EmptyState](/docs/empty-state/).
-
-<TableEmptyDemo />
+Use `TableFoot` for totals and `colSpan` for a message that spans an empty row. Add buttons or links directly to cells. For sorting, row selection, or virtualization, use [DataTable](/docs/data-table/).
 
 ## Accessibility
 
-Native table semantics stay intact: no part accepts `role`. `TableCaption` is the table's accessible name, so give every table one; hide it visually with a utility class if the design needs that.
+Give the table a `TableCaption`. `TableHeader` defaults to `scope="col"`. Use `scope="row"` for row headers. For grouped headers, connect cells to header IDs with `headers`.
 
-`TableHeader` renders `th` with `scope="col"` by default. Pass `scope="row"` for the first cell of a body or footer row. For complex headers, give `TableHeader` an `id` and list those ids in `TableCell`'s `headers`.
-
-`TableContainer` renders a focusable `section`, a region landmark, so it needs a name. Pass `aria-label`, `aria-labelledby` or both; it throws a `TypeError` when both are missing or blank.
-
-| Key                                | Where                    | Action                                                    |
-| ---------------------------------- | ------------------------ | --------------------------------------------------------- |
-| Tab / Shift+Tab                    | Page                     | Visit TableContainer, then links and buttons in DOM order |
-| Arrow keys, Page Up/Down, Home/End | Focused TableContainer   | Scroll the container                                      |
-| Enter / Space                      | Link or button in a cell | Native activation                                         |
+Wrap wide tables in `TableContainer`. Focus the container and press Left or Right Arrow to scroll horizontally. Set `aria-labelledby` to the caption’s ID, or provide an `aria-label`.
 
 ## Styling
 
-Each part sets `data-slot` on its host: `table`, `table-caption`, `table-head`, `table-body`, `table-foot`, `table-row`, `table-header`, `table-cell` and `table-container`. A caller's `data-slot` is appended. `className` merges with the caller winning, and `ref` reaches the native element.
-
-Cells align to the start and wrap long words; the caption sits on top. `components.table` in `defineTheme` sets background, color, headerBackground, headerColor, captionColor, borderColor, borderWidth, radius, paddingInline, paddingBlock and fontSize. `density` scales cell padding; set paddingInlineTight, paddingBlockAiry and the other step keys to override a step. Override one table with `--rad-table-*` properties on its `style`.
+End-align numeric columns. Use `components.table` in the theme or `--rad-table-*` variables to adjust padding, colors, and corners.
 
 ## API
 
-Every part also takes its host's native props except `role`, plus `className`, `style` (ThemeStyle), `data-slot` and `ref`.
+| Part                                  | Use                                                                    |
+| ------------------------------------- | ---------------------------------------------------------------------- |
+| `Table`                               | `density` sets cell padding to `tight`, `normal` (default), or `airy`. |
+| `TableCaption`                        | Names the table.                                                       |
+| `TableHead`, `TableBody`, `TableFoot` | Group rows.                                                            |
+| `TableRow`                            | Holds headers and cells.                                               |
+| `TableHeader`, `TableCell`            | Render `th` and `td`.                                                  |
+| `TableContainer`                      | Named scroll region that receives keyboard focus.                      |
 
-### Table
-
-| Prop     | Type                  | Default |
-| -------- | --------------------- | ------- |
-| children | ReactNode             | None    |
-| density  | tight / normal / airy | normal  |
-| Host     | `table`               |         |
-
-### TableCaption
-
-| Prop     | Type                        | Default |
-| -------- | --------------------------- | ------- |
-| children | ReactNode; the table's name | None    |
-| Host     | `caption`                   |         |
-
-### TableHead, TableBody, TableFoot
-
-| Prop     | Type                                      | Default |
-| -------- | ----------------------------------------- | ------- |
-| children | TableRow elements                         | None    |
-| Host     | `thead` / `tbody` / `tfoot` (bold labels) |         |
-
-### TableRow
-
-| Prop     | Type                      | Default |
-| -------- | ------------------------- | ------- |
-| children | TableHeader and TableCell | None    |
-| Host     | `tr`                      |         |
-
-### TableHeader
-
-| Prop              | Type                              | Default |
-| ----------------- | --------------------------------- | ------- |
-| scope             | col / row / colgroup / rowgroup   | col     |
-| id                | string; target for cell `headers` | None    |
-| colSpan / rowSpan | number                            | 1       |
-| Host              | `th`                              |         |
-
-### TableCell
-
-| Prop              | Type                               | Default |
-| ----------------- | ---------------------------------- | ------- |
-| colSpan / rowSpan | number                             | 1       |
-| headers           | string; space-separated header ids | None    |
-| Host              | `td`                               |         |
-
-### TableContainer
-
-| Prop            | Type                                     | Default |
-| --------------- | ---------------------------------------- | ------- |
-| aria-label      | string; this or aria-labelledby required | None    |
-| aria-labelledby | string; id of the naming element         | None    |
-| tabIndex        | Not a prop; always 0                     | 0       |
-| Host            | `section`                                |         |
-
-Exports `TableProps`, `TableCaptionProps`, `TableHeadProps`, `TableBodyProps`, `TableFootProps`, `TableRowProps`, `TableHeaderProps`, `TableCellProps` and `TableContainerProps`.
+Each part accepts native props such as `className`, `style`, and `ref`. The native elements supply their roles.
