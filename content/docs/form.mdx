@@ -24,7 +24,7 @@ Use `FormField` around each control and give both the same `name`. Return errors
 
 ## State
 
-Form checks native constraints and `validate` before submission. Native messages take priority for the same field. Editing clears that field's error and the form error. Reset clears errors and aborts a pending request. Controlled values need their own reset handler.
+Form checks native constraints and `validate` before submission. Native messages take priority for the same field. Editing clears that field's error and the form error, including for external controls linked by the native `form` attribute. Reset clears errors and aborts a pending request. Controlled values need their own reset handler.
 
 While `onSubmitValues` runs, `pending` is available to render children and repeat submissions are blocked. Pass its `signal` to your request. A rejected request shows `submitErrorText` in `FormError`.
 
