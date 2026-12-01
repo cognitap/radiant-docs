@@ -61,11 +61,11 @@ prompt.
 
 ## Media and links
 
-Wrap surfaces in `A2uiMediaProvider` to map icon names to components (`lucideA2uiIcons` from
-`@cognitap/radiant/a2ui/lucide` maps Lucide) and to approve media URLs with
-`urlPolicy`. Unmapped icons and rejected URLs report a diagnostic instead of
-loading. Buttons never navigate: give a link a named action and navigate in
-`onAction`.
+Wrap surfaces in `A2uiMediaProvider`. Pass `icons` or use `lucideA2uiIcons` from
+`@cognitap/radiant/a2ui/lucide`. Nested providers inherit the nearest icon map.
+Media loads the absolute URL approved by every enclosing `urlPolicy`.
+Unmapped icons and rejected URLs produce diagnostics. To navigate, handle a
+named action in `onAction`.
 
 ## Add your own component
 
