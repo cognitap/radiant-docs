@@ -11,6 +11,8 @@ import { PlanTheWeekDemo } from '../../components/DragAndDropDemo'
 
 Declare the containers in order, then the items. The value maps each container to its item keys in order. Set the initial layout with `defaultValue`, or manage it with `value` and `onValueChange`. Items that move to a different container mount again. Use [SortableList](/docs/sortable-list/) to reorder a single list.
 
+An item whose saved container is unmounted appears in the first list. Dropping another item directly after it can save both keys in that list. When its original container returns, the first declared container containing the shared key displays the item.
+
 ## Accessibility
 
 Name the board with `aria-label`, `aria-labelledby`, or a group [Field](/docs/field/). Supply instructions and announcements in the page’s language.
@@ -30,6 +32,6 @@ Rows slide aside so you can see where the item will land. Wrap the board in `Mot
 | `capacity`, `fullText`                             | Limit incoming items and explain why a drop is refused.                                                                                          |
 | `instructionsText`                                 | Describe keyboard controls for each handle. Required.                                                                                            |
 | `pickUpText`, `moveText`, `dropText`, `cancelText` | Return an announcement from `{ item, from, to, index, count }`. The index starts at zero. Required.                                              |
-| `onValueChange`                                    | Receive the updated layout on drop.                                                                                                              |
-| `name`, `form`                                     | Submit the layout as a JSON object.                                                                                                              |
+| `onValueChange`                                    | Receive the updated layout on drop, including saved keys for unloaded items and containers.                                                      |
+| `name`, `form`                                     | Submit the rendered containers and items as a JSON object.                                                                                       |
 | `gap`, `controlSize`, `disabled`                   | Set spacing, handle size, and availability.                                                                                                      |
