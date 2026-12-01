@@ -1750,64 +1750,48 @@ test('Carousel docs show one example with slide and playback controls', async ()
   })
 })
 
-test('Charts docs filter research data and expose exact tables with real keyboard tooltips', async () => {
+test('Charts docs compare views with keyboard tooltips and exact values', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
+    const page = await browser.newPage({ viewport: { width: 360, height: 900 } })
+    const errors = track(page)
     try {
       await capture(page, 'charts', async () => {
         await page.goto(baseURL + '/docs/charts/')
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
-        const recruitment = page.getByRole('region', {
-          name: 'Recruitment review application',
-          exact: true
-        })
-        await recruitment
-          .getByRole('combobox', { name: 'Research project', exact: true })
-          .selectOption('atlas')
-        await recruitment
-          .getByRole('button', { name: 'Round 1, Completed: 6', exact: true })
-          .focus()
-        await recruitment
-          .getByRole('tooltip')
-          .filter({ hasText: 'Round 1, Completed: 6' })
-          .waitFor()
+        const demo = page.getByRole('region', { name: 'Compare chart views', exact: true })
+        const select = demo.getByRole('combobox', { name: 'View', exact: true })
+        const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
+        await reset.and(page.locator(':enabled')).waitFor()
+        assert.equal(await page.locator('.demo-stage').count(), 1)
+        assert.equal(await select.inputValue(), 'line')
+
+        await demo.getByRole('button', { name: 'Jan, Completed: 12', exact: true }).focus()
+        await demo.getByRole('tooltip').filter({ hasText: 'Jan, Completed: 12' }).waitFor()
         await page.keyboard.press('ArrowRight')
         assert.ok(
-          await recruitment
-            .getByRole('button', { name: 'Round 1, Scheduled: 9', exact: true })
+          await demo
+            .getByRole('button', { name: 'Jan, Scheduled: 20', exact: true })
             .evaluate(node => node === node.ownerDocument.activeElement)
         )
         await page.keyboard.press('Escape')
-        await recruitment.getByText('View chart data', { exact: true }).click()
-        await recruitment.getByRole('table', { name: 'Atlas recruitment', exact: true }).waitFor()
-        assert.equal(await recruitment.getByRole('cell', { name: '16', exact: true }).count(), 1)
-        const enrollment = page.getByRole('region', {
-          name: 'Enrollment review application',
-          exact: true
-        })
-        await enrollment
-          .getByRole('combobox', { name: 'Chart presentation', exact: true })
-          .selectOption('line')
-        await enrollment
-          .getByRole('button', { name: 'Round 2, Completed: 18', exact: true })
-          .focus()
-        await enrollment
-          .getByRole('tooltip')
-          .filter({ hasText: 'Round 2, Completed: 18' })
-          .waitFor()
-        await page.keyboard.press('Escape')
-        const mix = page.getByRole('region', { name: 'Session mix application', exact: true })
-        await mix
-          .getByRole('combobox', { name: 'Research round', exact: true })
-          .selectOption('previous')
-        await mix.getByRole('button', { name: 'Moderated, Sessions: 12', exact: true }).focus()
-        await mix.getByRole('tooltip').filter({ hasText: 'Moderated, Sessions: 12' }).waitFor()
-        await page.keyboard.press('Escape')
-        await mix.getByText('View chart data', { exact: true }).click()
-        await mix.getByRole('table', { name: 'Session method mix', exact: true }).waitFor()
+        await demo.getByRole('tooltip').waitFor({ state: 'hidden' })
+
+        for (const view of ['line', 'bar', 'area', 'pie']) {
+          await select.selectOption(view)
+          const label = view === 'pie' ? 'Completed sessions' : 'Research sessions'
+          const chart = demo.getByRole('figure', { name: label, exact: true })
+          const table = chart.getByRole('table', { name: label, exact: true })
+          assert.equal(await chart.getAttribute('data-kind'), view)
+          await chart.getByText('View chart data', { exact: true }).click()
+          const april = table.getByRole('row').filter({
+            has: page.getByRole('rowheader', { name: 'Apr', exact: true })
+          })
+          await april.getByRole('cell', { name: '32', exact: true }).waitFor()
+        }
+
+        await reset.click()
+        assert.equal(await select.inputValue(), 'line')
+        await demo.getByText('View source', { exact: true }).click()
+        await demo.getByText('charts/ChartsExample.tsx', { exact: true }).waitFor()
         assert.deepEqual(errors, [])
       })
     } finally {
