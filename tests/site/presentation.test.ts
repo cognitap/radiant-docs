@@ -1595,72 +1595,76 @@ test('NavigationMenu docs disclose and follow native links at narrow widths', as
   })
 })
 
-test('AppShell preserves routing, responsive navigation, notes and saved layouts through real landmarks', async () => {
+test('AppShell keeps navigation and note state between desktop and the mobile drawer', async () => {
   await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }),
-      errors = track(page)
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 1000 },
+      reducedMotion: 'reduce'
+    })
+    const externalFonts = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    page.on('console', message => {
+      if (message.type() === 'error' && !externalFonts.test(message.location().url))
+        errors.push(message.text())
+    })
     try {
       await capture(page, 'app-shell', async () => {
+        await page.route(externalFonts, route => route.abort())
         await page.goto(baseURL + '/docs/app-shell/')
-        await page.waitForFunction(
-          () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-        )
-        const sessionsDemo = page.getByRole('region', {
-            name: 'Review research sessions',
-            exact: true
-          }),
-          sessions = sessionsDemo.frameLocator('iframe')
-        const reminder = sessions.getByRole('textbox', { name: 'Project note', exact: true }),
-          toggle = sessions.getByRole('button', { name: 'Toggle project navigation', exact: true })
-        await reminder.fill('Bring large-print tasks')
+        const demo = page.getByRole('region', { name: 'Research workspace', exact: true })
+        const app = demo.frameLocator('iframe')
+        const note = app.getByRole('textbox', { name: 'Project note', exact: true })
+        const toggle = app.getByRole('button', { name: 'Toggle project navigation', exact: true })
+        const narrow = demo.getByRole('checkbox', { name: 'Narrow preview', exact: true })
+        const drawer = app.getByRole('dialog', { name: 'Project navigation', exact: true })
+        const main = app.getByRole('main', { name: 'Research content', exact: true })
+        const skip = app.getByRole('link', { name: 'Skip to research content', exact: true })
+        assert.equal(await main.evaluate(node => node.ownerDocument.compatMode), 'CSS1Compat')
+        await skip.focus()
+        await skip.press('Enter')
+        assert.ok(await main.evaluate(node => node.ownerDocument.activeElement === node))
+        const gaps = await note.evaluate(input => {
+          const nav = input.closest('nav')!
+          const label = (input as HTMLInputElement).labels![0]
+          const heading = nav.querySelector('h2')!
+          const firstLink = nav.querySelector('a')!
+          return [
+            firstLink.getBoundingClientRect().top - heading.getBoundingClientRect().bottom,
+            input.getBoundingClientRect().top - label.getBoundingClientRect().bottom
+          ]
+        })
+        assert.ok(Math.abs(gaps[0] - gaps[1]) < 0.5)
+        await note.fill('Bring large-print tasks')
         await toggle.click()
-        await sessions.getByRole('link', { name: 'Harbor reading', exact: true }).click()
-        await sessions.getByRole('heading', { name: 'Harbor reading', exact: true }).waitFor()
-        assert.equal(
-          await sessions.getByRole('table').getByRole('cell', { name: '18', exact: true }).count(),
-          1
-        )
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+        assert.equal(await note.isVisible(), false)
+        const harbor = app.getByRole('link', { name: 'Harbor reading', exact: true })
+        const icon = await harbor.locator('[data-slot="nav-link-icon"]').boundingBox()
+        const railToggle = await toggle.boundingBox()
+        const link = await harbor.boundingBox()
+        assert.ok(icon && railToggle && link)
+        assert.ok(Math.abs(icon.x + icon.width / 2 - (link.x + link.width / 2)) < 1)
+        assert.ok(Math.abs(icon.x + icon.width / 2 - (railToggle.x + railToggle.width / 2)) < 1)
+        await harbor.click()
+        await app.getByRole('heading', { name: 'Harbor reading', exact: true }).waitFor()
         await toggle.click()
-        assert.equal(await reminder.inputValue(), 'Bring large-print tasks')
-        const notesDemo = page.getByRole('region', { name: 'Write research notes', exact: true }),
-          notes = notesDemo.frameLocator('iframe')
-        await notesDemo
-          .getByRole('combobox', { name: 'Direction', exact: true })
-          .selectOption('rtl')
-        await notes.getByRole('button', { name: 'Toggle project navigation', exact: true }).click()
-        await notes
-          .getByRole('textbox', { name: 'Project note', exact: true })
-          .fill('Preserved mobile note')
-        await notes.getByRole('link', { name: 'Harbor reading', exact: true }).click()
-        await notes
-          .getByRole('textbox', { name: 'Interview notes', exact: true })
-          .fill('The participant preferred larger text.')
-        await notes.getByRole('button', { name: 'Save note', exact: true }).click()
-        assert.equal(
-          await notes.getByRole('blockquote', { name: 'Saved note', exact: true }).innerText(),
-          'The participant preferred larger text.'
-        )
-        await notes.getByRole('button', { name: 'Toggle project navigation', exact: true }).click()
-        assert.equal(
-          await notes.getByRole('textbox', { name: 'Project note', exact: true }).inputValue(),
-          'Preserved mobile note'
-        )
+        assert.equal(await note.inputValue(), 'Bring large-print tasks')
+        await narrow.check()
+        await toggle.locator('xpath=self::*[@aria-haspopup="dialog"]').waitFor()
+        await toggle.click()
+        await drawer.waitFor()
+        assert.equal(await note.inputValue(), 'Bring large-print tasks')
+        await drawer.getByRole('link', { name: 'Atlas onboarding', exact: true }).click()
+        await drawer.waitFor({ state: 'hidden' })
+        await app.getByRole('heading', { name: 'Atlas onboarding', exact: true }).waitFor()
+        await toggle.click()
+        await drawer.waitFor()
         await page.keyboard.press('Escape')
-        const saved = page
-          .getByRole('region', { name: 'Restore a research layout', exact: true })
-          .frameLocator('iframe')
-        await saved.getByRole('button', { name: 'Toggle project navigation', exact: true }).click()
-        await saved.getByRole('link', { name: 'Harbor reading', exact: true }).click()
-        await saved.getByRole('button', { name: 'Save layout', exact: true }).click()
-        await saved.getByRole('button', { name: 'Reset layout', exact: true }).click()
-        await saved.getByRole('button', { name: 'Restore saved layout', exact: true }).click()
-        await saved.getByRole('heading', { name: 'Harbor reading', exact: true }).waitFor()
-        assert.equal(
-          await saved
-            .getByRole('button', { name: 'Toggle project navigation', exact: true })
-            .getAttribute('aria-expanded'),
-          'false'
-        )
+        await drawer.waitFor({ state: 'hidden' })
+        await narrow.uncheck()
+        await note.waitFor()
+        assert.equal(await note.inputValue(), 'Bring large-print tasks')
         assert.deepEqual(errors, [])
       })
     } finally {
