@@ -55,6 +55,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   return (
     <AppShell
       mainId="content"
+      motion="off"
       className="site-app"
     >
       <AppShellSkipLink>Skip to content</AppShellSkipLink>
