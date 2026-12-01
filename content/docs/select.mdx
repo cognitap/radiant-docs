@@ -24,7 +24,7 @@ Give each item a unique `value` and a `label`. Use [NativeSelect](/docs/native-s
 
 Set `defaultValue` for an initial choice or pair `value` with `onValueChange`. Use `null` to show the placeholder.
 
-Select submits the chosen key under `name`. Set `required` to require a choice. Form reset restores an uncontrolled Select to its initial value. For a controlled Select, reset your state in the form’s `onReset`.
+Select submits the chosen key under `name`. An enabled, editable Select with `required` blocks submission at `null`. Choosing an item whose key is `""` satisfies the requirement and submits the empty string. Form reset restores an uncontrolled Select to its initial value. For a controlled Select, reset your state in the form’s `onReset`.
 
 ## Accessibility
 
