@@ -13,6 +13,8 @@ Give each node an `id` and `label`. An edge points from one node ID to another a
 
 Large graphs scroll inside their viewport. Drag an empty part of the graph to pan. Use [Tree](/docs/tree/) for an expandable hierarchy or [Timeline](/docs/timeline/) for events in order.
 
+A2UI draws up to 64 nodes and 128 edges. Larger generated graphs show a summary and a sample of node labels. Set `labels.relationGraphSummary` on `A2uiSurface` to localize the summary, or split the graph into smaller diagrams.
+
 ## State
 
 Add `type="single"` to select one node ID or `type="multiple"` for an array of IDs. Set `defaultValue` for the initial selection or pass `value` with `onValueChange`.
