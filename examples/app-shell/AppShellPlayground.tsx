@@ -17,14 +17,13 @@ function AppShellPreview({
   title: string
 }) {
   const frame = useRef<HTMLIFrameElement>(null),
-    [doc, setDocument] = useState<Document | null>(null),
+    [loaded, setLoaded] = useState(false),
     [target, setTarget] = useState<HTMLElement | null>(null)
   useEffect(() => {
     const element = frame.current
     if (!element) return
     const load = () => {
-      const preview = element.contentDocument
-      if (preview?.doctype) setDocument(preview)
+      if (element.contentDocument?.doctype) setLoaded(true)
     }
     element.addEventListener('load', load)
     load()
@@ -32,9 +31,10 @@ function AppShellPreview({
   }, [])
   useEffect(() => {
     const element = frame.current
-    if (!element || !doc) return
+    if (!element || !loaded) return
     const parent = element.ownerDocument,
-      view = parent.defaultView!
+      view = parent.defaultView!,
+      doc = element.contentDocument!
     doc.body.style.margin = '0'
     doc.title = title
     doc.documentElement.lang = parent.documentElement.lang || 'en'
@@ -134,7 +134,7 @@ function AppShellPreview({
       doc.removeEventListener('click', skipToMain)
       copies.forEach(copy => copy.remove())
     }
-  }, [doc, title])
+  }, [loaded, title])
   return (
     <>
       <iframe
