@@ -4,14 +4,13 @@ description: Supply the icons that Radiant components draw, such as checkmarks, 
 ---
 
 import { Demo } from '../../components/demo/Demo'
-import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { DemoPreview } from '../../components/demo/DemoFrame'
 import { UseRoundIcons } from '../../examples/icon-provider/UseRoundIcons'
 
 <Demo
   title="Draw controls with a round icon set"
   files={['icon-provider/UseRoundIcons.tsx', 'icon-provider/roundIcons.tsx']}
 >
-  <DemoControls />
   <DemoPreview>
     <UseRoundIcons />
   </DemoPreview>

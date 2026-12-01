@@ -92,8 +92,31 @@ export function Search() {
         if (url) router.push(url)
       }}
     >
-      <CommandTrigger variant="outline">
-        Search docs
+      <CommandTrigger
+        variant="ghost"
+        tone="neutral"
+        controlSize="small"
+        aria-label="Search docs"
+        className="site-search"
+      >
+        <svg
+          aria-hidden="true"
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        >
+          <circle
+            cx="10.5"
+            cy="10.5"
+            r="6.5"
+          />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+        <span className="search-label">Search</span>
         <Shortcut />
       </CommandTrigger>
       <CommandContent className="docs-search-dialog">

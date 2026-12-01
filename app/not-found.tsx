@@ -10,11 +10,7 @@ import { RouteLink } from '@/components/docs/RouteLink'
 export default function NotFound() {
   return (
     <SiteFrame>
-      <main
-        id="content"
-        className="home"
-        tabIndex={-1}
-      >
+      <div className="home">
         <EmptyState variant="no-results">
           <EmptyStateTitle level={1}>Page not found</EmptyStateTitle>
           <EmptyStateDescription>This page may have moved.</EmptyStateDescription>
@@ -27,7 +23,7 @@ export default function NotFound() {
             </RouteLink>
           </EmptyStateActions>
         </EmptyState>
-      </main>
+      </div>
     </SiteFrame>
   )
 }

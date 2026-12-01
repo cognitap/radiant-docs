@@ -24,6 +24,7 @@ export function DocsShell({
   return (
     <AppShell
       mainId="content"
+      motion="off"
       open={open}
       onOpenChange={setOpen}
       className="docs-app"

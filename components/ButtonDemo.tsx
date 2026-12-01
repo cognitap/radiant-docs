@@ -1,6 +1,6 @@
 import { ButtonExample } from '@/examples/button/ButtonExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function ButtonDemo() {
   return (
@@ -8,7 +8,6 @@ export function ButtonDemo() {
       title="Save changes"
       files={['button/ButtonExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <ButtonExample />
       </DemoPreview>

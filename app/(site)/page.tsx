@@ -9,6 +9,7 @@ import {
   CodeBlockCopy,
   CodeBlockViewport
 } from '@cognitap/radiant'
+import { ComponentDirectory } from '@/components/docs/ComponentDirectory'
 import { RadiantMark } from '@/components/docs/RadiantMark'
 import { RouteLink } from '@/components/docs/RouteLink'
 import { getComponentCategories } from '@/lib/navigation'
@@ -42,24 +43,14 @@ const foundations = [
 
 export default function HomePage() {
   const categories = getComponentCategories()
-  const count = categories.reduce((total, category) => total + category.pages.length, 0)
   return (
-    <main
-      className="home"
-      id="content"
-      tabIndex={-1}
-    >
+    <div className="home">
       <div className="home-hero">
         <div className="home-intro">
-          <p className="eyebrow">React components</p>
-          <h1>
-            Make room for
-            <br />
-            what matters.
-          </h1>
+          <h1>Radiant for React</h1>
           <p className="lede">
-            React components with native behavior, shared design tokens, and room for your own
-            expression.
+            Accessible components for forms, data, and navigation, with shared themes and spring
+            motion.
           </p>
           <nav
             aria-label="Start"
@@ -77,7 +68,7 @@ export default function HomePage() {
               variant="outline"
               controlSize="large"
             >
-              Open the theme workshop
+              Theme workshop
             </RouteLink>
           </nav>
           <CodeBlock
@@ -125,36 +116,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section
-        aria-labelledby="home-components"
-        className="home-section"
-      >
-        <h2 id="home-components">{count} components</h2>
-        <div className="home-categories">
-          {categories.map(category => (
-            <div
-              key={category.title}
-              className="home-category"
-            >
-              <h3>{category.title}</h3>
-              <p>{category.description}</p>
-              <ul>
-                {category.pages.map(page => (
-                  <li key={page.url}>
-                    <RouteLink href={page.url}>{page.title}</RouteLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+      <ComponentDirectory categories={categories} />
 
       <p className="source-note">
         {radiantCandidate
           ? 'This local preview uses an explicitly selected package candidate. Its APIs may differ from npm.'
           : `These examples run on the published Radiant ${radiantVersion} package.`}
       </p>
-    </main>
+    </div>
   )
 }

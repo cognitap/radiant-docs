@@ -1,5 +1,5 @@
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 import { TextareaExample } from '@/examples/textarea/TextareaExample'
 
 export function TextareaDemo() {
@@ -8,7 +8,6 @@ export function TextareaDemo() {
       title="Grow with content"
       files={['textarea/TextareaExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <TextareaExample />
       </DemoPreview>

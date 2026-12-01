@@ -1,6 +1,6 @@
 import { TabsExample } from '@/examples/tabs/TabsExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function TabsDemo() {
   return (
@@ -8,7 +8,6 @@ export function TabsDemo() {
       title="Project sections"
       files={['tabs/TabsExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <TabsExample />
       </DemoPreview>

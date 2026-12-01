@@ -1,6 +1,6 @@
 import { ButtonGroupExample } from '@/examples/buttongroup/ButtonGroupExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function ButtonGroupDemo() {
   return (
@@ -8,7 +8,6 @@ export function ButtonGroupDemo() {
       title="Browse weeks"
       files={['buttongroup/ButtonGroupExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <ButtonGroupExample />
       </DemoPreview>

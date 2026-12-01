@@ -1,15 +1,6 @@
 'use client'
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode
-} from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import {
   Button,
   CodeBlock,
@@ -21,13 +12,10 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   Fieldset,
-  ThemeScope,
-  type Theme,
-  type ThemeMode
+  ThemeScope
 } from '@cognitap/radiant'
-import { radiant, themes } from '@cognitap/radiant/examples'
+import { usePreviewTheme } from '@/components/docs/SiteTheme'
 import { useHydrated } from '@/examples/profile/useHydrated'
-import { SelectControl } from './ActionControls'
 
 /** `html` is the highlighted lines of `code`, rendered on the server. */
 export type DemoSource = { name: string; code: string; html: string }
@@ -79,7 +67,7 @@ export function DemoFrame({
           </>
         )}
       </div>
-      <PreviewTheme key={revision}>{children}</PreviewTheme>
+      <Fragment key={revision}>{children}</Fragment>
 
       {typeof sources === 'string' ? (
         <RemoteSources url={sources} />
@@ -111,45 +99,6 @@ function ResetIcon() {
       <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9" />
       <path d="M2.5 2.5v3h3" />
     </svg>
-  )
-}
-
-type PreviewThemeState = {
-  theme: Theme
-  mode: ThemeMode | undefined
-  setTheme: (theme: Theme) => void
-  setMode: (mode: ThemeMode | undefined) => void
-}
-
-const PreviewThemeContext = createContext<PreviewThemeState | null>(null)
-
-/** The frame's selected theme, for playgrounds that pass it to a copyable example. */
-export function usePreviewTheme() {
-  const state = useContext(PreviewThemeContext)
-  if (!state) throw new Error('DemoControls and DemoPreview need a DemoFrame.')
-  return state
-}
-
-/**
- * The stage theme, with spatial motion forced off when `off`. For examples that demonstrate
- * their motion toggle: wrap the example in a `ThemeScope` that takes the returned theme.
- */
-export function usePreviewMotionTheme(off: boolean): Theme {
-  const { theme } = usePreviewTheme()
-  return useMemo(
-    () => ({ ...theme, motion: { ...theme.motion, mode: off ? 'off' : theme.motion.mode } }),
-    [theme, off]
-  )
-}
-
-/** Lives inside the reset boundary, so a reset also restores the theme and mode. */
-function PreviewTheme({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState(radiant)
-  const [mode, setMode] = useState<ThemeMode | undefined>()
-  return (
-    <PreviewThemeContext.Provider value={{ theme, mode, setTheme, setMode }}>
-      {children}
-    </PreviewThemeContext.Provider>
   )
 }
 
@@ -243,7 +192,8 @@ function SourceFile({ source }: { source: DemoSource }) {
         <span className="demo-filename">{source.name}</span>
         <CodeBlockCopy
           controlSize="small"
-          variant="outline"
+          variant="ghost"
+          tone="neutral"
           aria-label={`Copy ${source.name}`}
           disabled={!ready}
         >
@@ -259,16 +209,12 @@ function SourceFile({ source }: { source: DemoSource }) {
   )
 }
 
-/** Example-specific controls and actions; the frame adds the theme and mode pickers. */
 export function DemoControls({
   children,
-  label = 'Controls',
-  themePicker = true
+  label = 'Controls'
 }: {
-  children?: ReactNode
+  children: ReactNode
   label?: string
-  /** Hide the Theme picker when the example sets its own theme. */
-  themePicker?: boolean
 }) {
   const ready = useHydrated()
   return (
@@ -279,35 +225,7 @@ export function DemoControls({
       disabled={!ready}
     >
       {children}
-      <FrameThemeControls themePicker={themePicker} />
     </Fieldset>
-  )
-}
-
-const modes = { Site: undefined, Light: 'light', Dark: 'dark' } as const
-const modeLabels = Object.keys(modes) as (keyof typeof modes)[]
-
-function FrameThemeControls({ themePicker }: { themePicker: boolean }) {
-  const { theme, mode, setTheme, setMode } = usePreviewTheme()
-  const modeLabel = modeLabels.find(label => modes[label] === mode) ?? 'Site'
-  return (
-    <div className="demo-theme-controls">
-      {themePicker && (
-        <SelectControl
-          label="Theme"
-          value={theme.id}
-          options={themes.map(preset => preset.id)}
-          optionLabels={Object.fromEntries(themes.map(preset => [preset.id, preset.name]))}
-          onChange={id => setTheme(themes.find(preset => preset.id === id) ?? radiant)}
-        />
-      )}
-      <SelectControl
-        label="Mode"
-        value={modeLabel}
-        options={modeLabels}
-        onChange={label => setMode(modes[label])}
-      />
-    </div>
   )
 }
 

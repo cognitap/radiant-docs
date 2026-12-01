@@ -31,11 +31,19 @@ export default async function DocsPage({ params }: { params: Promise<{ slug: str
   return (
     <div className="docs-layout">
       <div className="docs-page">
-        <article>
+        <article data-rad-type-container="">
           <p className="eyebrow">{sectionFor(slug).title}</p>
           <h1>{page.data.title}</h1>
-          <p className="lede">{page.data.description}</p>
-          <div className="prose">
+          <p
+            className="guide-description"
+            data-rad-text="prose-lead"
+          >
+            {page.data.description}
+          </p>
+          <div
+            className="prose"
+            data-rad-prose=""
+          >
             <Content components={mdxComponents} />
           </div>
         </article>

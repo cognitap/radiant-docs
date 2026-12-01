@@ -55,8 +55,8 @@ content/docs/button.mdx
    anywhere else under `examples/`.
 2. In a server component, wrap the playground in `Demo` and list every file the
    example imports. The source panel shows those files as they are.
-3. Inside the playground, use `DemoControls` and `DemoPreview`. Reset remounts
-   them, so keep state local.
+3. Render the example in `DemoPreview`. Add `DemoControls` for example-specific
+   inputs. The header sets the preview theme across guides.
 4. The page check already covers a new doc page. Add a case in
    `tests/site/demos.test.ts` only when the example has its own site wiring.
 

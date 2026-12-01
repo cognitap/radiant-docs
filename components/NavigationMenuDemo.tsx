@@ -1,6 +1,6 @@
 import { NavigationMenuExample } from '@/examples/navigation-menu/NavigationMenuExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function NavigationMenuDemo() {
   return (
@@ -8,7 +8,6 @@ export function NavigationMenuDemo() {
       title="Browse site sections"
       files={['navigation-menu/NavigationMenuExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <NavigationMenuExample />
       </DemoPreview>

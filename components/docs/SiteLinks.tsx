@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { RouteLink } from './RouteLink'
 
 const links = [
-  { href: '/docs/getting-started/', section: '/docs/', label: 'Documentation' },
+  { href: '/docs/getting-started/', section: '/docs/', label: 'Docs' },
   { href: '/workshop/', section: '/workshop/', label: 'Workshop' }
 ]
 

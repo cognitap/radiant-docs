@@ -1,6 +1,6 @@
 import { PopoverExample } from '@/examples/popover/PopoverExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function PopoverDemo() {
   return (
@@ -8,7 +8,6 @@ export function PopoverDemo() {
       title="Check delivery details"
       files={['popover/PopoverExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <PopoverExample />
       </DemoPreview>
