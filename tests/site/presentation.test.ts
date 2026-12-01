@@ -1620,6 +1620,7 @@ test('AppShell keeps navigation and note state between desktop and the mobile dr
         const drawer = app.getByRole('dialog', { name: 'Project navigation', exact: true })
         const main = app.getByRole('main', { name: 'Research content', exact: true })
         const skip = app.getByRole('link', { name: 'Skip to research content', exact: true })
+        assert.equal(await main.evaluate(node => node.ownerDocument.compatMode), 'CSS1Compat')
         await skip.focus()
         await skip.press('Enter')
         assert.ok(await main.evaluate(node => node.ownerDocument.activeElement === node))

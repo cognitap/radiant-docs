@@ -17,19 +17,30 @@ function AppShellPreview({
   title: string
 }) {
   const frame = useRef<HTMLIFrameElement>(null),
+    [doc, setDocument] = useState<Document | null>(null),
     [target, setTarget] = useState<HTMLElement | null>(null)
   useEffect(() => {
     const element = frame.current
     if (!element) return
+    const load = () => {
+      const preview = element.contentDocument
+      if (preview?.doctype) setDocument(preview)
+    }
+    element.addEventListener('load', load)
+    load()
+    return () => element.removeEventListener('load', load)
+  }, [])
+  useEffect(() => {
+    const element = frame.current
+    if (!element || !doc) return
     const parent = element.ownerDocument,
-      view = parent.defaultView!,
-      doc = element.contentDocument!
+      view = parent.defaultView!
     doc.body.style.margin = '0'
     doc.title = title
     doc.documentElement.lang = parent.documentElement.lang || 'en'
     const copies: HTMLElement[] = [],
       waits: Promise<void>[] = []
-    // A blank iframe can resolve a fragment against the enclosing page in WebKit.
+    // The preview document can resolve a fragment against the enclosing page.
     const skipToMain = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -123,11 +134,12 @@ function AppShellPreview({
       doc.removeEventListener('click', skipToMain)
       copies.forEach(copy => copy.remove())
     }
-  }, [title])
+  }, [doc, title])
   return (
     <>
       <iframe
         ref={frame}
+        srcDoc="<!doctype html>"
         title={title}
         data-app-shell-preview=""
         style={{
