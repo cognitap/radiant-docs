@@ -1,6 +1,6 @@
 import { MenubarExample } from '@/examples/menubar/MenubarExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function MenubarDemo() {
   return (
@@ -8,7 +8,6 @@ export function MenubarDemo() {
       title="Document commands"
       files={['menubar/MenubarExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <MenubarExample />
       </DemoPreview>

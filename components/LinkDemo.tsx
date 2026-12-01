@@ -1,6 +1,6 @@
 import { LinkExample } from '@/examples/link/LinkExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function LinkDemo() {
   return (
@@ -9,7 +9,6 @@ export function LinkDemo() {
       files={['link/LinkExample.tsx']}
       reset={false}
     >
-      <DemoControls />
       <DemoPreview>
         <LinkExample />
       </DemoPreview>

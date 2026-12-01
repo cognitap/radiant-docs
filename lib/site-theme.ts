@@ -4,33 +4,30 @@ import { themeDefinitions } from '@cognitap/radiant/examples'
 const radiant = themeDefinitions.find(definition => definition.id === 'radiant')
 if (!radiant?.tokens) throw new Error('The site theme builds on the Radiant preset.')
 
-/**
- * The site's own chrome, in the logo's colours: graphite plates on a near-black
- * ground with peach light, warm paper in light mode. Demos keep the presets.
- */
+// The mark's graphite plates frame a peach light on one side and blue-violet on the other.
 export const siteTheme = defineTheme({
   ...radiant,
   id: 'radiant-site',
-  name: 'Radiant site',
+  name: 'Radiant docs',
   tokens: {
     ...radiant.tokens,
     color: {
       surface: '#ffffff',
-      foreground: '#24222b',
-      mutedForeground: '#67636f',
-      border: '#d9d3cc',
-      accent: '#a84b24',
+      foreground: '#24222c',
+      mutedForeground: '#625e70',
+      border: '#aba6b7',
+      accent: '#a04423',
       accentForeground: '#ffffff',
-      neutral: '#f3efea',
-      neutralForeground: '#2d2a33',
+      neutral: '#eeebf4',
+      neutralForeground: '#36333f',
       warning: '#efc355',
       warningForeground: '#44300c',
       danger: '#b52c34',
       dangerForeground: '#ffffff',
-      focus: '#b4532a',
-      placeholder: '#67636f',
-      disabledBackground: '#f3efea',
-      disabledBorder: '#d9d3cc',
+      focus: '#514caa',
+      placeholder: '#625e70',
+      disabledBackground: '#eeebf4',
+      disabledBorder: '#aba6b7',
       invalid: '#b52c34'
     },
     typography: {
@@ -39,7 +36,14 @@ export const siteTheme = defineTheme({
       labelWeight: 500,
       headingWeight: 500,
       letterSpacing: '-0.012em',
-      roles: { code: { family: "'Geist Mono', ui-monospace, monospace" } }
+      roles: {
+        'prose-body': { size: '1rem', fluidSize: '1rem', measure: '70ch' },
+        'prose-lead': { size: '1.0625rem', fluidSize: '1.0625rem' },
+        'prose-heading': { size: '1.375rem', fluidSize: '1.375rem' },
+        'prose-subheading': { size: '1.125rem', fluidSize: '1.125rem' },
+        code: { family: "'Geist Mono', ui-monospace, monospace" }
+      },
+      flow: { paragraph: '0.875em', headingBefore: '1.5em', headingAfter: '0.5em' }
     },
     control: {
       ...radiant.tokens.control,
@@ -57,33 +61,40 @@ export const siteTheme = defineTheme({
     },
     surface: {
       ...radiant.tokens.surface,
-      canvas: '#faf8f5'
+      canvas: '#f8f7fb'
+    }
+  },
+  components: {
+    link: { color: 'var(--rad-color-focus)' },
+    navLink: {
+      activeColor: 'var(--rad-color-accent)',
+      activeBackground: 'color-mix(in oklab, var(--rad-color-accent) 10%, var(--rad-color-surface))'
     }
   },
   modes: {
     dark: {
       tokens: {
         color: {
-          surface: '#18191f',
-          foreground: '#f7f2ec',
-          mutedForeground: '#aeabb5',
-          border: '#5f5c67',
-          accent: '#f5b592',
-          accentForeground: '#24160f',
-          neutral: '#26252e',
-          neutralForeground: '#f1ece6',
+          surface: '#1b1a23',
+          foreground: '#f3f0f7',
+          mutedForeground: '#b9b3c5',
+          border: '#736c81',
+          accent: '#ffa880',
+          accentForeground: '#291910',
+          neutral: '#2c2938',
+          neutralForeground: '#eeeaf6',
           warning: '#efc355',
           warningForeground: '#352507',
           danger: '#ff9298',
           dangerForeground: '#3c111a',
-          focus: '#ffc7a2',
-          placeholder: '#aeabb5',
-          disabledBackground: '#26252e',
-          disabledBorder: '#5f5c67',
+          focus: '#b1acff',
+          placeholder: '#b9b3c5',
+          disabledBackground: '#2c2938',
+          disabledBorder: '#736c81',
           invalid: '#ff9298'
         },
         surface: {
-          canvas: '#111217',
+          canvas: '#141319',
           shadow: '0 1px 4px rgb(0 0 0 / 0.4)',
           overlayShadow: '0 20px 60px rgb(0 0 0 / 0.65)',
           backdrop: 'rgb(0 0 0 / 0.65)'

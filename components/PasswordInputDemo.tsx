@@ -1,6 +1,6 @@
 import { PasswordInputExample } from '@/examples/passwordinput/PasswordInputExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function PasswordInputDemo() {
   return (
@@ -8,7 +8,6 @@ export function PasswordInputDemo() {
       title="Show and hide a password"
       files={['passwordinput/PasswordInputExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <PasswordInputExample />
       </DemoPreview>

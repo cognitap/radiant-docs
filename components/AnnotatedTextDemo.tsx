@@ -1,6 +1,6 @@
 import { AnnotatedTextExample } from '@/examples/annotated-text/AnnotatedTextExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function AnnotatedTextDemo() {
   return (
@@ -9,7 +9,6 @@ export function AnnotatedTextDemo() {
       files={['annotated-text/AnnotatedTextExample.tsx']}
       reset={false}
     >
-      <DemoControls />
       <DemoPreview>
         <AnnotatedTextExample />
       </DemoPreview>

@@ -1,6 +1,6 @@
 import { CheckboxGroupExample } from '@/examples/checkboxgroup/CheckboxGroupExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function CheckboxGroupDemo() {
   return (
@@ -8,7 +8,6 @@ export function CheckboxGroupDemo() {
       title="Notification channels"
       files={['checkboxgroup/CheckboxGroupExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <CheckboxGroupExample />
       </DemoPreview>

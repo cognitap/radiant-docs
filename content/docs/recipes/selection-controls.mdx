@@ -4,7 +4,7 @@ description: Pick a control by where its options appear and what value the form 
 ---
 
 import { Demo } from '../../../components/demo/Demo'
-import { DemoControls, DemoPreview } from '../../../components/demo/DemoFrame'
+import { DemoPreview } from '../../../components/demo/DemoFrame'
 import { TemplateChooser } from '../../../examples/wave-four/TemplateChooser'
 import { ReviewTeam } from '../../../examples/wave-four/ReviewTeam'
 
@@ -27,7 +27,6 @@ ListBox displays each template’s title and description. Use template submits o
   title="Choose a project template"
   files={['wave-four/TemplateChooser.tsx']}
 >
-  <DemoControls />
   <DemoPreview>
     <TemplateChooser />
   </DemoPreview>
@@ -41,7 +40,6 @@ MultiSelect lets people search by name. Save review team submits a separate `rev
   title="Choose a review team"
   files={['wave-four/ReviewTeam.tsx']}
 >
-  <DemoControls />
   <DemoPreview>
     <ReviewTeam />
   </DemoPreview>

@@ -1,6 +1,6 @@
 import { SwitchExample } from '@/examples/switch/SwitchExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function SwitchDemo() {
   return (
@@ -8,7 +8,6 @@ export function SwitchDemo() {
       title="Notifications"
       files={['switch/SwitchExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <SwitchExample />
       </DemoPreview>

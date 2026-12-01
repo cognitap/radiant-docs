@@ -4,14 +4,13 @@ description: Frame an interactive widget with a title, actions and a body.
 ---
 
 import { Demo } from '../../components/demo/Demo'
-import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { DemoPreview } from '../../components/demo/DemoFrame'
 import { StageExample } from '../../examples/stage/StageExample'
 
 <Demo
   title="Edit workshop notes"
   files={['stage/StageExample.tsx']}
 >
-  <DemoControls />
   <DemoPreview>
     <StageExample />
   </DemoPreview>

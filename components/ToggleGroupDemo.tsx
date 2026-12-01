@@ -1,6 +1,6 @@
 import { ToggleGroupExample } from '@/examples/togglegroup/ToggleGroupExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function ToggleGroupDemo() {
   return (
@@ -8,7 +8,6 @@ export function ToggleGroupDemo() {
       title="Align text"
       files={['togglegroup/ToggleGroupExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <ToggleGroupExample />
       </DemoPreview>

@@ -4,7 +4,7 @@ description: Browse, expand, and select items in a hierarchy.
 ---
 
 import { Demo } from '../../components/demo/Demo'
-import { DemoControls, DemoPreview } from '../../components/demo/DemoFrame'
+import { DemoPreview } from '../../components/demo/DemoFrame'
 import { BrowseProjectFiles } from '../../examples/tree/BrowseProjectFiles'
 import { ChooseExports } from '../../examples/tree/ChooseExports'
 import { LoadArchive } from '../../examples/tree/LoadArchive'
@@ -13,7 +13,6 @@ import { LoadArchive } from '../../examples/tree/LoadArchive'
   title="Browse project files"
   files={['tree/BrowseProjectFiles.tsx']}
 >
-  <DemoControls />
   <DemoPreview>
     <BrowseProjectFiles />
   </DemoPreview>
@@ -42,7 +41,6 @@ Checking a folder selects its loaded, enabled files. The folder shows a mixed ch
   title="Choose reports to export"
   files={['tree/ChooseExports.tsx']}
 >
-  <DemoControls />
   <DemoPreview>
     <ChooseExports />
   </DemoPreview>
@@ -56,7 +54,6 @@ Give the archive a loader. This example resolves a local list when the branch op
   title="Load an archive when opened"
   files={['tree/LoadArchive.tsx']}
 >
-  <DemoControls />
   <DemoPreview>
     <LoadArchive />
   </DemoPreview>

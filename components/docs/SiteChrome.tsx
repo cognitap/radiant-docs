@@ -1,61 +1,70 @@
 import type { ReactNode } from 'react'
 import NextLink from 'next/link'
-import { radiantCandidate, radiantLabel } from '@/lib/radiant'
+import { AppShell, AppShellHeader, AppShellMain, AppShellSkipLink } from '@cognitap/radiant'
+import { radiantCandidate, radiantLabel, radiantVersion } from '@/lib/radiant'
 import { AppearanceControl } from './SiteTheme'
 import { Search } from './Search'
 import { RadiantMark } from './RadiantMark'
 import { SiteLinks } from './SiteLinks'
 
-/** The header's contents. `start` holds page-level controls such as the sidebar trigger. */
 export function SiteHeaderContent({ start }: { start?: ReactNode }) {
   return (
-    <>
+    <div className="site-bar">
       {start}
       <NextLink
         href="/"
         className="wordmark"
+        aria-label="Radiant home"
       >
         <RadiantMark />
         <span className="wordmark-text">Radiant</span>
       </NextLink>
+      <NextLink
+        href="/docs/releases/"
+        className="version-link"
+        aria-label={radiantLabel}
+        title={radiantLabel}
+      >
+        v{radiantVersion}
+      </NextLink>
       <nav
         aria-label="Site"
-        className="site-tools"
+        className="site-links"
       >
         <SiteLinks />
-        <Search />
-        <AppearanceControl />
       </nav>
-      <span className="preview-label">{radiantLabel}</span>
-    </>
+      <div className="site-tools">
+        <Search />
+        <AppearanceControl previews={Boolean(start)} />
+      </div>
+    </div>
   )
 }
 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      {radiantCandidate
-        ? 'Local package preview · May include unpublished APIs'
-        : 'Built with Radiant · Published package documentation'}
+      <span>{radiantCandidate ? 'Local package preview' : 'Built with Radiant'}</span>
+      <span>{radiantLabel}</span>
     </footer>
   )
 }
 
-/** Pages outside the documentation: one column with the site header and footer. */
+/** These pages scroll with the document so the workshop can pin its mobile preview. */
 export function SiteFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="docs-shell">
-      <a
-        className="skip-link"
-        href="#content"
-      >
-        Skip to content
-      </a>
-      <header className="site-header">
+    <AppShell
+      mainId="content"
+      className="site-app"
+    >
+      <AppShellSkipLink>Skip to content</AppShellSkipLink>
+      <AppShellHeader className="site-header">
         <SiteHeaderContent />
-      </header>
-      {children}
-      <SiteFooter />
-    </div>
+      </AppShellHeader>
+      <AppShellMain className="site-main">
+        {children}
+        <SiteFooter />
+      </AppShellMain>
+    </AppShell>
   )
 }

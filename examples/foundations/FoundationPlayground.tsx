@@ -16,15 +16,13 @@ export function FoundationPlayground({ kind }: { kind: FoundationKind }) {
   const [buttonCorners, setButtonCorners] = useState(false)
   return (
     <>
-      {kind !== 'setup' && (
-        <DemoControls themePicker={kind !== 'authoring'}>
-          {kind === 'authoring' && (
-            <Checkbox
-              label="Button-only corners"
-              checked={buttonCorners}
-              onChange={event => setButtonCorners(event.target.checked)}
-            />
-          )}
+      {kind === 'authoring' && (
+        <DemoControls>
+          <Checkbox
+            label="Button-only corners"
+            checked={buttonCorners}
+            onChange={event => setButtonCorners(event.target.checked)}
+          />
         </DemoControls>
       )}
       <DemoPreview>

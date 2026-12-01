@@ -10,11 +10,7 @@ export const metadata: Metadata = {
 
 export default function WorkshopPage() {
   return (
-    <main
-      className="workshop-page"
-      id="content"
-      tabIndex={-1}
-    >
+    <div className="workshop-page">
       <header className="workshop-intro">
         <h1>Theme workshop</h1>
         <p className="lede">
@@ -24,6 +20,6 @@ export default function WorkshopPage() {
       </header>
       <ThemeWorkshop />
       <RemoteSources url="/demo-sources/workshop.json" />
-    </main>
+    </div>
   )
 }

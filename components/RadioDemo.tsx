@@ -1,6 +1,6 @@
 import { RadioExample } from '@/examples/radio/RadioExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function RadioDemo() {
   return (
@@ -8,7 +8,6 @@ export function RadioDemo() {
       title="Delivery options"
       files={['radio/RadioExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <RadioExample />
       </DemoPreview>

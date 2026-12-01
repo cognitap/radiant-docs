@@ -11,13 +11,16 @@ test('sidebar, search, mobile navigation, missing pages, deployment metadata and
         await page.goto(`${baseURL}/docs/getting-started/`)
         const nav = page.getByRole('navigation', { name: 'Documentation', exact: true })
         const links = await nav
-          .getByRole('link')
+          .locator('a[href]')
           .evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))
-        assert.ok(links.length > 0)
-        const overlays = nav.locator('section', {
-          has: page.getByRole('heading', { name: 'Overlays', exact: true })
-        })
-        assert.ok((await overlays.getByRole('link', { name: 'Dialog', exact: true }).count()) === 1)
+        const overlays = nav
+          .locator('details')
+          .filter({ has: page.locator('summary').filter({ hasText: /^Overlays$/ }) })
+        await nav
+          .locator('summary')
+          .filter({ hasText: /^Overlays$/ })
+          .click()
+        await overlays.getByRole('link', { name: 'Dialog', exact: true }).waitFor()
         for (const href of links) {
           assert.equal((await page.request.get(`${baseURL}${href}`)).status(), 200, href ?? '')
         }
@@ -37,8 +40,13 @@ test('sidebar, search, mobile navigation, missing pages, deployment metadata and
         await page.setViewportSize({ width: 390, height: 800 })
         await page.getByRole('button', { name: 'Browse documentation', exact: true }).click()
         const menu = page.getByRole('dialog', { name: 'Documentation', exact: true })
+        await menu.getByRole('link', { name: 'Button', exact: true }).waitFor()
+        await menu
+          .locator('summary')
+          .filter({ hasText: /^Choices$/ })
+          .click()
         const mobile = await menu
-          .getByRole('link')
+          .locator('a[href]')
           .evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))
         assert.ok(mobile.includes('/docs/select/'))
         for (const item of mobile) {
@@ -47,6 +55,38 @@ test('sidebar, search, mobile navigation, missing pages, deployment metadata and
         await menu.getByRole('link', { name: 'Select', exact: true }).click()
         await page.waitForURL('**/docs/select/')
         await menu.waitFor({ state: 'hidden' })
+
+        await page.goto(baseURL)
+        const directory = page.getByRole('region', { name: /^Components/ })
+        const filter = directory.getByRole('searchbox', { name: 'Filter components' })
+        await filter.fill('charts')
+        await directory.getByRole('link', { name: 'Charts', exact: true }).click()
+        await page.waitForURL('**/docs/charts/')
+        const trigger = page.getByRole('button', { name: 'Browse documentation' })
+        await trigger.click()
+        const current = menu.getByRole('link', { name: 'Charts', exact: true })
+        await current.waitFor()
+        await page.waitForFunction(() => {
+          const nav = document.querySelector('dialog[open] nav')
+          const active = nav?.querySelector('[aria-current="page"]')?.getBoundingClientRect()
+          const box = nav?.getBoundingClientRect()
+          return active && box && active.top >= box.top && active.bottom <= box.bottom
+        })
+        await page.keyboard.press('Escape')
+        await menu.waitFor({ state: 'hidden' })
+        await page.getByRole('button', { name: 'Display settings' }).click()
+        await page.getByLabel('Preview theme', { exact: true }).selectOption('editorial')
+        await page.getByLabel('Preview mode', { exact: true }).selectOption('light')
+        await page.keyboard.press('Escape')
+        await page
+          .locator('.demo-stage[data-rad-theme="editorial"][data-rad-mode="light"]')
+          .waitFor()
+        await page.getByRole('button', { name: 'Reset preview' }).click()
+        await page.locator('.demo-stage[data-rad-theme="editorial"]').waitFor()
+        await page.goto(`${baseURL}/docs/button/`)
+        await page
+          .locator('.demo-stage[data-rad-theme="editorial"][data-rad-mode="light"]')
+          .waitFor()
 
         const deployment = await (await page.request.get(`${baseURL}/deployment.json`)).json()
         assert.equal(deployment.revision, checkoutRevision())

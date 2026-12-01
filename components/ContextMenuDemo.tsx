@@ -1,6 +1,6 @@
 import { ContextMenuExample } from '@/examples/contextmenu/ContextMenuExample'
 import { Demo } from './demo/Demo'
-import { DemoControls, DemoPreview } from './demo/DemoFrame'
+import { DemoPreview } from './demo/DemoFrame'
 
 export function ContextMenuDemo() {
   return (
@@ -8,7 +8,6 @@ export function ContextMenuDemo() {
       title="Manage a project file"
       files={['contextmenu/ContextMenuExample.tsx']}
     >
-      <DemoControls />
       <DemoPreview>
         <ContextMenuExample />
       </DemoPreview>
