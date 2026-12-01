@@ -48,7 +48,7 @@ Checking a folder selects its loaded, enabled files. The folder shows a mixed ch
 
 ### Load an archive when opened
 
-Give the archive a loader. This example resolves a local list when the branch opens.
+Give the branch a stable `loadChildren` function to reuse fetched children. Replace the function when the data source changes. An expanded branch then loads fresh children.
 
 <Demo
   title="Load an archive when opened"
