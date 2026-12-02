@@ -19,7 +19,7 @@ Use `defaultPressed` for an uncontrolled toggle or `pressed` with `onPressedChan
 
 ## Accessibility
 
-Name icon-only buttons with `aria-label` or `aria-labelledby`. Keep a toggle's label the same when its pressed state changes.
+Give an icon-only button an accessible name, usually with `aria-label` or `aria-labelledby`. When composing the button, forward its props and ref to the named host. An exposed icon-only button with a decorative glyph and no name throws. For an icon with a closed shadow root, supply the name on the button so it can be checked. Keep a toggle's label the same when its pressed state changes.
 
 ## Motion
 
