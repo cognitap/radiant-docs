@@ -19,7 +19,7 @@ A form with `method="dialog"` closes the dialog on submit. For a regular form, c
 
 ## Accessibility
 
-Give the dialog a `DialogTitle` or an `aria-label` on `DialogContent`. Add `DialogDescription` when a short description helps explain the task.
+Name the dialog with `DialogTitle`, an `aria-label` on `DialogContent`, or `aria-labelledby` pointing to an external heading. An explicit `aria-labelledby` takes precedence. Add `DialogDescription` when a short description helps explain the task.
 
 The browser moves focus into a modal dialog, keeps the rest of the page inert, and restores focus on close. Use `autoFocus` on the control that should receive focus first. Escape closes the topmost modal and a click on its backdrop dismisses it. Set `closeOnEscape={false}` or `closeOnBackdrop={false}` to change those defaults.
 
