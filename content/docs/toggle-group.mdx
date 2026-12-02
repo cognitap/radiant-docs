@@ -23,6 +23,8 @@ Name the group with `aria-label` or `aria-labelledby`. Tab enters once. Arrow ke
 
 Use `variant="segmented"` for single selection with a shared track. Set `parts.indicator` to style the marker. With motion enabled, [MotionProvider](/docs/foundations/motion/) animates it as it follows selection.
 
+With `dragToSelect` on a segmented group, drag the selected segment and the indicator moves and resizes between enabled segments. Releasing selects the nearest one. The indicator follows the pointer directly with reduced motion. A plain click and the keyboard work as before.
+
 ## API
 
 | ToggleGroup prop     | Type and default                           |
@@ -37,6 +39,7 @@ Use `variant="segmented"` for single selection with a shared track. Set `parts.i
 | controlSize          | small / medium (default) / large           |
 | motion               | inherit (default) / off                    |
 | parts.indicator      | `PartStyle`                                |
+| dragToSelect         | Segmented single selection only            |
 
 Each `ToggleGroupItem` needs a distinct `value` and takes [Button](/docs/button/) styling props. The group owns each item’s pressed state.
 
