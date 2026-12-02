@@ -22,7 +22,7 @@ Define `columns` with an `id`, `header`, and `cell` renderer. Give sortable colu
 
 ## State
 
-Use `defaultSort` or `selection.defaultValue` to set the initial state. For controlled state, pass `sort` with `onSortChange`, or `selection.value` with `selection.onValueChange`. Select-all covers enabled rows across the supplied dataset.
+Use `defaultSort` or `selection.defaultValue` to set the initial state. For controlled state, pass `sort` with `onSortChange`, or `selection.value` with `selection.onValueChange`. Select-all covers enabled rows across the supplied dataset. Virtual scrolling reuses row eligibility. Pass a new `rows` array when data changes or a new `selection` object when eligibility rules change.
 
 ## Accessibility
 
