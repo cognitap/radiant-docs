@@ -11,6 +11,8 @@ import { CarouselDemo } from '../../components/CarouselDemo'
 
 Give each slide a unique `value`. Use [Tabs](/docs/tabs/) when people need to pick panels by name. Slides stay mounted, so fields keep their values when people move between slides.
 
+With uncontrolled selection, Carousel keeps the active slide when items reorder. If that slide disappears or an empty list gains slides, Carousel selects the first available slide without calling `onValueChange`. A controlled `value` must be a current slide key or `null`.
+
 ## Accessibility
 
 Name the carousel with `aria-label` or `aria-labelledby`. With the viewport focused, use the arrow keys to move, or Home and End to jump to the first and last slides.
