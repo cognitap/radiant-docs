@@ -52,12 +52,12 @@ await saveSurface(fixed)
 
 ## Handle actions and diagnostics
 
-A Button's named action reaches `onAction` with its `action` name, the
-`context` it asked for and a snapshot of the surface `state`. Send it back to
-your agent or run it yourself. The surface never throws on bad output: it
-coerces or drops invalid props, shows unknown components as text and reports
-each change to `onDiagnostic`. Errors carry a `code`; log them to improve your
-prompt.
+A Button sends its action name, requested context and surface state to
+`onAction`. Send the action to your agent or handle it locally.
+Use `onDiagnostic` to see corrected or dropped props and log error codes.
+Unknown components render as text. If a custom adapter throws in
+the browser, its node shows fallback text when available. The diagnostic
+identifies the node, and its siblings stay interactive.
 
 ## Media and links
 
