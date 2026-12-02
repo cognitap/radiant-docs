@@ -52,12 +52,12 @@ await saveSurface(fixed)
 
 ## Handle actions and diagnostics
 
-A Button sends its action name, requested context and surface state to
-`onAction`. Send the action to your agent or handle it locally.
-Use `onDiagnostic` to see corrected or dropped props and log error codes.
-Unknown components render as text. If a custom adapter throws in
-the browser, its node shows fallback text when available. The diagnostic
-identifies the node, and its siblings stay interactive.
+Buttons send named actions, requested context and surface state to
+`onAction`. Handle them locally or in your agent. `onDiagnostic` reports
+corrected or dropped props and error codes. Unknown components render as text.
+If a browser adapter throws, its node shows available fallback text and its
+siblings stay interactive. The diagnostic identifies the node. Changing its
+props or metadata retries the adapter.
 
 ## Media and links
 
