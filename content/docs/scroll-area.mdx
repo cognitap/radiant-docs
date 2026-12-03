@@ -32,6 +32,8 @@ Name the viewport with `aria-label` or `aria-labelledby`. Tab focuses it for nat
 
 Use `parts.content`, `parts.scrollbar`, and `parts.thumb` to style those elements. A theme can set `components.scrollArea` size, radius, thumb color, and track color.
 
+Each end that hides content fades out, and the fade grows as you scroll away from that end. A vertical or horizontal area keeps its bar out of the fade. An area with `orientation="both"` keeps the plain cut, since its content runs under both bars. Set the fade length with `components.scrollArea.edgeFade` or `--rad-scroll-area-edge-fade` (default `2rem`), or `0` to cut content sharply. Forced colors keep the plain cut.
+
 ## API
 
 | Prop                        | Purpose                                                                           |
