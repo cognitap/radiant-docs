@@ -8,8 +8,8 @@ by this site. Keep package JavaScript and CSS on the same version.
 
 ## Latest release
 
-A scrolling [tab list](/docs/tabs/#styling) scrolls by touch on iPhone and iPad again. There a list that scrolls takes the pointer in its 0.75rem of paint room around the track, as iOS WebKit never touch-scrolls a container that ignores the pointer.
-[Release notes](https://github.com/cognitap/radiant/releases/tag/v0.16.2)
+[Tabs](/docs/tabs/), [toggle groups](/docs/toggle-group/), [toolbars](/docs/toolbar/) and [menubars](/docs/menubar/) measure their lists after the browser lays out a frame and before it paints, so mounting them no longer forces style or layout. Overflow fades, indicators, the selected tab's scroll position and tab stops still show from the first painted frame. A tab list that mounts hidden scrolls its selected tab into view when it is shown.
+[Release notes](https://github.com/cognitap/radiant/releases/tag/v0.16.3)
 
 ## Upgrade existing themes
 
