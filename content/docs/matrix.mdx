@@ -38,4 +38,4 @@ Give the grid an accessible name. Use `altText` to name a cell whose only conten
 | `MatrixMarker`                                                       | `variant` (`solid` or `outline`), `series`.                                                 |
 | `MatrixRegion`                                                       | `row`, `column`, `rowSpan`, `columnSpan`, `label`, `series`. Add it directly to the Matrix. |
 
-Region coordinates start at 1 and exclude headers. Theme the cell size, gap, and radius with `components.matrix`.
+Region coordinates start at 1 and exclude headers. Theme the cell size, gap, and radius with `components.matrix`. A scrolling Matrix fades each end that hides cells; set the fade length with `edgeFade` or `--rad-matrix-edge-fade` (default `2rem`), or `0` to cut sharply.
