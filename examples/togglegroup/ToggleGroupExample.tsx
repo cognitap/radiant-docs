@@ -13,6 +13,7 @@ export function ToggleGroupExample() {
         <ToggleGroup
           aria-label="Text alignment"
           variant="segmented"
+          dragToSelect
           value={alignment}
           onValueChange={setAlignment}
         >
