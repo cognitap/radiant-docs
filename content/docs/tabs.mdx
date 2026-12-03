@@ -27,7 +27,7 @@ Drag or swipe a crowded tab strip to see more tabs. With `dragToSelect` on `Tabs
 
 ## Styling
 
-The list and panels share the same corners. When a horizontal list scrolls, partially visible tabs follow the track’s corner shape at the clipped edge. Selected tabs have a soft accent and keyboard focus adds an outline. Set `components.tabs` in your [theme](/docs/foundations/theming/) to style these parts.
+The list and panels share the same corners. When a horizontal list scrolls, partially visible tabs follow the track’s corner shape at the clipped edge, and each end that hides more tabs fades out. Tabs cut at that end also blur, except the selected tab. Right-to-left lists fade without blurring. Set the fade length with `components.tabs.edgeFade` or `--rad-tabs-edge-fade`, and the blur with `edgeBlur` or `--rad-tabs-edge-blur`. The fade takes a length, not a percentage. Set both to `0` to cut tabs sharply. Selected tabs have a soft accent and keyboard focus adds an outline. Set `components.tabs` in your [theme](/docs/foundations/theming/) to style these parts.
 
 ## API
 
