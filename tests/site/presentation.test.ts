@@ -475,24 +475,24 @@ test('ScrollArea shows keyboard scrolling, wheel scrolling and thumb dragging in
         )
 
         async function scroll(action: () => Promise<void>) {
-          // Chromium animates native scrolling. Wait for it before sending another gesture.
-          await Promise.all([
-            viewport.evaluate(
-              node =>
-                new Promise<void>((resolve, reject) => {
-                  const timer = setTimeout(() => {
-                    node.removeEventListener('scrollend', done)
-                    reject(new Error('Native scroll did not finish.'))
-                  }, 3000)
-                  function done() {
-                    clearTimeout(timer)
-                    resolve()
-                  }
-                  node.addEventListener('scrollend', done, { once: true })
-                })
-            ),
-            action()
-          ])
+          // Chromium animates native scrolling. Wait for it before sending another gesture. The
+          // listener is in place before the gesture starts, so a scroll that ends early is not missed.
+          const ended = await viewport.evaluateHandle(node => {
+            let finish = () => {}
+            const done = new Promise<void>(resolve => (finish = resolve))
+            node.addEventListener('scrollend', finish, { once: true })
+            return {
+              wait: () =>
+                Promise.race([
+                  done,
+                  new Promise<never>((_, reject) =>
+                    setTimeout(() => reject(new Error('Native scroll did not finish.')), 3000)
+                  )
+                ])
+            }
+          })
+          await action()
+          await ended.evaluate(scrolling => scrolling.wait())
         }
         await viewport.focus()
         await scroll(() => page.keyboard.press('PageDown'))
