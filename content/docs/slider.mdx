@@ -3,7 +3,10 @@ title: Slider
 description: Pick a number within a range.
 ---
 
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
 import { SliderDemo } from '../../components/SliderDemo'
+import { YearStops } from '../../examples/slider/YearStops'
 
 <SliderDemo />
 
@@ -13,17 +16,35 @@ Use Slider for a value like volume or brightness. Use [RangeSlider](/docs/range-
 
 Set `snapOnRelease` to drag smoothly and settle on the nearest step when you let go. In this mode, omitting `step` or setting `step="any"` keeps the exact position.
 
+## Examples
+
+### Uneven stops
+
+<Demo
+  title="Choose a dated year"
+  files={['slider/YearStops.tsx', 'slider/year-stops.css']}
+>
+  <DemoPreview>
+    <YearStops />
+  </DemoPreview>
+</Demo>
+
+Pass `stops` when only some values make sense, such as the years something happened. Each stop sits on the track by its value, so a long gap between two years stays long. A drag snaps to the nearest stop. With `snapOnRelease` the drag moves freely and settles on the nearest stop when you let go. Change events fire only when the value moves to another stop.
+
 ## Accessibility
 
 Name the slider with [Field](/docs/field/), `aria-label`, or `aria-labelledby`. Use `aria-valuetext` to include units, such as “40 percent”. Arrow keys move by one step. Home and End jump to the bounds.
 
+With `stops`, arrow keys move one stop, Page Up and Page Down move about a tenth of the track, and Home and End go to the first and last stop.
+
 ## API
 
-| Prop                      | Use                                                                                               |
-| ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `min` / `max` / `step`    | Set the bounds and increment. Defaults are 0, 100, and 1. Use `step="any"` for continuous values. |
-| `defaultValue`            | Sets the initial value and the value restored by form reset. Defaults to the midpoint.            |
-| `value` / `onValueChange` | Control the value and receive the next number.                                                    |
-| `name` / `form`           | Include the slider in a form.                                                                     |
-| `orientation`             | Defaults to horizontal. Use vertical to increase from bottom to top.                              |
-| `controlSize`             | Sets the control size. Defaults to medium.                                                        |
+| Prop                      | Use                                                                                                                   |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `min` / `max` / `step`    | Set the bounds and increment. Defaults are 0, 100, and 1. Use `step="any"` for continuous values.                     |
+| `stops`                   | The only values the slider takes. `min` and `max` default to the first and last stop. Cannot be combined with `step`. |
+| `defaultValue`            | Sets the initial value and the value restored by form reset. Defaults to the midpoint.                                |
+| `value` / `onValueChange` | Control the value and receive the next number.                                                                        |
+| `name` / `form`           | Include the slider in a form.                                                                                         |
+| `orientation`             | Defaults to horizontal. Use vertical to increase from bottom to top.                                                  |
+| `controlSize`             | Sets the control size. Defaults to medium.                                                                            |
