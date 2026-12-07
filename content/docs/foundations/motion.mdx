@@ -42,6 +42,12 @@ cover press, disclosure, dialog, drag, follow and layout. Profiles are serializa
 parts of theme documents. `mode: 'off'` cancels spatial motion. System reduced
 motion always wins; React bindings subscribe to preference changes.
 
+`MotionProvider` takes an optional `mode` that replaces the theme's mode for its
+subtree and keeps the theme's springs. `<MotionProvider mode="system">` lets one
+part of a page spring under a theme with `mode: 'off'`. Put it inside any
+`ThemeScope`, which sets its own theme's profile. A theme's explicit `skeleton`
+still wins.
+
 Changing a destination retains position and momentum. Physics edits wait until
 rest. A physical spring needs a stateful runtime: a sampled CSS easing cannot
 retain that state during interruption. Existing duration/easing tokens still

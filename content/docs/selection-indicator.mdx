@@ -1,0 +1,59 @@
+---
+title: SelectionIndicator
+description: Draw a tile behind the selected item in your own group.
+---
+
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { ChartRange } from '../../examples/selection-indicator/ChartRange'
+
+<Demo
+  title="Chart range"
+  files={['selection-indicator/ChartRange.tsx', 'selection-indicator/chart-range.css']}
+>
+  <DemoPreview>
+    <ChartRange />
+  </DemoPreview>
+</Demo>
+
+## Usage
+
+Render SelectionIndicator inside the element that holds your items, and give that element `position: relative` and `isolation: isolate`. The tile sits behind the selected item and hides when nothing is selected. It lines up inside scaled ancestors and scrolled containers, and around inline-block items on wrapped lines of text. Use [ToggleGroup](/docs/toggle-group/) or [Tabs](/docs/tabs/) when Radiant should own the selection too.
+
+## State
+
+By default the selected item is the descendant with `aria-pressed="true"`, `aria-selected="true"` or `aria-current`. Set `selector` to match another item. The indicator measures again when an attribute changes, so your `selector` must start and stop matching through an attribute, such as `[data-active]`, not through a property, such as `:checked`.
+
+The indicator follows when the selection changes or the selected item resizes. Set `itemSelector` to the items whose size changes can move the selected one. It defaults to every item with one of those ARIA attributes.
+
+## Accessibility
+
+The tile is decorative and hidden from assistive technology. Keep the selection on the items themselves with `aria-pressed`, `aria-selected` or `aria-current`, and name the group.
+
+## Motion
+
+Inside [MotionProvider](/docs/foundations/motion/) the tile springs to the new selection on the theme's `follow` spring. With `stretch`, the edges ahead pull harder than the edges behind, so the tile stretches on its way and gathers itself when it arrives. Reduced motion and `motion="off"` move it at once.
+
+## Styling
+
+Set these variables on the indicator or any ancestor. `className` also reaches the tile. In forced colors the tile shows a highlight outline.
+
+| Variable                                  | Purpose                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| `--rad-selection-indicator-color`         | Tile color. Defaults to the theme's selected control background. |
+| `--rad-selection-indicator-radius`        | Corner radius. Defaults to the control radius.                   |
+| `--rad-selection-indicator-outset-inline` | How far the tile reaches past the item's inline edges.           |
+| `--rad-selection-indicator-outset-block`  | How far the tile reaches past the item's block edges.            |
+
+A negative outset tucks the tile inside the item.
+
+## API
+
+| Prop           | Purpose                                                                |
+| -------------- | ---------------------------------------------------------------------- |
+| `selector`     | Selector for the selected descendant. Must match through an attribute. |
+| `itemSelector` | Items whose size changes can move the selected one.                    |
+| `stretch`      | Under `MotionProvider`, edges ahead lead and edges behind follow.      |
+| `motion`       | `inherit` (default) or `off`                                           |
+
+SelectionIndicator renders a `span` and takes its other props, except children, `role` and accessible names.
