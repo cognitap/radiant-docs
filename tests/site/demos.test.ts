@@ -29,6 +29,33 @@ test('AudioPlayer demo can seek on a static host', async () => {
   })
 })
 
+test('Slider stops demo moves between dated years and marks the years passed', async () => {
+  await withSite(async (baseURL, browser) => {
+    const page = await browser.newPage(),
+      errors = track(page)
+    try {
+      await page.goto(`${baseURL}/docs/slider/`)
+      const demo = page.getByRole('region', { name: 'Choose a dated year', exact: true })
+      await demo.locator('.demo-reset:enabled').waitFor()
+      const year = demo.getByRole('slider', { name: 'Year', exact: true })
+      const passed = demo.locator('.year-stops-ticks i[data-passed]')
+      assert.equal(await year.inputValue(), '1867')
+      await year.press('ArrowRight')
+      assert.equal(await year.inputValue(), '1896')
+      await year.press('Home')
+      await year.press('PageUp')
+      assert.equal(await year.inputValue(), '1844')
+      assert.equal(await passed.count(), 3)
+      await year.press('End')
+      assert.equal(await year.inputValue(), '1904')
+      assert.equal(await passed.count(), 12)
+      assert.deepEqual(errors, [])
+    } finally {
+      await page.close()
+    }
+  })
+})
+
 test('Button demo keeps focus and blocks repeat activation while a native submit is pending', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage({ viewport: { width: 320, height: 900 } }),
