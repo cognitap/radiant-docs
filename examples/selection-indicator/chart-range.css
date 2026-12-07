@@ -1,0 +1,21 @@
+.chart-range {
+  position: relative;
+  isolation: isolate;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.chart-range button {
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: var(--rad-control-radius, 0.5rem);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chart-range button:focus-visible {
+  outline: 2px solid var(--rad-color-accent, currentColor);
+  outline-offset: 2px;
+}

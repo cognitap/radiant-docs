@@ -56,6 +56,102 @@ test('Slider stops demo moves between dated years and marks the years passed', a
   })
 })
 
+test('SelectionIndicator demo settles its tile behind the pressed range', async () => {
+  await withSite(async (baseURL, browser) => {
+    const page = await browser.newPage(),
+      errors = track(page)
+    try {
+      await page.goto(`${baseURL}/docs/selection-indicator/`)
+      const demo = page.getByRole('region', { name: 'Chart range', exact: true })
+      await demo.locator('.demo-reset:enabled').waitFor()
+      const month = demo.getByRole('button', { name: 'Month', exact: true })
+      await month.click()
+      assert.equal(await month.getAttribute('aria-pressed'), 'true')
+      await page.waitForFunction(
+        () => {
+          const tile = document.querySelector<HTMLElement>(
+            '.chart-range [data-slot~="selection-indicator"]'
+          )
+          const pressed = document.querySelector('.chart-range [aria-pressed="true"]')
+          if (!tile || tile.hidden || !pressed) return false
+          const a = tile.getBoundingClientRect(),
+            b = pressed.getBoundingClientRect()
+          return (['left', 'top', 'width', 'height'] as const).every(
+            side => Math.abs(a[side] - b[side]) < 1
+          )
+        },
+        undefined,
+        { timeout: 5_000 }
+      )
+      assert.deepEqual(errors, [])
+    } finally {
+      await page.close()
+    }
+  })
+})
+
+test('Centred tabs demo keeps the selected month in the middle of the list', async () => {
+  await withSite(async (baseURL, browser) => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 } }),
+      errors = track(page)
+    try {
+      await page.goto(`${baseURL}/docs/tabs/`)
+      const demo = page.getByRole('region', { name: 'Report months', exact: true })
+      await demo.locator('.demo-reset:enabled').waitFor()
+      const list = demo.getByRole('tablist', { name: 'Month', exact: true })
+      // How far the tab's centre sits from the centre of the list's scrollport.
+      const offCentre = (name: string) =>
+        list.evaluate((node, name) => {
+          const tab = [...node.querySelectorAll('[role="tab"]')].find(
+            item => item.textContent === name
+          )!
+          const style = getComputedStyle(node),
+            box = node.getBoundingClientRect(),
+            rect = tab.getBoundingClientRect()
+          const start = box.left + node.clientLeft + (parseFloat(style.scrollPaddingLeft) || 0)
+          const end =
+            box.left +
+            node.clientLeft +
+            node.clientWidth -
+            (parseFloat(style.scrollPaddingRight) || 0)
+          return rect.left + rect.width / 2 - (start + end) / 2
+        }, name)
+      const centred = async (name: string) => {
+        const started = Date.now()
+        let offset = await offCentre(name)
+        while (Math.abs(offset) >= 1 && Date.now() - started < 5_000) {
+          await page.waitForTimeout(50)
+          offset = await offCentre(name)
+        }
+        assert.ok(Math.abs(offset) < 1, `${name} sits ${offset}px from the centre`)
+      }
+      assert.ok(
+        await list.evaluate(node => node.scrollWidth > node.clientWidth),
+        'the months overflow the list'
+      )
+      await centred('June')
+      const june = list.getByRole('tab', { name: 'June', exact: true })
+      await june.focus()
+      await june.press('ArrowRight')
+      assert.equal(
+        await list.getByRole('tab', { name: 'July', exact: true }).getAttribute('aria-selected'),
+        'true'
+      )
+      await centred('July')
+      await page.keyboard.press('End')
+      await page.waitForFunction(
+        node => node.scrollLeft >= node.scrollWidth - node.clientWidth - 1,
+        await list.elementHandle(),
+        { timeout: 5_000 }
+      )
+      assert.ok((await offCentre('December')) > 1, 'the last month stops short of the centre')
+      assert.deepEqual(errors, [])
+    } finally {
+      await page.close()
+    }
+  })
+})
+
 test('Button demo keeps focus and blocks repeat activation while a native submit is pending', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage({ viewport: { width: 320, height: 900 } }),

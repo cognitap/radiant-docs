@@ -14,7 +14,14 @@ export const categories = [
   {
     title: 'Actions',
     description: 'Buttons and the bars that group them.',
-    slugs: ['button', 'copy-button', 'button-group', 'toggle-group', 'toolbar']
+    slugs: [
+      'button',
+      'copy-button',
+      'button-group',
+      'toggle-group',
+      'toolbar',
+      'selection-indicator'
+    ]
   },
   {
     title: 'Inputs',
