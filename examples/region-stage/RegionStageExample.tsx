@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import {
   RegionStage,
   RegionStageControls,
@@ -43,35 +43,42 @@ export function PickRoom() {
           zoomOutLabel="Zoom out"
           zoomResetLabel="Reset view"
         />
-        <RegionStageViewport viewBox="0 0 360 200">
-          {rooms.map(item => (
-            <Fragment key={item.value}>
-              <RegionStageRegion
-                value={item.value}
-                aria-label={item.label}
-                rect={item.rect}
-              />
-              <text
-                aria-hidden
-                pointerEvents="none"
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontSize={18}
-                x={item.x}
-                y={item.y}
-                fill={room === item.value ? 'var(--rad-color-accent-foreground)' : 'currentColor'}
+        <RegionStageViewport
+          viewBox="0 0 360 200"
+          overlay={
+            <>
+              {rooms.map(item => (
+                <text
+                  key={item.value}
+                  aria-hidden
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize={18}
+                  x={item.x}
+                  y={item.y}
+                  fill={room === item.value ? 'var(--rad-color-accent-foreground)' : 'currentColor'}
+                >
+                  {item.label}
+                </text>
+              ))}
+              <RegionStagePin
+                x={322}
+                y={150}
+                aria-label="Fire exit"
               >
-                {item.label}
-              </text>
-            </Fragment>
+                <p style={{ margin: 0 }}>Exit to the north stairwell.</p>
+              </RegionStagePin>
+            </>
+          }
+        >
+          {rooms.map(item => (
+            <RegionStageRegion
+              key={item.value}
+              value={item.value}
+              aria-label={item.label}
+              rect={item.rect}
+            />
           ))}
-          <RegionStagePin
-            x={322}
-            y={150}
-            aria-label="Fire exit"
-          >
-            <p style={{ margin: 0 }}>Exit to the north stairwell.</p>
-          </RegionStagePin>
         </RegionStageViewport>
       </RegionStage>
       <p

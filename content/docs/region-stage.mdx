@@ -11,6 +11,8 @@ import { PickRoomDemo } from '../../components/RegionStageDemo'
 
 Define the drawing in `RegionStageViewport` using SVG coordinates. Add named regions and pins, and give the zoom controls their labels. A pin with children opens a [Popover](/docs/popover/) that follows it while it stays in view.
 
+Hover, selection, and focus outlines draw above the viewport's children. Put names and pins in `overlay` so that no outline runs through them. The pointer passes through the overlay to the regions underneath, except on pins.
+
 Use `rect` with `x`, `y`, `width`, and `height` for a region with themed corners. Use `d` or SVG shapes to draw custom boundaries.
 
 Use [Stage](/docs/stage/) to add a titled frame or [Matrix](/docs/matrix/) for places arranged in rows and columns.
@@ -38,6 +40,6 @@ Drag to pan a zoomed view, pinch to zoom, or hold Ctrl or Meta while scrolling t
 | --------------------- | ----------------------------------------------------------------------------------- |
 | `RegionStage`         | `type`, `value`, `defaultValue`, `onValueChange`, `maxZoom` (8 by default).         |
 | `RegionStageControls` | `zoomInLabel`, `zoomOutLabel`, `zoomResetLabel`, `controlSize`.                     |
-| `RegionStageViewport` | SVG `viewBox` with positive width and height.                                       |
+| `RegionStageViewport` | SVG `viewBox` with positive width and height. `overlay` draws above the outlines.   |
 | `RegionStageRegion`   | Unique `value`, `rect` bounds, SVG `d`, or shape children. Optional `series` color. |
 | `RegionStagePin`      | `x` and `y` in drawing units. Use `open` and `onOpenChange` to control its callout. |
