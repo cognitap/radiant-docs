@@ -41,7 +41,7 @@ By default, moving focus selects the tab. Use `activationMode="manual"` for pane
 
 Drag or swipe a crowded tab strip to see more tabs. A scrolling list brings the selected or focused tab just inside the nearer edge. Set `reveal="center"` on `TabsList` to centre it instead, short of the list's ends. Keyboard navigation scrolls the focused tab into view and respects reduced motion.
 
-With `dragToSelect` on `TabsList`, the outline moves and resizes as you drag between enabled tabs. Releasing selects the nearest enabled tab. Add `MotionProvider` to spring the outline between positions. A scrolling list then scrolls to the selected tab on the same spring, so a centred outline holds still while the tabs slide under it. It travels only where the list cannot scroll. Wheel and touch input take the scroll back at once. The outline follows the pointer directly with reduced motion.
+With `dragToSelect` on `TabsList`, the outline moves and resizes as you drag between enabled tabs, and releasing selects the nearest. In a scrolling list, a finger or pen scrolls instead. Under `MotionProvider` the outline springs, and a scrolling list follows on the same spring, so a centred outline holds still while the tabs slide under it. It travels only where the list cannot scroll. Wheel and touch take the scroll back at once. With reduced motion, the outline follows the pointer directly.
 
 ## Styling
 
