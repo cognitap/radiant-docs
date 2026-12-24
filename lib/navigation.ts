@@ -143,6 +143,7 @@ export const categories = [
       'annotated-text',
       'carousel',
       'audio-player',
+      'timer',
       'region-stage',
       'relation-graph'
     ]

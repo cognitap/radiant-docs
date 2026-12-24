@@ -3,12 +3,11 @@ title: Build with agents
 description: Render, check and extend the interfaces your agent composes from Radiant.
 ---
 
-import { AgentsDemo, AgentsExtensionDemo } from '@/components/AgentsDemo'
+import { AgentsDemo, AgentsExtensionDemo, AgentsFormulaDemo } from '@/components/AgentsDemo'
 
 Your agent describes an interface as [A2UI](https://a2ui.org) messages, and
-Radiant renders them with its own components. Radiant never calls a model and
-needs no API key: your app owns the prompt, the model call, storage and what
-each action does.
+Radiant renders them with its own components. Radiant never calls a model: your
+app owns the prompt, the model call, storage and what each action does.
 
 <AgentsDemo />
 
@@ -23,18 +22,26 @@ import { radiantA2uiExtensionRegistry } from '@cognitap/radiant/a2ui'
 const catalog = radiantA2uiExtensionRegistry.toCatalogJson()
 ```
 
-`renderCatalogGuidance(radiantCatalog)` from `@cognitap/radiant/catalog`, served
-here as [/llms.txt](/llms.txt), is the protocol-independent catalog. Its names
-differ from A2UI's, so use it only for an adapter to another protocol.
+For another protocol, adapt `renderCatalogGuidance(radiantCatalog)` from
+`@cognitap/radiant/catalog`, served here as [/llms.txt](/llms.txt).
 
 ## Render a surface
 
 Pass the messages for one surface to `A2uiSurface` in a client component.
-Append messages as they stream in: missing components show as skeletons, text
-still on its way reserves a line, and controls keep their state and focus. A
+Append messages as they stream in: what is missing shows as a skeleton, and
+controls keep their state and focus. A
 refused message clears those placeholders and `aria-busy` until the next
 accepted one. The nearest [ThemeScope](/docs/foundations/theming/), not the
 agent's theme hints, decides how it looks.
+
+## Let a surface work things out
+
+In the extension catalog, `calculate` works out a formula from the surface's
+values, and again whenever one changes. `setValue` lets a Button write a value
+without sending an action. Check formulas on the server with
+`checkA2uiFormula`.
+
+<AgentsFormulaDemo />
 
 ## Check accessibility on the server
 
@@ -55,14 +62,13 @@ await saveSurface(fixed)
 Buttons send named actions, requested context and surface state to
 `onAction`. Handle them locally or in your agent. `onDiagnostic` reports
 corrected or dropped props and error codes. Unknown components render as text.
-If a browser adapter throws, its node shows available fallback text and its
-siblings stay interactive. The diagnostic identifies the node. Changing its
-props or metadata retries the adapter.
+If a component throws, its node shows fallback text, its siblings stay
+interactive and a diagnostic names the node. New props retry it.
 
 ## Media and links
 
 Wrap surfaces in `A2uiMediaProvider`. Pass `icons` or use `lucideA2uiIcons` from
-`@cognitap/radiant/a2ui/lucide`. Nested providers inherit the nearest icon map.
+`@cognitap/radiant/a2ui/lucide`. Nested providers inherit icons.
 Media loads the absolute URL approved by every enclosing `urlPolicy`.
 Unmapped icons and rejected URLs produce diagnostics. To navigate, handle a
 named action in `onAction`.

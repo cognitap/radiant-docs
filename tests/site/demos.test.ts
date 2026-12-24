@@ -29,6 +29,48 @@ test('AudioPlayer demo can seek on a static host', async () => {
   })
 })
 
+test('Timer demo shows the step of the elapsed time and starts counting', async () => {
+  await withSite(async (baseURL, browser) => {
+    const page = await browser.newPage(),
+      errors = track(page)
+    try {
+      await page.goto(`${baseURL}/docs/timer/`)
+      const demo = page.getByRole('region', { name: 'Follow a brew', exact: true })
+      await demo.locator('.demo-reset:enabled').waitFor()
+      const scrubber = demo.getByRole('slider', { name: 'Elapsed time', exact: true })
+      await scrubber.press('End')
+      await demo.locator('p').getByText('Let it drain.').waitFor()
+      await demo.getByRole('button', { name: 'Start', exact: true }).click()
+      await demo.locator('p').getByText('let the coffee bloom').waitFor()
+      await demo.getByRole('button', { name: 'Pause', exact: true }).click()
+      assert.ok(Number(await scrubber.inputValue()) > 0)
+      assert.deepEqual(errors, [])
+    } finally {
+      await page.close()
+    }
+  })
+})
+
+test('Dough demo works out its amounts and resets', async () => {
+  await withSite(async (baseURL, browser) => {
+    const page = await browser.newPage(),
+      errors = track(page)
+    try {
+      await page.goto(`${baseURL}/docs/agents/`)
+      const demo = page.getByRole('region', { name: 'Work out a dough', exact: true })
+      await demo.locator('.demo-reset:enabled').waitFor()
+      await demo.getByText('640 g flour, 416 g water').waitFor()
+      await demo.getByRole('slider', { name: 'Pizzas: 4', exact: true }).press('ArrowRight')
+      await demo.getByText('800 g flour, 520 g water').waitFor()
+      await demo.getByRole('button', { name: 'Back to 4', exact: true }).click()
+      await demo.getByText('640 g flour, 416 g water').waitFor()
+      assert.deepEqual(errors, [])
+    } finally {
+      await page.close()
+    }
+  })
+})
+
 test('Slider stops demo moves between dated years and marks the years passed', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage(),

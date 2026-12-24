@@ -1,0 +1,50 @@
+---
+title: Timer
+description: Count up to a set length, with pause and seek.
+---
+
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { BrewTimer } from '../../examples/timer/BrewTimer'
+
+<Demo
+  title="Follow a brew"
+  files={['timer/BrewTimer.tsx']}
+>
+  <DemoPreview>
+    <BrewTimer />
+  </DemoPreview>
+</Demo>
+
+## Usage
+
+Use Timer when the rest of the page follows the time, such as the steps of a recipe. Read the elapsed seconds in `onValueChange`. To play a sound file, use [AudioPlayer](/docs/audio-player/).
+
+## State
+
+`value` and `running` can each be controlled. `data-state` is `paused`, `running` or `complete`. Starting a complete timer begins again from zero.
+
+Timer follows the clock, so a page that was hidden catches up when it is shown.
+
+## Accessibility
+
+The label names the group, and the toggle's name changes between `startLabel` and `pauseLabel`. While the timer runs, a scrubber focused by keyboard holds its value, so a screen reader is not interrupted every second. The scrubber's keys work as in [Slider](/docs/slider/).
+
+## Styling
+
+Timer shares its bar with AudioPlayer, so the `--rad-audio-player-*` variables style both. `--rad-timer-label-gap` sets the space under the label.
+
+## API
+
+| Prop                         | Purpose                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| `label`                      | What is being timed.                                                               |
+| `duration`                   | Length in seconds.                                                                 |
+| `value` / `defaultValue`     | Elapsed seconds, controlled or initial.                                            |
+| `onValueChange`              | Receives the elapsed seconds, with fractions, on every frame and seek.             |
+| `running` / `defaultRunning` | Whether it counts, controlled or initial.                                          |
+| `onRunningChange`            | Hears a start, a pause and the end.                                                |
+| `startLabel` / `pauseLabel`  | Name the toggle in each state. Both are required.                                  |
+| `seekLabel`                  | Names the scrubber. Required.                                                      |
+| `locale`                     | Format the time. Defaults to the nearest [LocaleProvider](/docs/locale-provider/). |
+| `controlSize` / `parts`      | Set the size or style the label, toggle, scrubber and time.                        |
