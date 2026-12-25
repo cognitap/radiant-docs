@@ -13,7 +13,7 @@ import {
 } from '@cognitap/radiant'
 import { readThemeDocument } from './workshop-theme.ts'
 import type { ColorRecipe } from './workshop-color'
-import type { GeometryRecipe } from './workshop-geometry'
+import { geometryKeys, type GeometryRecipe } from './workshop-geometry.ts'
 import manifest from '../../package.json' with { type: 'json' }
 
 export type PortableDocument = ThemeDocument
@@ -91,17 +91,7 @@ function validateConfiguration(value: Record<string, unknown>): Configuration {
     record(recipes.geometry, 'recipes.geometry')
     keys(recipes.geometry, ['values', 'modes'], 'recipes.geometry')
     record(recipes.geometry.values, 'recipes.geometry.values')
-    for (const key of [
-      'spacing',
-      'density',
-      'controlRadius',
-      'surfaceRadius',
-      'controlBorderWidth',
-      'surfaceBorderWidth',
-      'borderStyle',
-      'elevation',
-      'backdropOpacity'
-    ]) {
+    for (const key of geometryKeys) {
       if (recipes.geometry.values[key] === undefined)
         throw new Error(
           `Saved geometry recipe is missing ${key}. Import the theme document alone to preserve its values.`

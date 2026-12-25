@@ -468,7 +468,7 @@ function WorkshopShell({
               >
                 <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
               </svg>
-              <span className="workshop-history-label">Undo</span>
+              <span className="workshop-sr-only">Undo</span>
             </Button>
             <Button
               variant="outline"
@@ -483,7 +483,7 @@ function WorkshopShell({
               >
                 <path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
               </svg>
-              <span className="workshop-history-label">Redo</span>
+              <span className="workshop-sr-only">Redo</span>
             </Button>
             <Button
               variant="outline"
@@ -498,7 +498,7 @@ function WorkshopShell({
               >
                 <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 12v6M9 15h6" />
               </svg>
-              <span className="workshop-history-label">New theme</span>
+              <span className="workshop-sr-only">New theme</span>
             </Button>
             <NewThemeDialog
               open={starting}

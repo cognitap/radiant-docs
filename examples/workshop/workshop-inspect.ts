@@ -1,12 +1,14 @@
 import {
   defineMotionProfile,
+  typographyRoles,
   type MotionInteraction,
   type MotionProfileInput
 } from '@cognitap/radiant'
 import { editors, type Editor } from './workshop-theme.ts'
 import { roleNames, type ColorRecipe, type Mode, type Role } from './workshop-color.ts'
 import { geometryDials } from './workshop-geometry.ts'
-import { motionDials, motionScopes } from './workshop-motion.ts'
+import { motionScopes } from './workshop-motion.ts'
+import { springDials } from './workshop-motion-view.ts'
 import { styleName } from './workshop-typography.ts'
 
 export type TokenName = `--rad-${string}`
@@ -131,24 +133,6 @@ define(['--rad-surface-backdrop'], fixed(
   'color'
 ))
 
-export const typographyRoles = [
-  'prose-title',
-  'prose-heading',
-  'prose-subheading',
-  'prose-body',
-  'prose-lead',
-  'prose-small',
-  'prose-quote',
-  'ui-title',
-  'ui-body',
-  'ui-label',
-  'ui-supporting',
-  'ui-caption',
-  'ui-metric',
-  'ui-eyebrow',
-  'display',
-  'code'
-] as const
 const styleProperties = [
   'family',
   'size',
@@ -258,10 +242,10 @@ function springSource(slot: string, { motion }: SourceContext): StyleSource | un
   const spring = defineMotionProfile(motion).interactions[interaction]
   return {
     editor: 'motion',
-    field: `${overridden ? interaction : 'shared'}.${motionDials[0]!.key}`,
+    field: `${overridden ? interaction : 'shared'}.${springDials[0]!.key}`,
     label: `${motionScopes.find(scope => scope.id === interaction)!.label} physics`,
     kind: 'physics',
-    value: motionDials.map(dial => `${dial.label.toLowerCase()} ${spring[dial.key]}`).join(' · '),
+    value: springDials.map(dial => `${dial.label.toLowerCase()} ${spring[dial.key]}`).join(' · '),
     note: overridden ? undefined : 'Inherits common physics'
   }
 }

@@ -18,21 +18,12 @@ import {
   themeChanges,
   viewTheme
 } from '../examples/workshop/workshop-snapshot.ts'
-import {
-  handoffAPI,
-  jsonText,
-  type Configuration,
-  type ImportData
-} from '../examples/workshop/workshop-handoff.ts'
-
-function configurationOf(value: ImportData): Configuration {
-  if (value.kind !== 'radiant-workshop') throw new TypeError('Expected a workshop configuration.')
-  return value
-}
+import { handoffAPI, jsonText } from '../examples/workshop/workshop-handoff.ts'
 import { sharePayload } from '../examples/workshop/workshop-share.ts'
 import { readThemeDocument } from '../examples/workshop/workshop-theme.ts'
 import { colorAPI, colorFields, defaultColorRecipe } from '../examples/workshop/workshop-color.ts'
 import { geometryFields } from '../examples/workshop/workshop-geometry.ts'
+import { configurationOf } from './workshop-imports.ts'
 
 test("the gallery is Radiant's example themes, each with a few words of character", () => {
   assert.deepEqual(

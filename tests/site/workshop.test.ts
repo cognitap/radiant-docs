@@ -3,6 +3,8 @@ import test from 'node:test'
 import type { Page } from 'playwright'
 import { capture, withSite } from './site.ts'
 
+const marker = 'export const themeDocument = '
+
 test('a workshop journey edits each section and opens the same share link', async () => {
   await withSite(async (baseURL, browser) => {
     for (const viewport of [
@@ -127,7 +129,6 @@ async function journey(page: Page, baseURL: string, width: number) {
 }
 
 function document(source: string) {
-  const marker = 'export const themeDocument = '
   const start = source.indexOf(marker)
   const end = source.indexOf(' satisfies ThemeDocument')
   if (start < 0 || end < start) throw new Error('Typed theme export is missing')
@@ -143,15 +144,10 @@ async function exportText(page: Page) {
   let text = ''
   while (Date.now() - started < 8_000) {
     text = await field.inputValue()
-    if ((await handoff.getAttribute('data-settling')) === null && text.includes(marker()))
-      return text
+    if ((await handoff.getAttribute('data-settling')) === null && text.includes(marker)) return text
     await page.waitForTimeout(50)
   }
   throw new Error('Typed theme export did not settle')
-}
-
-function marker() {
-  return 'export const themeDocument = '
 }
 
 async function section(page: Page, name: string) {
