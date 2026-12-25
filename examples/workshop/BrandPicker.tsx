@@ -119,10 +119,6 @@ export function BrandPicker({
         onPointerMove={event => {
           if (event.currentTarget.hasPointerCapture(event.pointerId)) queuePointer(event)
         }}
-        onPointerUp={event => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId))
-            event.currentTarget.releasePointerCapture(event.pointerId)
-        }}
       >
         <span
           className="color-brand-thumb"

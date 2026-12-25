@@ -458,12 +458,14 @@
 }
 
 /* Typography handles: drag the selected text's measure, size and leading on the text itself. */
-.text-handles {
+.text-handles,
+.geometry-handles {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.text-handle {
+.text-handle,
+.geometry-handle {
   position: absolute;
   width: 0;
   height: 0;
@@ -501,7 +503,8 @@
   outline: 2px solid var(--docs-accent);
   outline-offset: 2px;
 }
-.text-handle-readout {
+.text-handle-readout,
+.geometry-handle-readout {
   position: absolute;
   left: 0.75rem;
   top: -1.9rem;
@@ -545,17 +548,6 @@
 }
 
 /* Geometry handles: drag a control's corner and height and a surface's corner on the preview. */
-.geometry-handles {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.geometry-handle {
-  position: absolute;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
 .geometry-handle .geometry-grip {
   box-sizing: border-box;
   pointer-events: auto;
@@ -569,21 +561,6 @@
   height: 0.6rem;
   border-radius: 0.2rem;
   cursor: ns-resize;
-}
-.geometry-handle-readout {
-  position: absolute;
-  left: 0.75rem;
-  top: -1.9rem;
-  display: none;
-  padding: 0.15rem 0.45rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
-  color: var(--docs-background, #fff);
-  background: var(--docs-foreground, #111);
-  border-radius: 0.3rem;
-  pointer-events: none;
 }
 .geometry-handle:hover .geometry-handle-readout,
 .geometry-handle:focus-within .geometry-handle-readout,

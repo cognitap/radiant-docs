@@ -1,25 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { updateThemeDocument, type ThemeSectionExport } from '@cognitap/radiant'
+import { updateThemeDocument } from '@cognitap/radiant'
 import {
   handoffAPI,
   jsonText,
   maxConfigurationBytes,
-  type Configuration,
-  type ImportData,
   type Recipes
 } from '../examples/workshop/workshop-handoff.ts'
-
-function configurationOf(value: ImportData): Configuration {
-  if (value.kind !== 'radiant-workshop') throw new TypeError('Expected a workshop configuration.')
-  return value
-}
-function sectionsOf(value: ImportData): ThemeSectionExport {
-  if (value.kind !== 'radiant-theme-sections') throw new TypeError('Expected theme sections.')
-  return value
-}
 import { decodeShare, encodeShare, maxShareLength } from '../examples/workshop/workshop-share.ts'
 import { handoffFixture } from '../scripts/handoff-fixture.mjs'
+import { configurationOf, sectionsOf } from './workshop-imports.ts'
 
 test('share transport round trips Unicode, rejects unsupported/damaged links and bounds expanded data', async () => {
   const text = JSON.stringify({ name: 'Árvíztűrő tükörfúrógép 🌈', value: 'x'.repeat(1000) })

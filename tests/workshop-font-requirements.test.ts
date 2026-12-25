@@ -7,17 +7,9 @@ import {
   fontSetup
 } from '../examples/workshop/font-requirements.ts'
 import { curatedFonts, applyTrialFont } from '../examples/workshop/workshop-fonts.ts'
-import {
-  handoffAPI,
-  type Configuration,
-  type ImportData
-} from '../examples/workshop/workshop-handoff.ts'
+import { handoffAPI } from '../examples/workshop/workshop-handoff.ts'
 import { readThemeDocument } from '../examples/workshop/workshop-theme.ts'
-
-function configurationOf(value: ImportData): Configuration {
-  if (value.kind !== 'radiant-workshop') throw new TypeError('Expected a workshop configuration.')
-  return value
-}
+import { configurationOf } from './workshop-imports.ts'
 
 const base = () =>
   defineThemeDocument({

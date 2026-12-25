@@ -122,14 +122,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.workshop-history-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .workshop-nav-count {
   display: inline-block;
   min-width: 1.25em;

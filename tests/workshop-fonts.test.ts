@@ -16,18 +16,9 @@ import {
   readThemeDocument,
   type SectionPatch
 } from '../examples/workshop/workshop-theme.ts'
-import {
-  handoffAPI,
-  jsonText,
-  type Configuration,
-  type ImportData
-} from '../examples/workshop/workshop-handoff.ts'
+import { handoffAPI, jsonText } from '../examples/workshop/workshop-handoff.ts'
 import { encodeShare, decodeShare } from '../examples/workshop/workshop-share.ts'
-
-function configurationOf(value: ImportData): Configuration {
-  if (value.kind !== 'radiant-workshop') throw new TypeError('Expected a workshop configuration.')
-  return value
-}
+import { configurationOf } from './workshop-imports.ts'
 
 const read = (path: string) => readFileSync(new URL('../' + path, import.meta.url))
 const buffer = (data: Buffer): ArrayBuffer => {

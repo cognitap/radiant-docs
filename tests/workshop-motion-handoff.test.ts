@@ -7,27 +7,12 @@ import {
   updateThemeDocument,
   defineMotionProfile,
   type MotionProfileInput,
-  type ThemeSectionExport,
   type ThemeSections
 } from '@cognitap/radiant'
-import {
-  handoffAPI,
-  jsonText,
-  type Configuration,
-  type ImportData,
-  type Recipes
-} from '../examples/workshop/workshop-handoff.ts'
-
-function configurationOf(value: ImportData): Configuration {
-  if (value.kind !== 'radiant-workshop') throw new TypeError('Expected a workshop configuration.')
-  return value
-}
-function sectionsOf(value: ImportData): ThemeSectionExport {
-  if (value.kind !== 'radiant-theme-sections') throw new TypeError('Expected theme sections.')
-  return value
-}
+import { handoffAPI, jsonText, type Recipes } from '../examples/workshop/workshop-handoff.ts'
 import { encodeShare, decodeShare } from '../examples/workshop/workshop-share.ts'
 import { handoffFixture } from '../scripts/handoff-fixture.mjs'
+import { configurationOf, sectionsOf } from './workshop-imports.ts'
 
 test('defaults, inherited overrides and off survive full, motion-only and shared configuration round trips', async () => {
   const { document, recipes } = handoffFixture()
