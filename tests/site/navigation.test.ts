@@ -6,6 +6,17 @@ test('sidebar, search, mobile navigation, missing pages, deployment metadata and
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
     const errors = track(page)
+    // One request at a time takes most of this test against a deployed site.
+    const assertReachable = async (links: (string | null)[]) => {
+      const queue = [...links]
+      await Promise.all(
+        Array.from({ length: 16 }, async () => {
+          for (let link = queue.shift(); link !== undefined; link = queue.shift()) {
+            assert.equal((await page.request.get(`${baseURL}${link}`)).status(), 200, link ?? '')
+          }
+        })
+      )
+    }
     try {
       await capture(page, 'navigation', async () => {
         await page.goto(`${baseURL}/docs/getting-started/`)
@@ -21,9 +32,7 @@ test('sidebar, search, mobile navigation, missing pages, deployment metadata and
           .filter({ hasText: /^Overlays$/ })
           .click()
         await overlays.getByRole('link', { name: 'Dialog', exact: true }).waitFor()
-        for (const href of links) {
-          assert.equal((await page.request.get(`${baseURL}${href}`)).status(), 200, href ?? '')
-        }
+        await assertReachable(links)
 
         await page.keyboard.press('Control+k')
         const search = page.getByRole('dialog', { name: 'Search documentation', exact: true })
@@ -49,9 +58,7 @@ test('sidebar, search, mobile navigation, missing pages, deployment metadata and
           .locator('a[href]')
           .evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))
         assert.ok(mobile.includes('/docs/select/'))
-        for (const item of mobile) {
-          assert.equal((await page.request.get(`${baseURL}${item}`)).status(), 200, item ?? '')
-        }
+        await assertReachable(mobile)
         await menu.getByRole('link', { name: 'Select', exact: true }).click()
         await page.waitForURL('**/docs/select/')
         await menu.waitFor({ state: 'hidden' })
