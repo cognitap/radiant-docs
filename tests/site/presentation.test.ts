@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
-import { capture, track, withSite } from './site.ts'
+import { capture, track, withSite, shardedTest as test } from './site.ts'
 
 test('Separator docs switch between horizontal and vertical rules', async () => {
   await withSite(async (baseURL, browser) => {

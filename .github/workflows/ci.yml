@@ -123,10 +123,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: pages 1/2
-            run: DOCS_SHARD=1/2 pnpm test:site:pages
-          - name: pages 2/2
-            run: DOCS_SHARD=2/2 pnpm test:site:pages
+          - name: pages 1/4
+            run: DOCS_SHARD=1/4 pnpm test:site:pages
+          - name: pages 2/4
+            run: DOCS_SHARD=2/4 pnpm test:site:pages
+          - name: pages 3/4
+            run: DOCS_SHARD=3/4 pnpm test:site:pages
+          - name: pages 4/4
+            run: DOCS_SHARD=4/4 pnpm test:site:pages
+          - name: presentation 1/2
+            run: DOCS_SHARD=1/2 pnpm test:site:presentation
+          - name: presentation 2/2
+            run: DOCS_SHARD=2/2 pnpm test:site:presentation
           - name: behavior
             run: pnpm test:site:behavior
     steps:
