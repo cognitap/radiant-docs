@@ -42,8 +42,7 @@ profile data over the network.
   Escape and the backdrop dismiss it and return focus to its trigger. Dismissing
   keeps edits in memory.
 
-Changing the form owner or placement starts a fresh form. Changing the theme
-or mode preserves edits.
+Changing the form owner or placement starts a fresh form.
 
 <ProfileFormDemo compare />
 
@@ -67,20 +66,25 @@ pnpm add @tanstack/react-form@1.33.5
 
 Copy the recipe, both form versions, the shared values and validators, the
 hydration helper and the CSS into one directory. `ProfileRecipe` accepts
-`owner`, `placement`, `theme` and `mode`:
+`owner` and `placement`. To theme it, wrap it in a
+[ThemeScope](/docs/foundations/theming/):
 
 ```tsx
+import { ThemeScope } from '@cognitap/radiant'
 import { jelly } from '@cognitap/radiant/examples'
 import { ProfileRecipe } from './ProfileRecipe'
 
 export function Example() {
   return (
-    <ProfileRecipe
-      owner="native"
-      placement="dialog"
+    <ThemeScope
       theme={jelly}
       mode="light"
-    />
+    >
+      <ProfileRecipe
+        owner="native"
+        placement="dialog"
+      />
+    </ThemeScope>
   )
 }
 ```
