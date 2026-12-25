@@ -124,10 +124,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: pages 1/2
-            run: DOCS_SHARD=1/2 pnpm test:site:pages
-          - name: pages 2/2
-            run: DOCS_SHARD=2/2 pnpm test:site:pages
+          - name: pages 1/4
+            run: DOCS_SHARD=1/4 pnpm test:site:pages
+          - name: pages 2/4
+            run: DOCS_SHARD=2/4 pnpm test:site:pages
+          - name: pages 3/4
+            run: DOCS_SHARD=3/4 pnpm test:site:pages
+          - name: pages 4/4
+            run: DOCS_SHARD=4/4 pnpm test:site:pages
+          - name: presentation 1/2
+            run: DOCS_SHARD=1/2 pnpm test:site:presentation
+          - name: presentation 2/2
+            run: DOCS_SHARD=2/2 pnpm test:site:presentation
           - name: behavior
             run: pnpm test:site:behavior
     steps:
@@ -194,7 +202,6 @@ jobs:
       CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       DOCS_DEPLOY_BRANCH: pr-${{ github.event.pull_request.number }}
-      WRANGLER_SEND_METRICS: 'false'
     steps: &deploy-steps
       - name: Check out the built revision
         uses: actions/checkout@v7.0.1
@@ -278,5 +285,4 @@ jobs:
       CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       DOCS_DEPLOY_BRANCH: main
-      WRANGLER_SEND_METRICS: 'false'
     steps: *deploy-steps

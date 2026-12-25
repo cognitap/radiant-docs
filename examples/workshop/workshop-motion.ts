@@ -7,6 +7,7 @@ import {
   type SpringParameters,
   type Theme
 } from '@cognitap/radiant'
+import { springDials } from './workshop-motion-view.ts'
 import { readThemeDocument } from './workshop-theme.ts'
 
 export type MotionScope = 'shared' | MotionInteraction
@@ -33,26 +34,6 @@ export const motionPresets = [
     spring: { stiffness: 220, damping: 14, mass: 1 }
   }
 ] as const
-export const motionDials: readonly {
-  key: keyof SpringParameters
-  label: string
-  max: number
-  help: string
-}[] = [
-  {
-    key: 'stiffness',
-    label: 'Stiffness',
-    max: 10000,
-    help: 'Higher values pull toward the destination more strongly.'
-  },
-  {
-    key: 'damping',
-    label: 'Damping',
-    max: 10000,
-    help: 'Higher values remove more motion and reduce overshoot.'
-  },
-  { key: 'mass', label: 'Mass', max: 100, help: 'Higher values give the response more inertia.' }
-]
 export function authoredMotion(document: object): MotionProfileInput {
   return readThemeDocument(document).sections.motion?.profile ?? {}
 }
@@ -125,7 +106,7 @@ export function matchingMotionPreset(document: object): string {
   const current = defineMotionProfile(input).spring
   return (
     motionPresets.find(preset =>
-      motionDials.every(({ key }) => preset.spring[key] === current[key])
+      springDials.every(({ key }) => preset.spring[key] === current[key])
     )?.id ?? 'custom'
   )
 }
@@ -143,7 +124,7 @@ export function motionFields(document: object): MotionFields {
     preset: matchingMotionPreset(document),
     mode: resolved.mode
   }
-  for (const { key } of motionDials) {
+  for (const { key } of springDials) {
     fields[`shared.${key}`] = resolved.spring[key]
     for (const { id } of motionScopes)
       if (id !== 'shared') fields[`${id}.${key}`] = input.interactions?.[id]?.[key]

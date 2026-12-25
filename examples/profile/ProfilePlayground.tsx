@@ -8,17 +8,9 @@ import type { FormOwner, FormPlacement } from './ProfileRecipe'
 
 const ProfileRecipe = dynamic(() => import('./ProfileRecipe').then(module => module.ProfileRecipe))
 
-export function ProfilePlayground({
-  compare = false,
-  defaultPlacement
-}: {
-  compare?: boolean
-  defaultPlacement?: FormPlacement
-}) {
+export function ProfilePlayground({ compare = false }: { compare?: boolean }) {
   const [owner, setOwner] = useState<FormOwner>(compare ? 'tanstack' : 'native')
-  const [placement, setPlacement] = useState<FormPlacement>(
-    defaultPlacement ?? (compare ? 'card' : 'standalone')
-  )
+  const [placement, setPlacement] = useState<FormPlacement>(compare ? 'card' : 'standalone')
 
   return (
     <div className="recipe-playground">

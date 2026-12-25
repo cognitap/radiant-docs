@@ -13,6 +13,7 @@ import {
 import { fontFamily, type TrialFont } from './workshop-fonts.ts'
 import {
   assignedTrial,
+  assignmentName,
   assignments,
   setRhythm,
   setStyle,
@@ -407,7 +408,4 @@ export function weightWarnings(result: TypographyResult, local: TrialFont | null
   return warnings
 }
 export const assignmentOptions: readonly { value: TypographyAssignment; label: string }[] =
-  assignments.map(value => ({
-    value,
-    label: value === 'ui' ? 'UI' : value[0]!.toUpperCase() + value.slice(1)
-  }))
+  assignments.map(value => ({ value, label: assignmentName(value) }))

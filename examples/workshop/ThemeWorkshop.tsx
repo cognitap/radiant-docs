@@ -262,40 +262,37 @@ function WorkshopShell({
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
   }, [undo, redo])
-  const importConfiguration = useCallback(
-    (data: ImportData, applyMode: 'merge' | 'replace') => {
-      const previous = presentRef.current
-      try {
-        const next = handoffAPI.apply(snapshotConfiguration(previous), data, applyMode)
-        const affected =
+  const importConfiguration = (data: ImportData, applyMode: 'merge' | 'replace') => {
+    const previous = presentRef.current
+    try {
+      const next = handoffAPI.apply(snapshotConfiguration(previous), data, applyMode)
+      const affected =
+        data.kind === 'radiant-workshop'
+          ? ['color', 'surface', 'control', 'spacing']
+          : Object.keys(data.sections)
+      commit(
+        { label: data.kind === 'radiant-workshop' ? 'configuration import' : 'section import' },
+        snapshotFromConfiguration(next)
+      )
+      if (affected.some(name => ['color', 'surface'].includes(name)))
+        setColorRevision(value => value + 1)
+      if (affected.some(name => ['control', 'spacing', 'surface'].includes(name)))
+        setGeometryRevision(value => value + 1)
+      setImportResult({
+        ok: true,
+        message:
           data.kind === 'radiant-workshop'
-            ? ['color', 'surface', 'control', 'spacing']
-            : Object.keys(data.sections)
-        commit(
-          { label: data.kind === 'radiant-workshop' ? 'configuration import' : 'section import' },
-          snapshotFromConfiguration(next)
-        )
-        if (affected.some(name => ['color', 'surface'].includes(name)))
-          setColorRevision(value => value + 1)
-        if (affected.some(name => ['control', 'spacing', 'surface'].includes(name)))
-          setGeometryRevision(value => value + 1)
-        setImportResult({
-          ok: true,
-          message:
-            data.kind === 'radiant-workshop'
-              ? 'Configuration restored. Preview controls and scene interactions retained.'
-              : `Sections ${applyMode === 'merge' ? 'merged' : 'replaced'}. Unrelated sections and scene interactions retained.`
-        })
-      } catch (error) {
-        setImportResult({
-          ok: false,
-          message: `Import: ${errorMessage(error)} Current theme retained.`
-        })
-      }
-    },
-    [commit]
-  )
-  const importError = useCallback((message: string) => setImportResult({ ok: false, message }), [])
+            ? 'Configuration restored. Preview controls and scene interactions retained.'
+            : `Sections ${applyMode === 'merge' ? 'merged' : 'replaced'}. Unrelated sections and scene interactions retained.`
+      })
+    } catch (error) {
+      setImportResult({
+        ok: false,
+        message: `Import: ${errorMessage(error)} Current theme retained.`
+      })
+    }
+  }
+  const importError = (message: string) => setImportResult({ ok: false, message })
   const values = theme.modes.light
   const current = editors.find(item => item.id === editor)!
   const token = (name: `--rad-${string}`) => String(values[name])
@@ -378,8 +375,6 @@ function WorkshopShell({
     <div
       ref={workshopHost}
       className="theme-workshop"
-      data-workshop-geometry={geometry ? 'enabled' : 'imported'}
-      data-workshop-color={color ? 'enabled' : 'imported'}
     >
       <nav
         className="workshop-starts"
@@ -473,7 +468,7 @@ function WorkshopShell({
               >
                 <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
               </svg>
-              <span className="workshop-history-label">Undo</span>
+              <span className="workshop-sr-only">Undo</span>
             </Button>
             <Button
               variant="outline"
@@ -488,7 +483,7 @@ function WorkshopShell({
               >
                 <path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
               </svg>
-              <span className="workshop-history-label">Redo</span>
+              <span className="workshop-sr-only">Redo</span>
             </Button>
             <Button
               variant="outline"
@@ -503,7 +498,7 @@ function WorkshopShell({
               >
                 <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 12v6M9 15h6" />
               </svg>
-              <span className="workshop-history-label">New theme</span>
+              <span className="workshop-sr-only">New theme</span>
             </Button>
             <NewThemeDialog
               open={starting}
@@ -586,7 +581,6 @@ function WorkshopShell({
                   session={color}
                   accent={String(theme.modes.light['--rad-color-accent'])}
                   changes={changes.color.changes}
-                  disabled={!ready}
                   target={jump?.editor === 'color' ? jump : undefined}
                   onChange={updateColor}
                 />
@@ -626,7 +620,6 @@ function WorkshopShell({
                   recipe={geometry}
                   changes={changes.geometry.changes}
                   theme={theme}
-                  disabled={!ready}
                   target={jump?.editor === 'geometry' ? jump : undefined}
                   onChange={updateGeometry}
                 />

@@ -13,7 +13,7 @@ import {
 } from '@cognitap/radiant'
 import { readThemeDocument } from './workshop-theme.ts'
 import type { ColorRecipe } from './workshop-color'
-import type { GeometryRecipe } from './workshop-geometry'
+import { geometryKeys, type GeometryRecipe } from './workshop-geometry.ts'
 import manifest from '../../package.json' with { type: 'json' }
 
 export type PortableDocument = ThemeDocument
@@ -91,17 +91,7 @@ function validateConfiguration(value: Record<string, unknown>): Configuration {
     record(recipes.geometry, 'recipes.geometry')
     keys(recipes.geometry, ['values', 'modes'], 'recipes.geometry')
     record(recipes.geometry.values, 'recipes.geometry.values')
-    for (const key of [
-      'spacing',
-      'density',
-      'controlRadius',
-      'surfaceRadius',
-      'controlBorderWidth',
-      'surfaceBorderWidth',
-      'borderStyle',
-      'elevation',
-      'backdropOpacity'
-    ]) {
+    for (const key of geometryKeys) {
       if (recipes.geometry.values[key] === undefined)
         throw new Error(
           `Saved geometry recipe is missing ${key}. Import the theme document alone to preserve its values.`
@@ -202,10 +192,8 @@ function cssOutput(document: PortableDocument, names?: SectionName[]): string {
   if (partial && (names.length !== 1 || names[0] !== 'typography'))
     throw new Error('CSS partial output currently supports Typography only.')
   const theme = compile(document)
-  // Match the installed ThemeScope contract, retaining older typography aliases.
-  const typography = Object.hasOwn(theme.modes.light, '--rad-typography-roles-ui-body-family')
-    ? `  font-family: var(--rad-typography-roles-ui-body-family);\n  font-size: var(--rad-typography-roles-ui-body-size);\n  font-weight: var(--rad-typography-roles-ui-body-weight);\n  line-height: var(--rad-typography-roles-ui-body-line-height);\n  letter-spacing: var(--rad-typography-roles-ui-body-letter-spacing);`
-    : `  font-family: var(--rad-typography-family);\n  font-size: var(--rad-typography-body-size);\n  font-weight: var(--rad-typography-body-weight);\n  letter-spacing: var(--rad-typography-letter-spacing);`
+  // Match the installed ThemeScope contract.
+  const typography = `  font-family: var(--rad-typography-roles-ui-body-family);\n  font-size: var(--rad-typography-roles-ui-body-size);\n  font-weight: var(--rad-typography-roles-ui-body-weight);\n  line-height: var(--rad-typography-roles-ui-body-line-height);\n  letter-spacing: var(--rad-typography-roles-ui-body-letter-spacing);`
   const declarations = (mode: 'light' | 'dark') =>
     Object.entries(theme.modes[mode])
       .filter(([key]) => !partial || key.startsWith('--rad-typography-'))

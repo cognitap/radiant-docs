@@ -86,10 +86,6 @@ fieldset.workshop-options {
   cursor: crosshair;
   touch-action: none;
 }
-.color-brand-picker[data-disabled] .color-brand-surface {
-  cursor: default;
-  opacity: 0.6;
-}
 .color-brand-thumb {
   position: absolute;
   width: 1.1rem;

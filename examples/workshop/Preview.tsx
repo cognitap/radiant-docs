@@ -46,14 +46,12 @@ function Choice({
   label,
   value,
   choices,
-  disabled,
   className,
   onChange
 }: {
   label: string
   value: string
   choices: readonly (readonly [string, string])[]
-  disabled: boolean
   className: string
   onChange: (value: string) => void
 }) {
@@ -66,7 +64,6 @@ function Choice({
       <NativeSelect
         controlSize="small"
         value={value}
-        disabled={disabled}
         onChange={event => onChange(event.target.value)}
       >
         {choices.map(([id, name]) => (
@@ -193,7 +190,6 @@ export function Preview({
             controlSize="small"
             aria-expanded={optionsOpen}
             aria-controls={optionsId}
-            disabled={!ready}
             onClick={() => setOptionsOpen(!optionsOpen)}
           >
             Preview options
@@ -212,7 +208,6 @@ export function Preview({
               <NativeSelect
                 controlSize="small"
                 value={key}
-                disabled={!ready}
                 onChange={event => {
                   const next = parseScene(event.target.value)
                   if (next) dispatch({ type: 'scene', scene: next })
@@ -240,7 +235,6 @@ export function Preview({
               className="preview-mode"
               value={view.mode}
               choices={modes}
-              disabled={!ready}
               onChange={value => {
                 const mode = modes.find(([id]) => id === value)?.[0]
                 if (mode) dispatch({ type: 'mode', mode })
@@ -251,7 +245,6 @@ export function Preview({
               className="preview-width"
               value={widthId(view.width)}
               choices={widthChoices}
-              disabled={!ready}
               onChange={value => {
                 const width = parseWidth(value)
                 if (width) dispatch({ type: 'width', width })
@@ -262,7 +255,6 @@ export function Preview({
               className="preview-compare"
               value={compareId(view.compare)}
               choices={compareChoices(view)}
-              disabled={!ready}
               onChange={value => dispatch({ type: 'compare', compare: parseCompare(value, scene) })}
             />
             {scene.kind === 'components' && (
@@ -274,7 +266,6 @@ export function Preview({
                   state,
                   state[0]!.toUpperCase() + state.slice(1)
                 ])}
-                disabled={!ready}
                 onChange={value => {
                   const state = componentStates.find(item => item === value)
                   if (state) dispatch({ type: 'component-state', state })
@@ -286,7 +277,6 @@ export function Preview({
               variant="outline"
               controlSize="small"
               title="Reset scene"
-              disabled={!ready}
               onClick={() => {
                 dispatch({ type: 'reset-scene' })
                 setFeedback(`${sceneName(scene)} reset. Theme and other scenes retained.`)
@@ -306,7 +296,6 @@ export function Preview({
                 view={view}
                 session={session}
                 dispatch={dispatch}
-                disabled={!ready}
                 replay={() => {
                   replays.primary.current?.()
                   replays.secondary.current?.()
@@ -319,7 +308,6 @@ export function Preview({
             variant={inspecting ? 'solid' : 'outline'}
             controlSize="small"
             aria-pressed={inspecting}
-            disabled={!ready}
             onClick={() => setInspecting(!inspecting)}
           >
             Inspect
@@ -330,7 +318,6 @@ export function Preview({
             controlSize="small"
             aria-expanded={expanded}
             aria-controls={regionId}
-            disabled={!ready}
             onClick={() => expand(!expanded)}
           >
             {expanded ? 'Collapse' : 'Expand'}
@@ -351,7 +338,7 @@ export function Preview({
             }}
           />
         )}
-        <output className="preview-feedback workshop-sr-only">{feedback}</output>
+        <output className="workshop-sr-only">{feedback}</output>
       </Fieldset>
       <div className="preview-body">
         <Inspection

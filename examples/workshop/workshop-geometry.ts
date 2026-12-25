@@ -24,6 +24,7 @@ const balanced: GeometrySettings = {
   elevation: 1,
   backdropOpacity: 0.45
 }
+export const geometryKeys = Object.keys(balanced) as (keyof GeometrySettings)[]
 export const geometryPresets: {
   id: string
   name: string
@@ -106,7 +107,7 @@ export function matchingGeometryPreset(recipe: GeometryRecipe): string {
   return (
     geometryPresets.find(preset => {
       const candidate = geometryPreset(preset.id)
-      return (Object.keys(balanced) as (keyof GeometrySettings)[]).every(
+      return geometryKeys.every(
         key =>
           recipe.values[key] === candidate.values[key] &&
           recipe.modes?.light?.[key] === candidate.modes?.light?.[key] &&
@@ -123,7 +124,7 @@ export function geometryFields(recipe: GeometryRecipe): GeometryFields {
   const fields: Record<string, number | string | undefined> = {
     preset: matchingGeometryPreset(recipe)
   }
-  for (const key of Object.keys(balanced) as (keyof GeometrySettings)[]) {
+  for (const key of geometryKeys) {
     fields[`shared.${key}`] = recipe.values[key]
     fields[`light.${key}`] = recipe.modes?.light?.[key]
     fields[`dark.${key}`] = recipe.modes?.dark?.[key]

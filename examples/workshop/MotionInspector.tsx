@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { Button } from '@cognitap/radiant'
 import type { Movement } from './motion-trace'
 
-export interface MotionReading {
+interface MotionReading {
   position: number
   target?: number
   velocity?: number

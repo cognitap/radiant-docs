@@ -91,11 +91,7 @@ export function FontEditor({
   const [text, setText] = useState(
     'Make room for the useful things.\n\nA clear thought needs space, a steady rhythm and a little contrast. Strong ideas deserve careful words; type makes those words feel at home.'
   )
-  const [result, setLoad] = useState({
-    key: '',
-    state: 'idle',
-    message: 'Open Typography to load the selected font.'
-  })
+  const [result, setLoad] = useState({ key: '', state: '', message: '' })
   const [notice, setNotice] = useState('')
   const [retry, setRetry] = useState(0)
   const [localRevision, setLocalRevision] = useState(0)
@@ -244,10 +240,7 @@ export function FontEditor({
     axis => axis.tag !== 'wght' && (axis.tag !== 'opsz' || optical === 'manual')
   )
   return (
-    <div
-      className="font-editor"
-      data-font-state={load.state}
-    >
+    <div className="font-editor">
       <div
         className="font-sample"
         data-testid="font-sample"

@@ -13,8 +13,7 @@ import {
   SidebarContent,
   SidebarLabel,
   SidebarTrigger,
-  useAppShell,
-  type AppShellProps
+  useAppShell
 } from '@cognitap/radiant'
 import { MotionProvider } from '@cognitap/radiant/motion/react'
 
@@ -87,7 +86,7 @@ function ProjectLinks({
   )
 }
 
-export function AppShellExample(props: Pick<AppShellProps, 'defaultCollapsed' | 'dir' | 'motion'>) {
+export function AppShellExample() {
   const [project, setProject] = useState<Project>(projects[0])
   const [open, setOpen] = useState(false)
   const main = useRef<HTMLElement>(null)
@@ -116,7 +115,6 @@ export function AppShellExample(props: Pick<AppShellProps, 'defaultCollapsed' | 
   return (
     <MotionProvider>
       <AppShell
-        {...props}
         open={open}
         onOpenChange={setOpen}
       >

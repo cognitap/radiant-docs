@@ -97,10 +97,7 @@ export function MotionEditor({
     }
   })
   return (
-    <div
-      className="motion-editor"
-      data-motion-mode={resolved.mode}
-    >
+    <div className="motion-editor">
       <div className="motion-start">
         <section className="motion-section">
           <h4>Starting point</h4>

@@ -44,10 +44,10 @@ under Components.
 ## Add an example
 
 ```text
-content/docs/button.mdx
-  → components/ButtonDemo.tsx            lists the example files
-    → examples/button/ButtonPlayground.tsx   controls and preview
-      → examples/button/ButtonExample.tsx    the code readers copy
+content/docs/field.mdx
+  → components/FieldDemo.tsx                        lists the example files
+    → examples/field/FieldPlayground.tsx            controls and preview
+      → examples/field/FieldValidationExample.tsx   the code readers copy
 ```
 
 1. Put the copyable example and its CSS under `examples/`. Keep site controls in

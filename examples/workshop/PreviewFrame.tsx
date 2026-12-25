@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ThemeScope, type Theme, type ThemeMode } from '@cognitap/radiant'
 import { MotionProvider } from '@cognitap/radiant/motion/react'
-import { widthId, type PreviewWidth } from './workshop-preview'
+import type { PreviewWidth } from './workshop-preview'
 
 /** Fixed widths keep their real CSS width and scale only the displayed frame. A lone frame at
     full size needs no caption; the toolbar already shows its width. */
@@ -58,7 +58,6 @@ export function PreviewFrame({
   return (
     <figure
       className="preview-frame"
-      data-preview-width={widthId(width)}
       aria-label={label}
     >
       {(captioned || scale < 1) && (

@@ -3,8 +3,6 @@
 export const maxShareLength = 16000
 const maxBytes = 262144
 async function transform(bytes: Uint8Array, decompress: boolean): Promise<Uint8Array> {
-  if (typeof CompressionStream === 'undefined' || typeof DecompressionStream === 'undefined')
-    throw new Error('This browser cannot encode share links. Use a configuration file instead.')
   const stream = new Blob([Uint8Array.from(bytes)])
     .stream()
     .pipeThrough(decompress ? new DecompressionStream('gzip') : new CompressionStream('gzip'))
@@ -66,11 +64,7 @@ export async function decodeShare(payload: string): Promise<string> {
     )
     return new TextDecoder('utf-8', { fatal: true }).decode(decoded)
   } catch (error) {
-    if (
-      error instanceof Error &&
-      (error.message.includes('256 KiB') || error.message.includes('browser cannot'))
-    )
-      throw error
+    if (error instanceof Error && error.message.includes('256 KiB')) throw error
     throw new Error('Unable to decode this share link. It may be incomplete or damaged.')
   }
 }

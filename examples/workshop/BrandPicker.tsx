@@ -20,12 +20,10 @@ const round = (value: number) => Math.round(value)
 
 export function BrandPicker({
   value,
-  disabled,
   describedBy,
   onChange
 }: {
   value: string
-  disabled?: boolean
   describedBy?: string
   onChange: (hex: string) => void
 }) {
@@ -98,36 +96,28 @@ export function BrandPicker({
   const hex = hsvToHex(hsv)
   const hueText = `${round(hsv.h)}°, ${pickerHueName(hsv.h)}`
   return (
-    <div
-      className="color-brand-picker"
-      data-disabled={disabled || undefined}
-    >
+    <div className="color-brand-picker">
       <div
         ref={surface}
         role="slider"
-        tabIndex={disabled ? -1 : 0}
+        tabIndex={0}
         className="color-brand-surface"
         aria-label="Brand shade"
         aria-describedby={describedBy}
-        aria-disabled={disabled || undefined}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={round(hsv.v)}
         aria-valuetext={`saturation ${round(hsv.s)}%, brightness ${round(hsv.v)}%, ${hex}`}
         style={{ '--picker-hue': `${hsv.h}` } as CSSProperties}
-        onKeyDown={disabled ? undefined : onSurfaceKey}
+        onKeyDown={onSurfaceKey}
         onPointerDown={event => {
-          if (disabled || event.button !== 0) return
+          if (event.button !== 0) return
           event.currentTarget.setPointerCapture(event.pointerId)
           event.currentTarget.focus({ preventScroll: true })
           queuePointer(event)
         }}
         onPointerMove={event => {
           if (event.currentTarget.hasPointerCapture(event.pointerId)) queuePointer(event)
-        }}
-        onPointerUp={event => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId))
-            event.currentTarget.releasePointerCapture(event.pointerId)
         }}
       >
         <span
@@ -140,7 +130,6 @@ export function BrandPicker({
         className="color-brand-hue"
         label="Brand hue"
         parts={{ label: { className: 'workshop-sr-only' } }}
-        disabled={disabled}
       >
         <Slider
           min={0}

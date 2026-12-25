@@ -105,7 +105,7 @@ export function ShareButton({
         >
           <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 15V3m0 0L8 7m4-4 4 4" />
         </svg>
-        <span className="workshop-history-label">Share</span>
+        <span className="workshop-sr-only">Share</span>
       </Button>
       <dialog
         ref={panel}

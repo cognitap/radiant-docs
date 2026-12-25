@@ -192,7 +192,6 @@
 }
 .typesetting-scrubs > .control-change {
   flex: 1 1 8.5rem;
-  min-width: 0;
 }
 .typesetting-editor .control-change-marker {
   font-size: 0.7rem;
@@ -233,7 +232,6 @@
   border: 0;
   border-radius: 0;
   appearance: textfield;
-  -moz-appearance: textfield;
 }
 .scrub-field input::-webkit-outer-spin-button,
 .scrub-field input::-webkit-inner-spin-button {
@@ -338,7 +336,6 @@
 }
 .typesetting-endpoints > .control-change {
   flex: 1 1 7.5rem;
-  min-width: 0;
 }
 .typesetting-span {
   position: relative;
@@ -354,9 +351,4 @@
   position: absolute;
   inset: 0 calc((1 - min(1, var(--wide))) * 100%) 0 calc(min(1, var(--narrow)) * 100%);
   background: var(--docs-accent);
-}
-
-/* Changed markers inside this editor sit under the control */
-.typesetting-editor .control-change {
-  min-width: 0;
 }

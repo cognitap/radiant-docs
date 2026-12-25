@@ -9,7 +9,7 @@ plain sentences without ticket IDs, dates or disclaimers. Verification
 evidence, research and test counts go in the pull request, never the repo.
 
 `pnpm docs:check` enforces the word budgets in `docs-policy.json`. When a file
-is over budget, cut text. Never raise a budget or add a `legacy` entry.
+is over budget, cut text. Never raise a budget.
 
 Where things go:
 

@@ -99,9 +99,6 @@
   padding-inline: 1rem;
   overflow-wrap: anywhere;
 }
-.workshop-typesetting-panel[hidden] {
-  display: none !important;
-}
 .workshop-typesetting-panel {
   margin-block-start: 1rem;
   min-width: 0;
@@ -124,14 +121,6 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.workshop-history-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .workshop-nav-count {
   display: inline-block;

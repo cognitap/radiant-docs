@@ -70,13 +70,11 @@ const lowerFirst = (text: string) => text[0].toLowerCase() + text.slice(1)
 function CodeField({
   label,
   text,
-  collapsedRows,
-  expandable = true
+  collapsedRows
 }: {
   label: string
   text: string
   collapsedRows: number
-  expandable?: boolean
 }) {
   const [expanded, setExpanded] = useState(false)
   const total = lines(text)
@@ -91,7 +89,7 @@ function CodeField({
           value={text}
         />
       </Field>
-      {expandable && total > collapsedRows && (
+      {total > collapsedRows && (
         <Button
           variant="ghost"
           controlSize="small"
@@ -364,10 +362,7 @@ export function ThemeHandoff({
           )}
           <ol className="handoff-steps">
             {guide.steps.map((step, index) => (
-              <li
-                key={index}
-                className={step.fonts ? 'handoff-fonts' : undefined}
-              >
+              <li key={index}>
                 <p>{step.text}</p>
                 {step.fonts && (
                   <>
