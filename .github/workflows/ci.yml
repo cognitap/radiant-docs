@@ -205,7 +205,6 @@ jobs:
       CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       DOCS_DEPLOY_BRANCH: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
-      WRANGLER_SEND_METRICS: 'false'
     steps:
       - name: Check out the tested revision
         uses: actions/checkout@v7.0.1

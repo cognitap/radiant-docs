@@ -15,13 +15,11 @@ export type WallPick =
 export function ColorWallGrid({
   wall,
   pick,
-  disabled,
   onPick
 }: {
   wall: WallView
   pick: WallPick
-  disabled?: boolean
-  onPick: (paletteId: string, stop: number, value: string) => void
+  onPick: (paletteId: string, value: string) => void
 }) {
   const [active, setActive] = useState(() => {
     const anchor = wall.color.anchor
@@ -95,7 +93,6 @@ export function ColorWallGrid({
                     data-row={row}
                     data-col={col}
                     tabIndex={active.row === row && active.col === col ? 0 : -1}
-                    disabled={disabled}
                     style={{ backgroundColor: s.value }}
                     aria-label={
                       pick.kind === 'role'
@@ -105,7 +102,7 @@ export function ColorWallGrid({
                     aria-pressed={chosen}
                     onClick={() => {
                       setActive({ row, col })
-                      onPick(p.id, s.stop, s.value)
+                      onPick(p.id, s.value)
                     }}
                   />
                   <span className="workshop-sr-only">{s.value}</span>

@@ -46,7 +46,6 @@ export function Changed<F extends Fields, K extends keyof F & string>({
     <div
       className="control-change"
       data-field={field}
-      data-changed={changed || undefined}
     >
       {children(changed ? id : undefined)}
       {changed && (

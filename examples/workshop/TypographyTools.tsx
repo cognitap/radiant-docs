@@ -12,7 +12,7 @@ import {
 import { pageNames, readCopy, sceneCopy } from './page-copy'
 import type { ToolProps } from './preview-tools'
 
-export function TypographyTools({ view, session, dispatch, disabled }: ToolProps) {
+export function TypographyTools({ view, session, dispatch }: ToolProps) {
   const page = view.scene.kind === 'page' ? view.scene.page : undefined
   const spacing = view.probes.textSpacing
   return (
@@ -21,7 +21,6 @@ export function TypographyTools({ view, session, dispatch, disabled }: ToolProps
         variant={spacing ? 'solid' : 'outline'}
         controlSize="small"
         aria-pressed={spacing}
-        disabled={disabled}
         onClick={() => dispatch({ type: 'probe', probe: 'textSpacing', on: !spacing })}
       >
         Text spacing
@@ -31,7 +30,6 @@ export function TypographyTools({ view, session, dispatch, disabled }: ToolProps
           <PopoverTrigger
             variant="outline"
             controlSize="small"
-            disabled={disabled}
           >
             Edit copy
           </PopoverTrigger>
@@ -49,7 +47,6 @@ export function TypographyTools({ view, session, dispatch, disabled }: ToolProps
                 >
                   <Textarea
                     controlSize="small"
-                    disabled={disabled}
                     value={readCopy(
                       session.copy,
                       page,

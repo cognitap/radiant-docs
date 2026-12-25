@@ -8,13 +8,11 @@ import { hexPattern } from './workshop-color-view'
 export function HexField({
   label,
   value,
-  disabled,
   describedBy,
   onValid
 }: {
   label: string
   value: string
-  disabled?: boolean
   describedBy?: string
   onValid: (value: string) => void
 }) {
@@ -33,7 +31,6 @@ export function HexField({
       >
         <Input
           value={draft}
-          disabled={disabled}
           aria-describedby={describedBy}
           spellCheck={false}
           maxLength={80}

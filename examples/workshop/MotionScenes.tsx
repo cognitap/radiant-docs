@@ -51,7 +51,7 @@ const measures = {
 } as const
 type Measures = { [K in keyof typeof measures]: (typeof measures)[K][number]['value'] }
 const initialMeasures: Measures = { actions: 'press', layout: 'width' }
-export type MotionUpdate = (sessions: MotionSceneSessions) => void
+type MotionUpdate = (sessions: MotionSceneSessions) => void
 
 function useTravel(track: RefObject<HTMLElement | null>, handle: RefObject<HTMLElement | null>) {
   const [extent, setExtent] = useState(160)
@@ -135,7 +135,7 @@ function ActionScene({
     }
   }, [replayRef, metric, model, onChange])
   return (
-    <div className="motion-scene motion-actions-scene">
+    <div className="motion-scene">
       <Button
         ref={button}
         onClick={() => onChange({ ...model, count: model.count + 1 })}
@@ -620,13 +620,12 @@ export function MotionFrame({
   )
 }
 
-export function MotionTools({ view, disabled, replay }: ToolProps) {
+export function MotionTools({ view, replay }: ToolProps) {
   return (
     <div className="preview-tools">
       <Button
         variant="outline"
         controlSize="small"
-        disabled={disabled}
         onClick={replay}
       >
         {view.compare.kind === 'treatments' ? 'Replay both' : 'Replay'}

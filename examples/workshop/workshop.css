@@ -99,9 +99,6 @@
   padding-inline: 1rem;
   overflow-wrap: anywhere;
 }
-.workshop-typesetting-panel[hidden] {
-  display: none !important;
-}
 .workshop-typesetting-panel {
   margin-block-start: 1rem;
   min-width: 0;

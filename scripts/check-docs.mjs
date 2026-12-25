@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 
-const { budget, budgets, banned, legacy, componentPages } = JSON.parse(
+const { budget, budgets, banned, componentPages } = JSON.parse(
   readFileSync('docs-policy.json', 'utf8')
 )
 const glob = pattern =>
@@ -34,14 +34,9 @@ for (const file of files) {
   const text = readFileSync(file, 'utf8')
   const count = words(text)
   const limit = budgetFor(file)
-  if (file in legacy) {
-    if (limit !== null && count > legacy[file])
-      errors.push(`${file}: grew to ${count} words; legacy files may only shrink.`)
-    continue
-  }
   if (banned.some(pattern => glob(pattern).test(file)))
     errors.push(`${file}: records of how work was done go in the pull request.`)
-  if (limit !== null && count > limit) errors.push(`${file}: ${count} words, budget ${limit}.`)
+  if (count > limit) errors.push(`${file}: ${count} words, budget ${limit}.`)
 }
 for (const file of tracked()) {
   if (/\bDEV-\d+/.test(readFileSync(file, 'utf8'))) errors.push(`${file}: remove ticket IDs.`)
@@ -55,17 +50,12 @@ const templateProblem = text => {
   const missing = componentPages.required.filter(heading => !headings.includes(heading))
   return missing.length ? `missing ${missing.map(heading => `## ${heading}`).join(', ')}` : ''
 }
-const { exempt, pending } = componentPages
+const { exempt } = componentPages
 for (const file of files.filter(
   file => /^content\/docs\/[^/]+\.mdx$/.test(file) && !exempt.includes(file)
 )) {
   const problem = templateProblem(readFileSync(file, 'utf8'))
-  if (pending.includes(file)) {
-    if (!problem) errors.push(`${file}: follows the page template; remove it from pending.`)
-  } else if (problem) errors.push(`${file}: ${problem}.`)
-}
-for (const file of pending) {
-  if (!existsSync(file)) errors.push(`${file}: gone; remove it from pending in docs-policy.json.`)
+  if (problem) errors.push(`${file}: ${problem}.`)
 }
 // preview:candidate stages an uncommitted copy that installs the tarball through file:.
 for (const file of process.env.RADIANT_CANDIDATE
@@ -78,9 +68,6 @@ for (const file of process.env.RADIANT_CANDIDATE
     )
   )
     errors.push(`${file}: depends on a local Radiant build; pin the published version.`)
-}
-for (const file of Object.keys(legacy)) {
-  if (!existsSync(file)) errors.push(`${file}: gone; remove it from legacy in docs-policy.json.`)
 }
 
 if (errors.length) {
