@@ -17,7 +17,8 @@ jobs:
   tested:
     name: Already tested
     # Most merges leave main with exactly the tree their pull request passed with, and testing that
-    # tree again finds nothing new. When this job can't tell, everything runs.
+    # tree again finds nothing new. When this job can't tell, everything runs. Pull requests always
+    # skip the production deploy, so it doesn't count.
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -42,7 +43,7 @@ jobs:
               --jq '.workflow_runs[0].id // empty')
             if [[ -n "$run" ]]; then
               gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" \
-                --jq '[.jobs[] | select(.name != "Already tested") | .conclusion] | "same=\(all(. == "success"))"' >> "$GITHUB_OUTPUT"
+                --jq '[.jobs[] | select(.name != "Already tested" and .name != "Deploy and verify Pages") | .conclusion] | "same=\(all(. == "success"))"' >> "$GITHUB_OUTPUT"
             fi
           fi
 
@@ -171,35 +172,31 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  deploy:
-    name: Deploy and verify Pages
-    needs: [tested, check, build, site]
-    # A skipped job must never count as a pass here, unless the pull request already passed it.
+  preview:
+    name: Deploy and verify preview
+    # A preview is for looking at, so it doesn't wait for the tests that a merge waits for.
+    needs: build
     if: >-
-      !cancelled() && needs.build.result == 'success' &&
-      (needs.tested.outputs.same == 'true' ||
-      (needs.check.result == 'success' && needs.site.result == 'success')) &&
-      vars.CLOUDFLARE_PAGES_PROJECT != '' &&
-      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+      vars.CLOUDFLARE_PAGES_PROJECT != '' && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       deployments: write
     environment:
-      name: ${{ github.event_name == 'pull_request' && 'Preview' || 'Production' }}
+      name: Preview
       url: ${{ steps.deploy.outputs.url }}
     concurrency:
-      group: pages-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}
+      group: pages-${{ github.event.pull_request.number }}
       cancel-in-progress: false
     env:
       CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      DOCS_DEPLOY_BRANCH: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
+      DOCS_DEPLOY_BRANCH: pr-${{ github.event.pull_request.number }}
       WRANGLER_SEND_METRICS: 'false'
-    steps:
-      - name: Check out the tested revision
+    steps: &deploy-steps
+      - name: Check out the built revision
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
@@ -219,7 +216,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Download the tested export
+      - name: Download the static export
         uses: actions/download-artifact@v8.0.2
         with:
           name: docs-site
@@ -255,3 +252,31 @@ jobs:
             output/deployment/
           if-no-files-found: ignore
           retention-days: 14
+
+  deploy:
+    name: Deploy and verify Pages
+    needs: [tested, check, build, site]
+    # A skipped job must never count as a pass here, unless the pull request already passed it.
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (needs.tested.outputs.same == 'true' ||
+      (needs.check.result == 'success' && needs.site.result == 'success')) &&
+      vars.CLOUDFLARE_PAGES_PROJECT != '' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      deployments: write
+    environment:
+      name: Production
+      url: ${{ steps.deploy.outputs.url }}
+    concurrency:
+      group: pages-production
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      DOCS_DEPLOY_BRANCH: main
+      WRANGLER_SEND_METRICS: 'false'
+    steps: *deploy-steps
