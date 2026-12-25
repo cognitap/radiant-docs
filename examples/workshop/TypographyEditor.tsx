@@ -93,7 +93,6 @@ export function TypographyEditor({
   const [retry, setRetry] = useState(0)
   const [fluidModes, setFluidModes] = useState<Record<string, boolean>>({})
   const fonts = result?.input.fonts
-  const fontKey = JSON.stringify(fonts)
   useEffect(() => {
     if (!active || !loader) return
     const wanted = new Map(curatedFonts.map(font => [font.family, font] as const))
@@ -103,13 +102,10 @@ export function TypographyEditor({
     }
     for (const font of wanted.values())
       if (font.source === 'catalog') loader.load(font).catch(() => {})
-  }, [active, loader, fontKey, fonts, local, retry])
+  }, [active, loader, fonts, local, retry])
   if (!result)
     return (
-      <div
-        className="typesetting-editor"
-        data-typesetting="uninitialized"
-      >
+      <div className="typesetting-editor">
         <p className="typesetting-lead">
           This document keeps its own typography. Start a typesetting system to edit it here.
         </p>
@@ -188,10 +184,7 @@ export function TypographyEditor({
     overridden: overridden(input, name)
   }))
   return (
-    <div
-      className="typesetting-editor"
-      data-typesetting="enabled"
-    >
+    <div className="typesetting-editor">
       <section className="typesetting-section">
         <div className="typesetting-head">
           <h4>Starting point</h4>
@@ -424,10 +417,7 @@ export function TypographyEditor({
           value={role}
           onChange={onSelectRole}
         />
-        <div
-          className="typesetting-style"
-          data-role={role}
-        >
+        <div className="typesetting-style">
           <Changed
             changes={changes}
             field={styleField('assignment')}

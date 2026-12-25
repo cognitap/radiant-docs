@@ -1,15 +1,17 @@
 import { Demo } from './demo/Demo'
 import { DemoPreview } from './demo/DemoFrame'
-import { AgentSurfacePlayground } from '@/examples/agents/AgentSurfacePlayground'
+import { AgentSurfaceExample } from '@/examples/agents/AgentSurfaceExample'
 import { DoughExample } from '@/examples/agents/DoughExample'
-import { SparklinePlayground } from '@/examples/agents/SparklinePlayground'
+import { SparklineExample } from '@/examples/agents/SparklineExample'
 export function AgentsDemo() {
   return (
     <Demo
       title="Render an agent's reply"
       files={['agents/AgentSurfaceExample.tsx', 'agents/reviewPlan.ts']}
     >
-      <AgentSurfacePlayground />
+      <DemoPreview>
+        <AgentSurfaceExample />
+      </DemoPreview>
     </Demo>
   )
 }
@@ -31,7 +33,9 @@ export function AgentsExtensionDemo() {
       title="Add a trend line to the catalog"
       files={['agents/SparklineExample.tsx']}
     >
-      <SparklinePlayground />
+      <DemoPreview>
+        <SparklineExample />
+      </DemoPreview>
     </Demo>
   )
 }

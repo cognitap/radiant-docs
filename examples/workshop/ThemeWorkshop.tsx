@@ -262,40 +262,37 @@ function WorkshopShell({
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
   }, [undo, redo])
-  const importConfiguration = useCallback(
-    (data: ImportData, applyMode: 'merge' | 'replace') => {
-      const previous = presentRef.current
-      try {
-        const next = handoffAPI.apply(snapshotConfiguration(previous), data, applyMode)
-        const affected =
+  const importConfiguration = (data: ImportData, applyMode: 'merge' | 'replace') => {
+    const previous = presentRef.current
+    try {
+      const next = handoffAPI.apply(snapshotConfiguration(previous), data, applyMode)
+      const affected =
+        data.kind === 'radiant-workshop'
+          ? ['color', 'surface', 'control', 'spacing']
+          : Object.keys(data.sections)
+      commit(
+        { label: data.kind === 'radiant-workshop' ? 'configuration import' : 'section import' },
+        snapshotFromConfiguration(next)
+      )
+      if (affected.some(name => ['color', 'surface'].includes(name)))
+        setColorRevision(value => value + 1)
+      if (affected.some(name => ['control', 'spacing', 'surface'].includes(name)))
+        setGeometryRevision(value => value + 1)
+      setImportResult({
+        ok: true,
+        message:
           data.kind === 'radiant-workshop'
-            ? ['color', 'surface', 'control', 'spacing']
-            : Object.keys(data.sections)
-        commit(
-          { label: data.kind === 'radiant-workshop' ? 'configuration import' : 'section import' },
-          snapshotFromConfiguration(next)
-        )
-        if (affected.some(name => ['color', 'surface'].includes(name)))
-          setColorRevision(value => value + 1)
-        if (affected.some(name => ['control', 'spacing', 'surface'].includes(name)))
-          setGeometryRevision(value => value + 1)
-        setImportResult({
-          ok: true,
-          message:
-            data.kind === 'radiant-workshop'
-              ? 'Configuration restored. Preview controls and scene interactions retained.'
-              : `Sections ${applyMode === 'merge' ? 'merged' : 'replaced'}. Unrelated sections and scene interactions retained.`
-        })
-      } catch (error) {
-        setImportResult({
-          ok: false,
-          message: `Import: ${errorMessage(error)} Current theme retained.`
-        })
-      }
-    },
-    [commit]
-  )
-  const importError = useCallback((message: string) => setImportResult({ ok: false, message }), [])
+            ? 'Configuration restored. Preview controls and scene interactions retained.'
+            : `Sections ${applyMode === 'merge' ? 'merged' : 'replaced'}. Unrelated sections and scene interactions retained.`
+      })
+    } catch (error) {
+      setImportResult({
+        ok: false,
+        message: `Import: ${errorMessage(error)} Current theme retained.`
+      })
+    }
+  }
+  const importError = (message: string) => setImportResult({ ok: false, message })
   const values = theme.modes.light
   const current = editors.find(item => item.id === editor)!
   const token = (name: `--rad-${string}`) => String(values[name])
@@ -378,8 +375,6 @@ function WorkshopShell({
     <div
       ref={workshopHost}
       className="theme-workshop"
-      data-workshop-geometry={geometry ? 'enabled' : 'imported'}
-      data-workshop-color={color ? 'enabled' : 'imported'}
     >
       <nav
         className="workshop-starts"
@@ -586,7 +581,6 @@ function WorkshopShell({
                   session={color}
                   accent={String(theme.modes.light['--rad-color-accent'])}
                   changes={changes.color.changes}
-                  disabled={!ready}
                   target={jump?.editor === 'color' ? jump : undefined}
                   onChange={updateColor}
                 />
@@ -626,7 +620,6 @@ function WorkshopShell({
                   recipe={geometry}
                   changes={changes.geometry.changes}
                   theme={theme}
-                  disabled={!ready}
                   target={jump?.editor === 'geometry' ? jump : undefined}
                   onChange={updateGeometry}
                 />

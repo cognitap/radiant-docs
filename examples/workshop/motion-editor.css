@@ -193,10 +193,6 @@
 .motion-dial > .control-change {
   width: 100%;
 }
-.motion-editor .chip {
-  display: inline-flex;
-  white-space: nowrap;
-}
 .motion-dial[data-overridden] .scrub-field {
   border-color: var(--docs-accent);
 }

@@ -94,14 +94,12 @@ export function GeometryEditor({
   recipe,
   changes,
   theme,
-  disabled,
   target,
   onChange
 }: {
   recipe: GeometryRecipe | null
   changes: Changes<GeometryFields> | null
   theme: Theme
-  disabled: boolean
   /** The field the shell is jumping to; the editor shows the scope that holds it. */
   target?: ControlTarget
   onChange: (recipe: GeometryRecipe, change: Change) => void
@@ -196,7 +194,6 @@ export function GeometryEditor({
           </p>
           <Button
             variant="soft"
-            disabled={disabled}
             onClick={() => onChange(geometryPreset(), { label: 'starting preset' })}
           >
             Start from Balanced
@@ -207,7 +204,6 @@ export function GeometryEditor({
         legend="Spacing and surface decisions"
         parts={{ label: { className: 'workshop-sr-only' } }}
         hidden={!recipe}
-        disabled={disabled}
         className="geometry-settings"
       >
         <section className="geometry-section">
@@ -280,7 +276,7 @@ export function GeometryEditor({
           })}
         </section>
       </Fieldset>
-      <Collapsible className="geometry-resolved">
+      <Collapsible>
         <CollapsibleTrigger>Resolved spacing and surface values</CollapsibleTrigger>
         <CollapsibleContent>
           <TableContainer

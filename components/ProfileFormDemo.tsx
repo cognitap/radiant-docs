@@ -1,14 +1,7 @@
 import { Demo } from './demo/Demo'
 import { ProfilePlayground } from '@/examples/profile/ProfilePlayground'
-import type { FormPlacement } from '@/examples/profile/ProfileRecipe'
 
-export function ProfileFormDemo({
-  compare = false,
-  placement
-}: {
-  compare?: boolean
-  placement?: FormPlacement
-}) {
+export function ProfileFormDemo({ compare = false }: { compare?: boolean }) {
   return (
     <Demo
       title={compare ? 'Compare configurations' : 'Profile editor'}
@@ -21,10 +14,7 @@ export function ProfileFormDemo({
         'profile/profile-form.css'
       ]}
     >
-      <ProfilePlayground
-        compare={compare}
-        defaultPlacement={placement}
-      />
+      <ProfilePlayground compare={compare} />
     </Demo>
   )
 }

@@ -375,12 +375,10 @@
   }
   .workshop-preview .preview-toolbar {
     position: relative;
-    gap: 0.5rem;
     padding: 0.5rem 0.75rem;
   }
   /* Wider system fonts (Linux, Windows) don't fit three buttons in 320px, so let them wrap. */
   .preview-choices {
-    align-items: center;
     gap: 0.5rem;
   }
   .preview-strip-control {

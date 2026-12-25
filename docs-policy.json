@@ -7,7 +7,6 @@
     "content/docs/*.mdx": 400
   },
   "banned": ["docs/verification/**", "docs/research/**", "docs/*-audit-*.md"],
-  "legacy": {},
   "componentPages": {
     "headings": ["Usage", "Examples", "State", "Accessibility", "Motion", "Styling", "API"],
     "required": ["Usage", "API"],
@@ -17,7 +16,6 @@
       "content/docs/getting-started.mdx",
       "content/docs/releases.mdx",
       "content/docs/workshop.mdx"
-    ],
-    "pending": []
+    ]
   }
 }

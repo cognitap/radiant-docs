@@ -10,7 +10,6 @@ export interface FontRequirement {
   axes: readonly FontAxis[]
   files: { style: string; url: string; name: string }[]
   license?: string
-  fallback?: string
   instruction: string
 }
 
@@ -33,10 +32,8 @@ export function fontRequirements(document: object): FontRequirement[] {
         name: url.split('/').at(-1)!
       })),
       license: catalog?.license,
-      fallback: catalog?.fallback,
-      instruction: catalog
-        ? 'Download the listed font files and license. Place the WOFF2 files in ./fonts beside the setup CSS, or adapt the URLs for your app.'
-        : font.source === 'local'
+      instruction:
+        font.source === 'local'
           ? 'File not included: supply this font in your app and verify its license, weights, styles and scripts. To restore this preview, load the file in Typeface lab with the same CSS family; fallback remains visible until then.'
           : 'Make this family available in your app or use its CSS fallback. Font availability and coverage are not guaranteed.'
     }

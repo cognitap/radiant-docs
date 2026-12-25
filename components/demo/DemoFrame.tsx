@@ -20,11 +20,7 @@ import { useHydrated } from '@/examples/profile/useHydrated'
 /** `html` is the highlighted lines of `code`, rendered on the server. */
 export type DemoSource = { name: string; code: string; html: string }
 
-/**
- * An example with its own history opts out of the frame's remount reset. `sources` is either
- * the highlighted listing or the URL of a static `DemoSource[]` file, fetched the first
- * time the listing opens.
- */
+/** An example with its own history opts out of the frame's remount reset. */
 export function DemoFrame({
   title,
   sources,
@@ -32,7 +28,7 @@ export function DemoFrame({
   children
 }: {
   title: string
-  sources: readonly DemoSource[] | string
+  sources: readonly DemoSource[]
   reset?: boolean
   children: ReactNode
 }) {
@@ -69,16 +65,12 @@ export function DemoFrame({
       </div>
       <Fragment key={revision}>{children}</Fragment>
 
-      {typeof sources === 'string' ? (
-        <RemoteSources url={sources} />
-      ) : (
-        <Collapsible className="demo-sources">
-          <CollapsibleTrigger className="demo-sources-trigger">View source</CollapsibleTrigger>
-          <CollapsibleContent>
-            <SourceFiles sources={sources} />
-          </CollapsibleContent>
-        </Collapsible>
-      )}
+      <Collapsible className="demo-sources">
+        <CollapsibleTrigger className="demo-sources-trigger">View source</CollapsibleTrigger>
+        <CollapsibleContent>
+          <SourceFiles sources={sources} />
+        </CollapsibleContent>
+      </Collapsible>
     </section>
   )
 }

@@ -9,11 +9,3 @@ allowBuilds:
   workerd: true
 minimumReleaseAgeExclude:
   - '@cognitap/radiant@0.20.1'
-  - '@cognitap/radiant@0.14.1'
-  - '@cognitap/radiant@0.2.38'
-  - '@cognitap/radiant@0.3.0'
-  - '@cognitap/radiant@0.3.3'
-  - framer-motion@14.7.1
-  - motion-dom@14.7.1
-  - motion-utils@14.7.0
-  - motion@14.7.1

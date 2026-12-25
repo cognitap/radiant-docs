@@ -62,9 +62,8 @@ function readLayout(element: Element, host: Element): Layout {
   }
 }
 /** The preview element the selected role styles: the Inspect pick when it carries the role, else the first match. */
-export function roleElement(host: Element, role: string, picked: Element | null): Element | null {
-  const safe = /^[a-z-]+$/.test(role) ? role : 'prose-body'
-  const selector = `[data-rad-text="${safe}"]${automaticSelection[safe] ? `, ${automaticSelection[safe]}` : ''}`
+function roleElement(host: Element, role: TypographyRole, picked: Element | null): Element | null {
+  const selector = `[data-rad-text="${role}"]${automaticSelection[role] ? `, ${automaticSelection[role]}` : ''}`
   if (picked?.isConnected && picked.matches(selector) && host.contains(picked)) return picked
   return host.querySelector(`.preview-page :is(${selector})`)
 }
@@ -140,7 +139,6 @@ export function TextHandles({
     <div
       ref={anchor}
       className="text-handles"
-      data-role={safeRole}
       data-dragging={dragging ?? undefined}
     >
       {layout &&

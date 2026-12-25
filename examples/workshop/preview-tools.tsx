@@ -8,7 +8,6 @@ export interface ToolProps {
   view: PreviewState
   session: PreviewSession
   dispatch: Dispatch<PreviewAction>
-  disabled: boolean
   replay: () => void
 }
 

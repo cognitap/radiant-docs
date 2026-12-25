@@ -89,7 +89,6 @@ export function ColorEditor({
   session,
   accent,
   changes,
-  disabled,
   target,
   onChange
 }: {
@@ -97,7 +96,6 @@ export function ColorEditor({
   /** The current light accent, offered as the brand when hand-authored colors adopt a recipe. */
   accent: string
   changes: Changes<ColorFields> | null
-  disabled: boolean
   target?: ControlTarget
   onChange: (recipe: ColorRecipe, change: Change) => void
 }) {
@@ -137,7 +135,6 @@ export function ColorEditor({
         </p>
         <Button
           variant="soft"
-          disabled={disabled}
           onClick={() => {
             const { input } = defaultColorRecipe()
             const brand = /^#[\da-f]{6}$/i.test(accent) ? accent : input.brand
@@ -191,7 +188,6 @@ export function ColorEditor({
             <div className="color-brand-row">
               <BrandPicker
                 value={input.brand}
-                disabled={disabled}
                 describedBy={describedBy}
                 onChange={brand =>
                   changeInput({ brand }, { label: 'brand color', coalesce: 'brand' })
@@ -267,7 +263,7 @@ export function ColorEditor({
                     value={value}
                     automatic={isAutomatic}
                     walls={stripInputs(strip, input).map(wallFor)}
-                    disabled={disabled || (strip.field === 'neutralHue' && !wall.neutralInput)}
+                    disabled={strip.field === 'neutralHue' && !wall.neutralInput}
                     describedBy={describedBy}
                     onChange={set}
                     onAutomatic={
@@ -328,7 +324,7 @@ export function ColorEditor({
           <Button
             variant="outline"
             controlSize="small"
-            disabled={disabled || !recipe.working}
+            disabled={!recipe.working}
             onClick={() =>
               onChange({ ...recipe, working: undefined }, { label: 'recommended families' })
             }
@@ -359,7 +355,6 @@ export function ColorEditor({
                     aria-expanded={active}
                     aria-controls={`${id}-wall`}
                     data-value={family.paletteId}
-                    disabled={disabled}
                     onClick={() =>
                       active ? setWallOpen(false) : openWall({ kind: 'family', name })
                     }
@@ -395,7 +390,7 @@ export function ColorEditor({
           <Button
             variant="outline"
             controlSize="small"
-            disabled={disabled || !recipe.modes}
+            disabled={!recipe.modes}
             onClick={() => onChange({ ...recipe, modes: undefined }, { label: 'automatic roles' })}
           >
             Use automatic roles
@@ -448,9 +443,6 @@ export function ColorEditor({
                               aria-describedby={[stateId, describedBy].filter(Boolean).join(' ')}
                               aria-pressed={isSelected}
                               data-value={value}
-                              data-pinned={pinned || undefined}
-                              data-problem={failing.length > 0 || undefined}
-                              disabled={disabled}
                               style={{ background: value, color: readableOn(value) }}
                               onClick={() => openWall({ kind: 'role', mode, role })}
                             >
@@ -524,7 +516,6 @@ export function ColorEditor({
                 key={`${selected.mode}:${selected.role}`}
                 label="Exact role color"
                 value={roleValue(session, selected.mode, selected.role)}
-                disabled={disabled}
                 onValid={value =>
                   setRole(
                     selected.mode,
@@ -537,7 +528,6 @@ export function ColorEditor({
               <Button
                 variant="outline"
                 controlSize="small"
-                disabled={disabled}
                 aria-expanded={wallOpen}
                 aria-controls={`${id}-wall`}
                 onClick={() => setWallOpen(open => !open)}
@@ -547,7 +537,7 @@ export function ColorEditor({
               <Button
                 variant="outline"
                 controlSize="small"
-                disabled={disabled || !recipe.modes?.[selected.mode]?.[selected.role]}
+                disabled={!recipe.modes?.[selected.mode]?.[selected.role]}
                 onClick={() => setRole(selected.mode, selected.role, undefined)}
               >
                 Clear role override
@@ -559,7 +549,6 @@ export function ColorEditor({
 
       <Collapsible
         id={`${id}-wall`}
-        className="color-wall-details"
         open={wallOpen}
         onOpenChange={setWallOpen}
       >
@@ -577,8 +566,7 @@ export function ColorEditor({
             <ColorWallGrid
               wall={wall}
               pick={wallPick}
-              disabled={disabled}
-              onPick={(paletteId, _stop, value) => {
+              onPick={(paletteId, value) => {
                 if (picking.kind === 'role') setRole(picking.mode, picking.role, value)
                 else setFamily(picking.name, paletteId)
               }}
@@ -600,7 +588,7 @@ export function ColorEditor({
           </output>
         </div>
         {failures.length > 0 && (
-          <ul className="color-failures color-problems">
+          <ul className="color-problems">
             {problems.map(problem => (
               <li
                 key={`${problem.mode}:${problem.check.foregroundRole}:${problem.check.backgroundRole}`}
