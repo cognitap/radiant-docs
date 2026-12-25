@@ -3,9 +3,18 @@ title: Resizable
 description: Resize neighboring panels with a movable divider.
 ---
 
-import { ResizableDemo } from '../../components/ResizableDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { ResizableExample } from '../../examples/resizable/ResizableExample'
 
-<ResizableDemo />
+<Demo
+  title="Resize two panels"
+  files={['resizable/ResizableExample.tsx']}
+>
+  <DemoPreview>
+    <ResizableExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

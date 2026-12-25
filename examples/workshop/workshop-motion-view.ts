@@ -188,15 +188,3 @@ export function dampingForSettle(p: SpringParameters, settleTime: number): numbe
   }
   return clampTo(dial, (low + high) / 2)
 }
-export function stepSpring(
-  dial: SpringDial,
-  value: number,
-  key: string,
-  shift: boolean
-): number | undefined {
-  const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[key]
-  if (steps) return clampTo(dial, value + steps * dial.keyStep * (shift ? 10 : 1))
-  if (key === 'Home') return dial.min
-  if (key === 'End') return dial.max
-  return undefined
-}

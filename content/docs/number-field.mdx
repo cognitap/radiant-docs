@@ -3,9 +3,18 @@ title: NumberField
 description: Enter or step through a localized number.
 ---
 
-import { NumberFieldDemo } from '../../components/NumberFieldDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { NumberFieldExample } from '../../examples/numberfield/NumberFieldExample'
 
-<NumberFieldDemo />
+<Demo
+  title="Edit a price"
+  files={['numberfield/NumberFieldExample.tsx']}
+>
+  <DemoPreview>
+    <NumberFieldExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

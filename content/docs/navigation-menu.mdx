@@ -3,9 +3,18 @@ title: NavigationMenu
 description: Group links in a site header.
 ---
 
-import { NavigationMenuDemo } from '../../components/NavigationMenuDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { NavigationMenuExample } from '../../examples/navigation-menu/NavigationMenuExample'
 
-<NavigationMenuDemo />
+<Demo
+  title="Browse site sections"
+  files={['navigation-menu/NavigationMenuExample.tsx']}
+>
+  <DemoPreview>
+    <NavigationMenuExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

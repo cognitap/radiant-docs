@@ -16,7 +16,7 @@ test('one fixture theme handoff typechecks against the installed package', async
     await writeFile(path.join(directory, 'radiant-theme.ts'), handoffAPI.typedTheme(document))
     await writeFile(
       path.join(directory, 'radiant-motion.ts'),
-      handoffAPI.typedTheme(document, ['motion'])
+      handoffAPI.typedTheme(document, 'motion')
     )
     await writeFile(path.join(directory, 'RadiantMotion.tsx'), handoffAPI.runtimeSetup().source)
     await writeFile(

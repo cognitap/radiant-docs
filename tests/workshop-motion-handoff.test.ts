@@ -110,13 +110,12 @@ test('invalid or unsupported motion imports and decoded links fail before replac
 
 test('motion TypeScript and runtime setup preserve the public boundary without generating spring CSS', async () => {
   const { document } = handoffFixture()
-  const typed = handoffAPI.typedTheme(document, ['motion'])
+  const typed = handoffAPI.typedTheme(document, 'motion')
   assert.match(typed, /export function applyMotion/)
   assert.match(typed, /ThemeDocument\['sections'\]\['motion'\]/)
   assert.doesNotMatch(typed, /Local Display|"color"|"components"/)
   const empty = themeDocumentFromDefinition({ id: 'defaults', name: 'Defaults' })
-  assert.match(handoffAPI.typedTheme(empty, ['motion']), /export const motion = \{\}/)
-  assert.throws(() => handoffAPI.cssOutput(document, ['motion']), /Typography only/)
+  assert.match(handoffAPI.typedTheme(empty, 'motion'), /export const motion = \{\}/)
   assert.match(handoffAPI.cssOutput(document), /No sampled spring curve/)
   const { install, source } = handoffAPI.runtimeSetup()
   const manifest = JSON.parse(

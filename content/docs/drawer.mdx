@@ -3,9 +3,18 @@ title: Drawer
 description: Open a panel from a screen edge.
 ---
 
-import { DrawerDemo } from '../../components/DrawerDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { DrawerExample } from '../../examples/drawer/DrawerExample'
 
-<DrawerDemo />
+<Demo
+  title="Edit project settings"
+  files={['drawer/DrawerExample.tsx']}
+>
+  <DemoPreview>
+    <DrawerExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

@@ -3,9 +3,18 @@ title: HoverCard
 description: Preview the destination of a link.
 ---
 
-import { HoverCardDemo } from '../../components/HoverCardDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { HoverCardExample } from '../../examples/hovercard/HoverCardExample'
 
-<HoverCardDemo />
+<Demo
+  title="Preview a contributor"
+  files={['hovercard/HoverCardExample.tsx']}
+>
+  <DemoPreview>
+    <HoverCardExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

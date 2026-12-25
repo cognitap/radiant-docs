@@ -3,9 +3,18 @@ title: Menu
 description: Open a list of actions from a button.
 ---
 
-import { MenuDemo } from '../../components/MenuDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { MenuExample } from '../../examples/menu/MenuExample'
 
-<MenuDemo />
+<Demo
+  title="Manage project files"
+  files={['menu/MenuExample.tsx']}
+>
+  <DemoPreview>
+    <MenuExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

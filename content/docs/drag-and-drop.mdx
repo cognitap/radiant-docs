@@ -3,9 +3,18 @@ title: DragAndDrop
 description: Move items between named lists.
 ---
 
-import { PlanTheWeekDemo } from '../../components/DragAndDropDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { PlanTheWeek } from '../../examples/drag-and-drop/DragAndDropExample'
 
-<PlanTheWeekDemo />
+<Demo
+  title="Move tasks between lists"
+  files={['drag-and-drop/DragAndDropExample.tsx']}
+>
+  <DemoPreview>
+    <PlanTheWeek />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useState } from 'react'
 import {
   Button,
   Card,
@@ -11,12 +11,9 @@ import {
   type ControlSize
 } from '@cognitap/radiant'
 import { MotionProvider, useSpringLayout } from '@cognitap/radiant/motion/react'
+import { useHydrated } from '../profile/useHydrated'
 
 import '@cognitap/radiant/styles.css'
-
-const subscribe = () => () => {}
-const clientSnapshot = () => true
-const serverSnapshot = () => false
 
 export function FieldValidationExample({ controlSize = 'medium' }: { controlSize?: ControlSize }) {
   return (
@@ -33,7 +30,7 @@ function FieldValidationForm({ controlSize }: { controlSize: ControlSize }) {
   const firstChannel = useRef<HTMLInputElement>(null)
   // Only dedicated wrappers move. Field, its input and its live error remain native.
   useSpringLayout(form)
-  const ready = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot)
+  const ready = useHydrated()
   const [name, setName] = useState('')
   const [address, setAddress] = useState('orbit-studio')
   const [channels, setChannels] = useState<string[]>([])

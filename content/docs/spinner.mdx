@@ -3,9 +3,19 @@ title: Spinner
 description: Show that work is in progress.
 ---
 
-import { SpinnerDemo } from '../../components/SpinnerDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { SpinnerExample } from '../../examples/spinner/SpinnerExample'
 
-<SpinnerDemo />
+<Demo
+  title="Account loading"
+  files={['spinner/SpinnerExample.tsx']}
+  reset={false}
+>
+  <DemoPreview>
+    <SpinnerExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

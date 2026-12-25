@@ -3,9 +3,6 @@
   width: 100%;
   min-width: 0;
 }
-.workshop-geometry-panel[hidden] {
-  display: none !important;
-}
 .geometry-editor *,
 .geometry-editor *::before,
 .geometry-editor *::after {

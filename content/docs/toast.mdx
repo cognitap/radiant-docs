@@ -3,9 +3,18 @@ title: Toast
 description: Brief notifications that leave focus on the current task.
 ---
 
-import { ToastDemo } from '../../components/ToastDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { ToastExample } from '../../examples/toast/ToastExample'
 
-<ToastDemo />
+<Demo
+  title="Save and archive a draft"
+  files={['toast/ToastExample.tsx', 'profile/useHydrated.ts']}
+>
+  <DemoPreview>
+    <ToastExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

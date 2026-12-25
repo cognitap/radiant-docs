@@ -91,6 +91,3 @@
 .font-notice:empty {
   display: none;
 }
-.workshop-font-panel[hidden] {
-  display: none !important;
-}

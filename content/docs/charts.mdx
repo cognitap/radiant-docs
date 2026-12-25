@@ -3,9 +3,18 @@ title: Charts
 description: Show trends, comparisons, and parts of a whole with an exact data table.
 ---
 
-import { ChartsDemo } from '../../components/ChartsDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { ExploreCharts } from '../../examples/charts/ChartsExample'
 
-<ChartsDemo />
+<Demo
+  title="Compare chart views"
+  files={['charts/ChartsExample.tsx']}
+>
+  <DemoPreview>
+    <ExploreCharts />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

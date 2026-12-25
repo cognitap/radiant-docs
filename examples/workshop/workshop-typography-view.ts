@@ -125,6 +125,19 @@ export const clampStep = (
   const stepped = Number((Math.round(value / step) * step).toFixed(digits))
   return Math.min(max, Math.max(min, stepped))
 }
+export function stepDial(
+  dial: Pick<Scrub, 'min' | 'max' | 'step'>,
+  value: number,
+  key: string,
+  shift: boolean,
+  keyStep = dial.step
+): number | undefined {
+  const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[key]
+  if (steps) return clampStep(value + steps * keyStep * (shift ? 10 : 1), dial)
+  if (key === 'Home') return dial.min
+  if (key === 'End') return dial.max
+  return undefined
+}
 export const formatValue = (value: number, unit: string) => {
   const text = Number.isInteger(value) ? String(value) : String(Number(value.toFixed(3)))
   return unit ? `${text}${unit}` : text

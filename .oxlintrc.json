@@ -4,14 +4,6 @@
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": [
-    "node_modules/**",
-    ".next/**",
-    ".source/**",
-    ".scratch/**",
-    "out/**",
-    "output/**"
-  ],
   "overrides": [
     {
       "files": ["app/**", "components/**", "examples/**"],

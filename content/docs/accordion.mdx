@@ -3,9 +3,18 @@ title: Accordion
 description: Open and close a group of related sections.
 ---
 
-import { AccordionDemo } from '../../components/AccordionDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { AccordionExample } from '../../examples/accordion/AccordionExample'
 
-<AccordionDemo />
+<Demo
+  title="Shipping and returns"
+  files={['accordion/AccordionExample.tsx']}
+>
+  <DemoPreview>
+    <AccordionExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

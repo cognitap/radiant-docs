@@ -3,9 +3,18 @@ title: Alert
 description: Keep feedback visible where it matters.
 ---
 
-import { AlertDemo } from '../../components/AlertDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { AlertExample } from '../../examples/alert/AlertExample'
 
-<AlertDemo />
+<Demo
+  title="Draft feedback"
+  files={['alert/AlertExample.tsx', 'profile/useHydrated.ts']}
+>
+  <DemoPreview>
+    <AlertExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

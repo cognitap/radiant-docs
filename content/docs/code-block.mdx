@@ -3,9 +3,15 @@ title: CodeBlock
 description: Show a snippet readers can scroll and copy.
 ---
 
-import { CodeBlockDemo } from '../../components/CodeBlockDemo'
+import { Demo } from '../../components/demo/Demo'
+import { CodeBlockPlayground } from '../../examples/codeblock/CodeBlockPlayground'
 
-<CodeBlockDemo />
+<Demo
+  title="Copy a snippet"
+  files={['codeblock/CodeBlockExample.tsx']}
+>
+  <CodeBlockPlayground />
+</Demo>
 
 ## Usage
 
