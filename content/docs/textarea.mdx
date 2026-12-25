@@ -3,9 +3,18 @@ title: Textarea
 description: Collect multiline text.
 ---
 
-import { TextareaDemo } from '../../components/TextareaDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { TextareaExample } from '../../examples/textarea/TextareaExample'
 
-<TextareaDemo />
+<Demo
+  title="Grow with content"
+  files={['textarea/TextareaExample.tsx']}
+>
+  <DemoPreview>
+    <TextareaExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

@@ -3,9 +3,19 @@ title: Skeleton
 description: Hold a place for content while it loads.
 ---
 
-import { SkeletonDemo } from '../../components/SkeletonDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { SkeletonExample } from '../../examples/skeleton/SkeletonExample'
 
-<SkeletonDemo />
+<Demo
+  title="Account placeholders"
+  files={['skeleton/SkeletonExample.tsx', 'profile/useHydrated.ts']}
+  reset={false}
+>
+  <DemoPreview>
+    <SkeletonExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

@@ -3,9 +3,18 @@ title: Toolbar
 description: Group related actions into a single Tab stop.
 ---
 
-import { ToolbarDemo } from '../../components/ToolbarDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { ToolbarExample } from '../../examples/toolbar/ToolbarExample'
 
-<ToolbarDemo />
+<Demo
+  title="Format text"
+  files={['toolbar/ToolbarExample.tsx']}
+>
+  <DemoPreview>
+    <ToolbarExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

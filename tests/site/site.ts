@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import test from 'node:test'
-import { chromium, type Browser, type Page } from 'playwright'
+import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright'
 import { waitForDeployment } from '../../scripts/deployment-readiness.mjs'
 import { createDocsServer } from '../../scripts/serve-docs.mjs'
 import { radiantPackage } from '../../scripts/radiant-package.mjs'
@@ -125,4 +126,20 @@ export async function capture(page: Page, name: string, run: () => Promise<void>
       .catch(() => {})
     throw error
   }
+}
+
+/** Run on a new page of the site, and fail when the page logged an error. */
+export async function demoPage(
+  name: string,
+  options: BrowserContextOptions,
+  run: (page: Page, baseURL: string) => Promise<void>
+) {
+  await withSite(async (baseURL, browser) => {
+    const page = await browser.newPage(options)
+    const errors = track(page)
+    await capture(page, name, async () => {
+      await run(page, baseURL)
+      assert.deepEqual(errors, [])
+    })
+  })
 }

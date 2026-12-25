@@ -5,10 +5,17 @@ description: Pick a number within a range.
 
 import { Demo } from '../../components/demo/Demo'
 import { DemoPreview } from '../../components/demo/DemoFrame'
-import { SliderDemo } from '../../components/SliderDemo'
+import { SliderExample } from '../../examples/slider/SliderExample'
 import { YearStops } from '../../examples/slider/YearStops'
 
-<SliderDemo />
+<Demo
+  title="Adjust volume"
+  files={['slider/SliderExample.tsx']}
+>
+  <DemoPreview>
+    <SliderExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

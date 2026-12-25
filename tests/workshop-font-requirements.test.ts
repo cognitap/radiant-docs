@@ -82,16 +82,15 @@ test('typography-only outputs preserve the native recipe/metadata and never pain
   assert.deepEqual(restored.sections.color, base().sections.color)
   assert.deepEqual(restored.sections.components, base().sections.components)
   assert.deepEqual(restored.sections.motion, base().sections.motion)
-  const typed = handoffAPI.typedTheme(document, ['typography'])
+  const typed = handoffAPI.typedTheme(document, 'typography')
   assert.match(typed, /export function applyTypography/)
   assert.doesNotMatch(typed, /#123456|237ms|23px/)
-  const css = handoffAPI.cssOutput(document, ['typography'])
+  const css = handoffAPI.cssOutput(document, 'typography')
   assert.match(css, /radiant-typography/)
   assert.doesNotMatch(
     css,
     /--rad-(?:color|control|surface|motion|button)-|^\s*(?:color-scheme|background):/m
   )
-  assert.throws(() => handoffAPI.cssOutput(document, ['color']), /Typography only/)
 })
 
 test('custom files remain missing requirements, with safe setup comments and no invented axes', () => {

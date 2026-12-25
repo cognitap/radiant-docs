@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { colorAPI, defaultColorRecipe, overrideRole } from '../examples/workshop/workshop-color.ts'
+import { colorCalibrationPresets } from '@cognitap/radiant'
+import {
+  colorAPI,
+  defaultColorRecipe,
+  overrideRole,
+  type ColorInput
+} from '../examples/workshop/workshop-color.ts'
 import {
   bandBackground,
   choiceGroups,
@@ -55,14 +61,39 @@ test('strips sample their own range and speak plain words', () => {
 })
 
 test('choice groups produce the same recipe as picking a preset', () => {
-  const { wall } = colorAPI.create({
-    input: { ...defaultColorRecipe().input, vividness: 0.3, brandVividness: 0.2 }
-  })
-  const wallPreset = choiceGroups.find(group => group.field === 'wallPreset')
-  const next = wallPreset!.input(wall.input, 'classic')
-  assert.equal(next.wallPreset, 'classic')
-  assert.equal(next.vividness, undefined)
-  assert.equal(next.brandVividness, 0.2, 'the ramp keeps its own vividness')
+  const input: ColorInput = {
+    brand: '#7F6A75',
+    wallPreset: 'classic',
+    rampPreset: 'expressive',
+    vividness: 0.3,
+    brandVividness: 0.7,
+    neutralTint: 0.03,
+    hueAlignment: 1,
+    distribution: 1.2,
+    lightness: 'shared'
+  }
+  const before = JSON.stringify(input)
+  const wallPreset = choiceGroups.find(group => group.field === 'wallPreset')!
+  const rampPreset = choiceGroups.find(group => group.field === 'rampPreset')!
+  for (const { choices } of [wallPreset, rampPreset])
+    assert.deepEqual(
+      choices.map(choice => choice.value),
+      colorCalibrationPresets.map(preset => preset.id)
+    )
+  const wall = wallPreset.input(input, 'balanced')
+  assert.equal(wall.wallPreset, 'balanced')
+  assert.equal(wall.vividness, undefined)
+  assert.equal(wall.neutralTint, undefined)
+  assert.equal(wall.hueAlignment, undefined)
+  assert.equal(wall.brandVividness, 0.7, 'the ramp keeps its own vividness')
+  assert.equal(wall.rampPreset, 'expressive')
+  assert.equal(wall.distribution, 1.2)
+  assert.equal(wall.lightness, 'shared')
+  const ramp = rampPreset.input(wall, 'classic')
+  assert.equal(ramp.wallPreset, 'balanced')
+  assert.equal(ramp.rampPreset, 'classic')
+  assert.equal(ramp.brandVividness, undefined)
+  assert.equal(JSON.stringify(input), before)
   for (const group of choiceGroups) assert.ok(group.choices.length >= 2)
 })
 

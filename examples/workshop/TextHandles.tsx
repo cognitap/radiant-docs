@@ -13,12 +13,12 @@ import {
 import type { TypographyInput, TypographyResult, TypographyRole } from '@cognitap/radiant'
 import {
   applyHandle,
-  clampStep,
   dragValue,
   formatValue,
   handleNames,
   handleTargets,
   handles,
+  stepDial,
   type Handle,
   type HandleTarget,
   type TextMetrics
@@ -125,12 +125,7 @@ export function TextHandles({
       change: { label: `${target.name}`.toLowerCase(), coalesce: target.field }
     })
   const onKeyDown = (target: HandleTarget) => (event: KeyboardEvent<HTMLElement>) => {
-    const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key]
-    let next: number | undefined
-    if (steps)
-      next = clampStep(target.value + steps * target.step * (event.shiftKey ? 10 : 1), target)
-    else if (event.key === 'Home') next = target.min
-    else if (event.key === 'End') next = target.max
+    const next = stepDial(target, target.value, event.key, event.shiftKey)
     if (next === undefined) return
     event.preventDefault()
     edit(target, next)

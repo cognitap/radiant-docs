@@ -149,12 +149,9 @@ function apply(
     delete recipes.geometry
   return configuration(document, recipes)
 }
-function typedTheme(document: PortableDocument, names?: SectionName[]): string {
-  if (names) {
-    if (names.length !== 1 || (names[0] !== 'typography' && names[0] !== 'motion'))
-      throw new Error('Typed partial output supports Typography or Motion only.')
-    const name = names[0]
-    const section = select(document, names).sections[name] ?? {}
+function typedTheme(document: PortableDocument, name?: 'typography' | 'motion'): string {
+  if (name) {
+    const section = select(document, [name]).sections[name] ?? {}
     const applyName = name === 'motion' ? 'applyMotion' : 'applyTypography'
     return `import { updateThemeDocument, type ThemeDocument } from '@cognitap/radiant'\n\nexport const ${name} = ${JSON.stringify(section, null, 2)} satisfies NonNullable<ThemeDocument['sections']['${name}']>\n\nexport function ${applyName}(target: ThemeDocument, mode: 'merge' | 'replace' = 'replace') {\n  return updateThemeDocument(target, { ${name} }, mode)\n}\n`
   }
@@ -187,10 +184,8 @@ function safeCSS(value: string): boolean {
   }
   return !quote && !escaped && stack.length === 0
 }
-function cssOutput(document: PortableDocument, names?: SectionName[]): string {
-  const partial = names !== undefined
-  if (partial && (names.length !== 1 || names[0] !== 'typography'))
-    throw new Error('CSS partial output currently supports Typography only.')
+function cssOutput(document: PortableDocument, name?: 'typography'): string {
+  const partial = name !== undefined
   const theme = compile(document)
   // Match the installed ThemeScope contract.
   const typography = `  font-family: var(--rad-typography-roles-ui-body-family);\n  font-size: var(--rad-typography-roles-ui-body-size);\n  font-weight: var(--rad-typography-roles-ui-body-weight);\n  line-height: var(--rad-typography-roles-ui-body-line-height);\n  letter-spacing: var(--rad-typography-roles-ui-body-letter-spacing);`

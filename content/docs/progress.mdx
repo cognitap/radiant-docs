@@ -3,9 +3,19 @@ title: Progress
 description: Show how far a task has progressed.
 ---
 
-import { ProgressDemo } from '../../components/ProgressDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { ProgressExample } from '../../examples/progress/ProgressExample'
 
-<ProgressDemo />
+<Demo
+  title="Export progress"
+  files={['progress/ProgressExample.tsx', 'profile/useHydrated.ts']}
+  reset={false}
+>
+  <DemoPreview>
+    <ProgressExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

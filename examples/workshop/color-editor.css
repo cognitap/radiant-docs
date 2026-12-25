@@ -11,9 +11,6 @@ fieldset.workshop-options {
   width: 100%;
   min-width: 0;
 }
-.workshop-color-panel[hidden] {
-  display: none !important;
-}
 .color-editor {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

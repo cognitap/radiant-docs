@@ -3,9 +3,18 @@ title: Tooltip
 description: Add a short description to a button on hover or keyboard focus.
 ---
 
-import { TooltipDemo } from '../../components/TooltipDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { TooltipExample } from '../../examples/tooltip/TooltipExample'
 
-<TooltipDemo />
+<Demo
+  title="Save a draft"
+  files={['tooltip/TooltipExample.tsx', 'profile/useHydrated.ts']}
+>
+  <DemoPreview>
+    <TooltipExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

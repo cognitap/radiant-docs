@@ -1,112 +1,92 @@
 import assert from 'node:assert/strict'
-import { capture, track, withSite, shardedTest as test } from './site.ts'
+import { capture, demoPage, withSite, shardedTest as test } from './site.ts'
 
-test('Separator docs switch between horizontal and vertical rules', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
-    const errors = track(page)
-    await capture(page, 'separator-semantics', async () => {
-      await page.goto(`${baseURL}/docs/separator/`)
-      const demo = page.getByRole('region', { name: 'Section separation', exact: true })
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      const separator = demo.getByRole('separator')
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      assert.equal(await separator.getAttribute('aria-orientation'), 'horizontal')
-      const horizontal = await separator.boundingBox()
-      assert.ok(horizontal && horizontal.width > horizontal.height)
+test('Separator docs switch between horizontal and vertical rules', () =>
+  demoPage('separator-semantics', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/separator/`)
+    const demo = page.getByRole('region', { name: 'Section separation', exact: true })
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    const separator = demo.getByRole('separator')
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    assert.equal(await separator.getAttribute('aria-orientation'), 'horizontal')
+    const horizontal = await separator.boundingBox()
+    assert.ok(horizontal && horizontal.width > horizontal.height)
 
-      await demo
-        .getByRole('combobox', { name: 'Orientation', exact: true })
-        .selectOption('vertical')
-      assert.equal(await separator.getAttribute('aria-orientation'), 'vertical')
-      const vertical = await separator.boundingBox()
-      assert.ok(vertical && vertical.height > vertical.width)
+    await demo.getByRole('combobox', { name: 'Orientation', exact: true }).selectOption('vertical')
+    assert.equal(await separator.getAttribute('aria-orientation'), 'vertical')
+    const vertical = await separator.boundingBox()
+    assert.ok(vertical && vertical.height > vertical.width)
 
-      await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-      assert.equal(await separator.getAttribute('aria-orientation'), 'horizontal')
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+    await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
+    assert.equal(await separator.getAttribute('aria-orientation'), 'horizontal')
+  }))
 
-test('Badge docs pair every tone with visible text', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
-    const errors = track(page)
-    await capture(page, 'badge-tones', async () => {
-      await page.goto(`${baseURL}/docs/badge/`, { waitUntil: 'domcontentloaded' })
-      const demo = page.getByRole('region', { name: 'Release status', exact: true })
-      const badges = demo.locator('[data-slot~="badge"]')
-      assert.deepEqual(
-        await badges.evaluateAll(nodes =>
-          nodes.map(node => ({
-            text: node.textContent?.trim(),
-            tone: node.getAttribute('data-tone'),
-            hidden: node.getAttribute('aria-hidden')
-          }))
-        ),
-        [
-          { text: 'Draft', tone: 'neutral', hidden: null },
-          { text: 'Published', tone: 'accent', hidden: null },
-          { text: 'Needs review', tone: 'warning', hidden: null },
-          { text: 'Blocked', tone: 'danger', hidden: null }
-        ]
-      )
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('Badge docs pair every tone with visible text', () =>
+  demoPage('badge-tones', { viewport: { width: 320, height: 800 } }, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/badge/`, { waitUntil: 'domcontentloaded' })
+    const demo = page.getByRole('region', { name: 'Release status', exact: true })
+    const badges = demo.locator('[data-slot~="badge"]')
+    assert.deepEqual(
+      await badges.evaluateAll(nodes =>
+        nodes.map(node => ({
+          text: node.textContent?.trim(),
+          tone: node.getAttribute('data-tone'),
+          hidden: node.getAttribute('aria-hidden')
+        }))
+      ),
+      [
+        { text: 'Draft', tone: 'neutral', hidden: null },
+        { text: 'Published', tone: 'accent', hidden: null },
+        { text: 'Needs review', tone: 'warning', hidden: null },
+        { text: 'Blocked', tone: 'danger', hidden: null }
+      ]
+    )
+  }))
 
-test('Avatar preserves its name, size, and focus through image failure and recovery', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
-    const errors = track(page)
-    await capture(page, 'avatar-identity', async () => {
-      await page.goto(`${baseURL}/docs/avatar/`)
-      const demo = page.getByRole('region', { name: 'Photo and fallback', exact: true })
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      const root = demo.locator('[data-slot~="avatar"]')
-      await demo
-        .locator('[data-slot="avatar-image"][data-state="loaded"]')
-        .waitFor({ state: 'attached' })
-      assert.equal(await demo.getByRole('img').count(), 0)
-      assert.equal(await root.getAttribute('aria-hidden'), 'true')
-      const name = demo.getByText('Jordan Rivera', { exact: true })
-      assert.equal(await name.count(), 1)
-      const before = await root.boundingBox()
-      const change = demo.getByRole('button', { name: 'Use broken photo', exact: true })
-      await change.click()
-      await demo
-        .locator('[data-slot="avatar-image"][data-state="error"]')
-        .waitFor({ state: 'attached' })
-      assert.equal(await demo.locator('[data-slot="avatar-fallback"]').innerText(), 'JR')
-      assert.equal(await demo.getByRole('img').count(), 0)
-      assert.equal(await name.count(), 1)
-      const after = await root.boundingBox()
-      assert.equal(after?.width, before?.width)
-      assert.equal(after?.height, before?.height)
-      const restore = demo.getByRole('button', { name: 'Restore photo', exact: true })
-      assert.equal(await restore.evaluate(node => document.activeElement === node), true)
-      await page.keyboard.press('Enter')
-      await demo
-        .locator('[data-slot="avatar-image"][data-state="loaded"]')
-        .waitFor({ state: 'attached' })
-      assert.equal(await demo.locator('[data-slot="avatar-fallback"]').count(), 0)
-      assert.equal(await change.evaluate(node => document.activeElement === node), true)
-      assert.equal(await root.getAttribute('aria-hidden'), 'true')
-      assert.equal(await demo.getByRole('img').count(), 0)
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('Avatar preserves its name, size, and focus through image failure and recovery', () =>
+  demoPage('avatar-identity', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/avatar/`)
+    const demo = page.getByRole('region', { name: 'Photo and fallback', exact: true })
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    const root = demo.locator('[data-slot~="avatar"]')
+    await demo
+      .locator('[data-slot="avatar-image"][data-state="loaded"]')
+      .waitFor({ state: 'attached' })
+    assert.equal(await demo.getByRole('img').count(), 0)
+    assert.equal(await root.getAttribute('aria-hidden'), 'true')
+    const name = demo.getByText('Jordan Rivera', { exact: true })
+    assert.equal(await name.count(), 1)
+    const before = await root.boundingBox()
+    const change = demo.getByRole('button', { name: 'Use broken photo', exact: true })
+    await change.click()
+    await demo
+      .locator('[data-slot="avatar-image"][data-state="error"]')
+      .waitFor({ state: 'attached' })
+    assert.equal(await demo.locator('[data-slot="avatar-fallback"]').innerText(), 'JR')
+    assert.equal(await demo.getByRole('img').count(), 0)
+    assert.equal(await name.count(), 1)
+    const after = await root.boundingBox()
+    assert.equal(after?.width, before?.width)
+    assert.equal(after?.height, before?.height)
+    const restore = demo.getByRole('button', { name: 'Restore photo', exact: true })
+    assert.equal(await restore.evaluate(node => document.activeElement === node), true)
+    await page.keyboard.press('Enter')
+    await demo
+      .locator('[data-slot="avatar-image"][data-state="loaded"]')
+      .waitFor({ state: 'attached' })
+    assert.equal(await demo.locator('[data-slot="avatar-fallback"]').count(), 0)
+    assert.equal(await change.evaluate(node => document.activeElement === node), true)
+    assert.equal(await root.getAttribute('aria-hidden'), 'true')
+    assert.equal(await demo.getByRole('img').count(), 0)
+  }))
 
-test('Breadcrumb keeps ordered hierarchy, decorative separators and one current page', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
-    const errors = track(page)
-    await capture(page, 'breadcrumb-location', async () => {
+test('Breadcrumb keeps ordered hierarchy, decorative separators and one current page', () =>
+  demoPage(
+    'breadcrumb-location',
+    { viewport: { width: 320, height: 800 } },
+    async (page, baseURL) => {
       await page.goto(`${baseURL}/docs/breadcrumb/`)
       const demo = page.getByRole('region', { name: 'Documentation trail', exact: true })
       const nav = demo.getByRole('navigation', { name: 'Documentation location', exact: true })
@@ -132,280 +112,248 @@ test('Breadcrumb keeps ordered hierarchy, decorative separators and one current 
       assert.equal(await ancestor.evaluate(node => node === document.activeElement), true)
       await ancestor.press('Enter')
       await page.waitForURL('**/docs/getting-started/')
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+    }
+  ))
 
-test('Pagination actions update local records, preserve current page and expose native boundaries', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
-    const errors = track(page)
-    await capture(page, 'pagination-pages', async () => {
-      await page.goto(`${baseURL}/docs/pagination/`)
-      const demo = page.getByRole('region', { name: 'Browse records', exact: true })
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      const nav = demo.getByRole('navigation', { name: 'Record pages', exact: true })
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      assert.equal(
-        await nav.getByRole('button', { name: 'Previous', exact: true }).isDisabled(),
-        true
-      )
-      assert.equal(
-        await nav.getByRole('button', { name: 'Page 1', exact: true }).getAttribute('aria-current'),
-        'page'
-      )
-      await nav.getByRole('button', { name: 'Next', exact: true }).click()
-      assert.equal(
-        await demo.getByRole('status', { name: 'Record page', exact: true }).textContent(),
-        'Page 2 of 3'
-      )
-      assert.equal(
-        await demo.getByRole('list', { name: 'Visible records', exact: true }).textContent(),
-        'Avery ChenAlex Morgan'
-      )
-      await nav.getByRole('button', { name: 'Next', exact: true }).click()
-      assert.equal(await nav.getByRole('button', { name: 'Next', exact: true }).isDisabled(), true)
-      assert.equal(
-        await nav
-          .getByRole('button', { name: 'Page 3', exact: true })
-          .evaluate(node => node === document.activeElement),
-        true
-      )
-      assert.equal(await nav.locator('[aria-current="page"]').count(), 1)
-      await nav.getByRole('button', { name: 'Previous', exact: true }).click()
-      await nav.getByRole('button', { name: 'Previous', exact: true }).click()
-      assert.equal(
-        await nav
-          .getByRole('button', { name: 'Page 1', exact: true })
-          .evaluate(node => node === document.activeElement),
-        true
-      )
-      await nav.getByRole('button', { name: 'Page 2', exact: true }).press('Space')
-      await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-      assert.equal(
-        await demo.getByRole('status', { name: 'Record page', exact: true }).textContent(),
-        'Page 1 of 3'
-      )
-      await page.setViewportSize({ width: 360, height: 800 })
-      assert.equal(
-        await nav.evaluate(node => node.getBoundingClientRect().right <= window.innerWidth),
-        true
-      )
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('Pagination actions update local records, preserve current page and expose native boundaries', () =>
+  demoPage('pagination-pages', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/pagination/`)
+    const demo = page.getByRole('region', { name: 'Browse records', exact: true })
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    const nav = demo.getByRole('navigation', { name: 'Record pages', exact: true })
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    assert.equal(
+      await nav.getByRole('button', { name: 'Previous', exact: true }).isDisabled(),
+      true
+    )
+    assert.equal(
+      await nav.getByRole('button', { name: 'Page 1', exact: true }).getAttribute('aria-current'),
+      'page'
+    )
+    await nav.getByRole('button', { name: 'Next', exact: true }).click()
+    assert.equal(
+      await demo.getByRole('status', { name: 'Record page', exact: true }).textContent(),
+      'Page 2 of 3'
+    )
+    assert.equal(
+      await demo.getByRole('list', { name: 'Visible records', exact: true }).textContent(),
+      'Avery ChenAlex Morgan'
+    )
+    await nav.getByRole('button', { name: 'Next', exact: true }).click()
+    assert.equal(await nav.getByRole('button', { name: 'Next', exact: true }).isDisabled(), true)
+    assert.equal(
+      await nav
+        .getByRole('button', { name: 'Page 3', exact: true })
+        .evaluate(node => node === document.activeElement),
+      true
+    )
+    assert.equal(await nav.locator('[aria-current="page"]').count(), 1)
+    await nav.getByRole('button', { name: 'Previous', exact: true }).click()
+    await nav.getByRole('button', { name: 'Previous', exact: true }).click()
+    assert.equal(
+      await nav
+        .getByRole('button', { name: 'Page 1', exact: true })
+        .evaluate(node => node === document.activeElement),
+      true
+    )
+    await nav.getByRole('button', { name: 'Page 2', exact: true }).press('Space')
+    await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
+    assert.equal(
+      await demo.getByRole('status', { name: 'Record page', exact: true }).textContent(),
+      'Page 1 of 3'
+    )
+    await page.setViewportSize({ width: 360, height: 800 })
+    assert.equal(
+      await nav.evaluate(node => node.getBoundingClientRect().right <= window.innerWidth),
+      true
+    )
+  }))
 
-test('Table preserves native relationships, interactive cells and keyboard overflow', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 390, height: 780 } })
-    const errors = track(page)
-    await capture(page, 'table-directory', async () => {
-      await page.goto(`${baseURL}/docs/table/`)
-      const demo = page.getByRole('region', { name: 'Team directory', exact: true })
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      const region = demo.getByRole('region', { name: 'Team members', exact: true })
-      const table = region.getByRole('table', { name: 'Team members', exact: true })
-      assert.equal(await demo.locator('.demo-stage').count(), 1)
-      assert.equal(
-        await region.getAttribute('aria-labelledby'),
-        await table.locator('caption').getAttribute('id')
-      )
-      assert.equal(await table.getByRole('columnheader').count(), 3)
-      assert.equal(
-        await table
-          .getByRole('rowheader', { name: 'Jordan Rivera', exact: true })
-          .getAttribute('scope'),
-        'row'
-      )
-      assert.equal(
-        await table.getByRole('columnheader', { name: 'Name', exact: true }).getAttribute('scope'),
-        'col'
-      )
-      assert.equal(
-        await table.getByRole('cell', { name: '2 members', exact: true }).getAttribute('colspan'),
-        '3'
-      )
-      const action = table.getByRole('button', {
-        name: 'Show email for Jordan Rivera',
-        exact: true
+test('Table preserves native relationships, interactive cells and keyboard overflow', () =>
+  demoPage('table-directory', { viewport: { width: 390, height: 780 } }, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/table/`)
+    const demo = page.getByRole('region', { name: 'Team directory', exact: true })
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    const region = demo.getByRole('region', { name: 'Team members', exact: true })
+    const table = region.getByRole('table', { name: 'Team members', exact: true })
+    assert.equal(await demo.locator('.demo-stage').count(), 1)
+    assert.equal(
+      await region.getAttribute('aria-labelledby'),
+      await table.locator('caption').getAttribute('id')
+    )
+    assert.equal(await table.getByRole('columnheader').count(), 3)
+    assert.equal(
+      await table
+        .getByRole('rowheader', { name: 'Jordan Rivera', exact: true })
+        .getAttribute('scope'),
+      'row'
+    )
+    assert.equal(
+      await table.getByRole('columnheader', { name: 'Name', exact: true }).getAttribute('scope'),
+      'col'
+    )
+    assert.equal(
+      await table.getByRole('cell', { name: '2 members', exact: true }).getAttribute('colspan'),
+      '3'
+    )
+    const action = table.getByRole('button', {
+      name: 'Show email for Jordan Rivera',
+      exact: true
+    })
+    const email = demo.getByRole('status', { name: 'Member email', exact: true })
+    await action.focus()
+    await page.keyboard.press('Enter')
+    assert.equal(await email.textContent(), 'jordan@example.com')
+    assert.equal(await region.evaluate(node => node.scrollWidth <= node.clientWidth), true)
+    await demo.getByRole('checkbox', { name: 'Use wide columns', exact: true }).check()
+    assert.equal(await region.evaluate(node => node.scrollWidth > node.clientWidth), true)
+    assert.ok(
+      await region.evaluate(node => {
+        const { left, right } = node.getBoundingClientRect()
+        return left >= 0 && right <= node.ownerDocument.documentElement.clientWidth
       })
-      const email = demo.getByRole('status', { name: 'Member email', exact: true })
-      await action.focus()
-      await page.keyboard.press('Enter')
-      assert.equal(await email.textContent(), 'jordan@example.com')
-      assert.equal(await region.evaluate(node => node.scrollWidth <= node.clientWidth), true)
-      await demo.getByRole('checkbox', { name: 'Use wide columns', exact: true }).check()
-      assert.equal(await region.evaluate(node => node.scrollWidth > node.clientWidth), true)
-      assert.ok(
-        await region.evaluate(node => {
-          const { left, right } = node.getBoundingClientRect()
-          return left >= 0 && right <= node.ownerDocument.documentElement.clientWidth
-        })
-      )
-      await region.focus()
-      await page.keyboard.press('ArrowRight')
-      await page.waitForFunction(
-        () => document.querySelector<HTMLElement>('[data-slot="table-container"]')!.scrollLeft > 0
-      )
-      assert.equal(await table.evaluate(node => getComputedStyle(node).display), 'table')
-      await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-      assert.equal(await email.textContent(), '')
-      assert.equal(
-        await demo.getByRole('checkbox', { name: 'Use wide columns', exact: true }).isChecked(),
-        false
-      )
-      assert.deepEqual(errors, [])
+    )
+    await region.focus()
+    await page.keyboard.press('ArrowRight')
+    await page.waitForFunction(
+      () => document.querySelector<HTMLElement>('[data-slot="table-container"]')!.scrollLeft > 0
+    )
+    assert.equal(await table.evaluate(node => getComputedStyle(node).display), 'table')
+    await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
+    assert.equal(await email.textContent(), '')
+    assert.equal(
+      await demo.getByRole('checkbox', { name: 'Use wide columns', exact: true }).isChecked(),
+      false
+    )
+  }))
+
+test('Fieldset keeps group ownership, native disabled forms and consumer validation independent', () =>
+  demoPage('fieldset-tasks', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/fieldset/`)
+    const demo = page.getByRole('region', { name: 'Group contact details', exact: true })
+    const group = demo.getByRole('group', { name: 'Contact details', exact: true })
+    const email = group.getByRole('textbox', { name: 'Email', exact: true })
+    const phone = group.getByRole('textbox', { name: 'Phone', exact: true })
+    const check = group.getByRole('button', { name: 'Check details', exact: true })
+    const lock = demo.getByRole('checkbox', { name: 'Lock contact details', exact: true })
+    const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
+    const status = demo.getByRole('status', { name: 'Contact result', exact: true })
+    const formData = () =>
+      demo
+        .locator('form')
+        .evaluate(form => Object.fromEntries(new FormData(form as HTMLFormElement)))
+
+    await reset.waitFor()
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-reset')?.disabled
+    )
+    await check.click()
+    assert.equal(await group.getAttribute('aria-invalid'), 'true')
+    const error = group.getByRole('alert')
+    assert.equal(await error.textContent(), 'Enter at least one contact method.')
+    assert.ok(
+      (await group.getAttribute('aria-describedby'))!
+        .split(' ')
+        .includes((await error.getAttribute('id'))!)
+    )
+    assert.equal(await email.getAttribute('aria-describedby'), null)
+    assert.equal(await email.getAttribute('aria-invalid'), null)
+
+    await email.fill('jordan@example.com')
+    await error.waitFor({ state: 'detached' })
+    await check.click()
+    assert.equal(await status.textContent(), 'Contact details accepted.')
+    assert.deepEqual(await formData(), { email: 'jordan@example.com', phone: '' })
+
+    await lock.check()
+    assert.equal(await email.isDisabled(), true)
+    assert.equal(await phone.isDisabled(), true)
+    assert.equal(await check.isDisabled(), true)
+    assert.equal(await email.inputValue(), 'jordan@example.com')
+    assert.deepEqual(await formData(), {})
+
+    await lock.uncheck()
+    assert.equal(await email.isDisabled(), false)
+    assert.equal(await email.inputValue(), 'jordan@example.com')
+    await lock.check()
+    await reset.click()
+    assert.equal(await lock.isChecked(), false)
+    assert.equal(await email.inputValue(), '')
+    assert.equal(await status.textContent(), '')
+    assert.equal(await error.count(), 0)
+  }))
+
+test('CheckboxGroup shows mixed selection and toggles only enabled options', () =>
+  demoPage('checkbox-group-selection', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/checkbox-group/`)
+    const demo = page.getByRole('region', { name: 'Notification channels', exact: true })
+    const group = demo.getByRole('group', { name: 'Notifications', exact: true })
+    const all = group.getByRole('checkbox', { name: 'Select all', exact: true })
+    const email = group.getByRole('checkbox', { name: 'Email', exact: true })
+    const sms = group.getByRole('checkbox', { name: 'Text messages', exact: true })
+    const push = group.getByRole('checkbox', { name: 'Push notifications', exact: true })
+    const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
+    await reset.waitFor()
+    await page.waitForFunction(
+      () =>
+        !document.querySelector<HTMLButtonElement>('button[aria-label="Reset preview"]')?.disabled
+    )
+
+    assert.equal(await all.getAttribute('aria-checked'), 'mixed')
+    assert.equal(await email.isChecked(), true)
+    assert.equal(await sms.isChecked(), false)
+    assert.equal(await push.isDisabled(), true)
+    await all.focus()
+    await page.keyboard.press('Space')
+    assert.equal(await all.getAttribute('aria-checked'), 'true')
+    assert.equal(await sms.isChecked(), true)
+    assert.equal(await push.isChecked(), false)
+
+    await all.click()
+    assert.equal(await all.getAttribute('aria-checked'), 'false')
+    assert.equal(await email.isChecked(), false)
+    assert.equal(await sms.isChecked(), false)
+    assert.equal(await push.isChecked(), false)
+
+    await reset.click()
+    assert.equal(await all.getAttribute('aria-checked'), 'mixed')
+    assert.equal(await email.isChecked(), true)
+    assert.equal(await sms.isChecked(), false)
+  }))
+
+test('AspectRatio keeps the image crop proportional through responsive reflow', () =>
+  demoPage('aspect-ratio-crop', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/aspect-ratio/`)
+    const demo = page.getByRole('region', { name: 'Crop a landscape image', exact: true })
+    const frame = demo.locator('[data-slot="aspect-ratio"]')
+    const image = frame.getByRole('img', {
+      name: 'Green mountains beneath a golden sun',
+      exact: true
     })
-  })
-})
+    await image.waitFor()
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    assert.equal(await frame.getAttribute('role'), null)
+    assert.equal(await frame.getAttribute('tabindex'), null)
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 900 })
+      const box = await frame.boundingBox()
+      const crop = await image.boundingBox()
+      assert.ok(box && crop)
+      assert.ok(Math.abs(box.width / box.height - 16 / 9) < 0.01)
+      assert.ok(box.x >= 0 && box.x + box.width <= width)
+      assert.deepEqual(crop, box)
+    }
+  }))
 
-test('Fieldset keeps group ownership, native disabled forms and consumer validation independent', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
-    const errors = track(page)
-    await capture(page, 'fieldset-tasks', async () => {
-      await page.goto(`${baseURL}/docs/fieldset/`)
-      const demo = page.getByRole('region', { name: 'Group contact details', exact: true })
-      const group = demo.getByRole('group', { name: 'Contact details', exact: true })
-      const email = group.getByRole('textbox', { name: 'Email', exact: true })
-      const phone = group.getByRole('textbox', { name: 'Phone', exact: true })
-      const check = group.getByRole('button', { name: 'Check details', exact: true })
-      const lock = demo.getByRole('checkbox', { name: 'Lock contact details', exact: true })
-      const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
-      const status = demo.getByRole('status', { name: 'Contact result', exact: true })
-      const formData = () =>
-        demo
-          .locator('form')
-          .evaluate(form => Object.fromEntries(new FormData(form as HTMLFormElement)))
-
-      await reset.waitFor()
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-reset')?.disabled
-      )
-      await check.click()
-      assert.equal(await group.getAttribute('aria-invalid'), 'true')
-      const error = group.getByRole('alert')
-      assert.equal(await error.textContent(), 'Enter at least one contact method.')
-      assert.ok(
-        (await group.getAttribute('aria-describedby'))!
-          .split(' ')
-          .includes((await error.getAttribute('id'))!)
-      )
-      assert.equal(await email.getAttribute('aria-describedby'), null)
-      assert.equal(await email.getAttribute('aria-invalid'), null)
-
-      await email.fill('jordan@example.com')
-      await error.waitFor({ state: 'detached' })
-      await check.click()
-      assert.equal(await status.textContent(), 'Contact details accepted.')
-      assert.deepEqual(await formData(), { email: 'jordan@example.com', phone: '' })
-
-      await lock.check()
-      assert.equal(await email.isDisabled(), true)
-      assert.equal(await phone.isDisabled(), true)
-      assert.equal(await check.isDisabled(), true)
-      assert.equal(await email.inputValue(), 'jordan@example.com')
-      assert.deepEqual(await formData(), {})
-
-      await lock.uncheck()
-      assert.equal(await email.isDisabled(), false)
-      assert.equal(await email.inputValue(), 'jordan@example.com')
-      await lock.check()
-      await reset.click()
-      assert.equal(await lock.isChecked(), false)
-      assert.equal(await email.inputValue(), '')
-      assert.equal(await status.textContent(), '')
-      assert.equal(await error.count(), 0)
-      assert.deepEqual(errors, [])
-    })
-  })
-})
-
-test('CheckboxGroup shows mixed selection and toggles only enabled options', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
-    const errors = track(page)
-    await capture(page, 'checkbox-group-selection', async () => {
-      await page.goto(`${baseURL}/docs/checkbox-group/`)
-      const demo = page.getByRole('region', { name: 'Notification channels', exact: true })
-      const group = demo.getByRole('group', { name: 'Notifications', exact: true })
-      const all = group.getByRole('checkbox', { name: 'Select all', exact: true })
-      const email = group.getByRole('checkbox', { name: 'Email', exact: true })
-      const sms = group.getByRole('checkbox', { name: 'Text messages', exact: true })
-      const push = group.getByRole('checkbox', { name: 'Push notifications', exact: true })
-      const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
-      await reset.waitFor()
-      await page.waitForFunction(
-        () =>
-          !document.querySelector<HTMLButtonElement>('button[aria-label="Reset preview"]')?.disabled
-      )
-
-      assert.equal(await all.getAttribute('aria-checked'), 'mixed')
-      assert.equal(await email.isChecked(), true)
-      assert.equal(await sms.isChecked(), false)
-      assert.equal(await push.isDisabled(), true)
-      await all.focus()
-      await page.keyboard.press('Space')
-      assert.equal(await all.getAttribute('aria-checked'), 'true')
-      assert.equal(await sms.isChecked(), true)
-      assert.equal(await push.isChecked(), false)
-
-      await all.click()
-      assert.equal(await all.getAttribute('aria-checked'), 'false')
-      assert.equal(await email.isChecked(), false)
-      assert.equal(await sms.isChecked(), false)
-      assert.equal(await push.isChecked(), false)
-
-      await reset.click()
-      assert.equal(await all.getAttribute('aria-checked'), 'mixed')
-      assert.equal(await email.isChecked(), true)
-      assert.equal(await sms.isChecked(), false)
-      assert.deepEqual(errors, [])
-    })
-  })
-})
-
-test('AspectRatio keeps the image crop proportional through responsive reflow', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage()
-    const errors = track(page)
-    await capture(page, 'aspect-ratio-crop', async () => {
-      await page.goto(`${baseURL}/docs/aspect-ratio/`)
-      const demo = page.getByRole('region', { name: 'Crop a landscape image', exact: true })
-      const frame = demo.locator('[data-slot="aspect-ratio"]')
-      const image = frame.getByRole('img', {
-        name: 'Green mountains beneath a golden sun',
-        exact: true
-      })
-      await image.waitFor()
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      assert.equal(await frame.getAttribute('role'), null)
-      assert.equal(await frame.getAttribute('tabindex'), null)
-      for (const width of [1280, 320]) {
-        await page.setViewportSize({ width, height: 900 })
-        const box = await frame.boundingBox()
-        const crop = await image.boundingBox()
-        assert.ok(box && crop)
-        assert.ok(Math.abs(box.width / box.height - 16 / 9) < 0.01)
-        assert.ok(box.x >= 0 && box.x + box.width <= width)
-        assert.deepEqual(crop, box)
-      }
-      assert.deepEqual(errors, [])
-    })
-  })
-})
-
-test('ScrollArea shows keyboard scrolling, wheel scrolling and thumb dragging in one demo', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 375, height: 850 } })
-    const errors = track(page)
-    await capture(page, 'scroll-area-activity', async () => {
+test('ScrollArea shows keyboard scrolling, wheel scrolling and thumb dragging in one demo', () =>
+  demoPage(
+    'scroll-area-activity',
+    { viewport: { width: 375, height: 850 } },
+    async (page, baseURL) => {
       await page.goto(`${baseURL}/docs/scroll-area/`)
       const demo = page.getByRole('region', { name: 'Browse an activity log', exact: true })
       const viewport = demo.getByRole('group', { name: 'Activity log', exact: true })
@@ -468,136 +416,116 @@ test('ScrollArea shows keyboard scrolling, wheel scrolling and thumb dragging in
       assert.ok((await viewport.evaluate(node => node.scrollTop)) > 0)
       assert.equal(await viewport.evaluate(node => node === document.activeElement), true)
       await thumb.and(page.locator('[data-dragging]')).waitFor({ state: 'detached' })
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+    }
+  ))
 
-test('ToggleGroup alignment demo moves focus separately and tracks selection', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 850 } }),
-      errors = track(page)
-    await capture(page, 'toggle-group', async () => {
-      await page.goto(`${baseURL}/docs/toggle-group/`, { waitUntil: 'domcontentloaded' })
-      const demo = page.getByRole('region', { name: 'Align text', exact: true })
-      const preview = demo.getByRole('region', { name: 'Live preview', exact: true })
-      const group = preview.getByRole('group', { name: 'Text alignment', exact: true })
-      const left = group.getByRole('button', { name: 'Left', exact: true })
-      const center = group.getByRole('button', { name: 'Center', exact: true })
-      const right = group.getByRole('button', { name: 'Right', exact: true })
-      await page.waitForFunction(() => {
-        const button = document.querySelector<HTMLButtonElement>('.demo-heading button')
-        return button && !button.disabled
-      })
-      await center.click()
-      assert.equal(await center.getAttribute('aria-pressed'), 'true')
-      await page.keyboard.press('ArrowRight')
-      assert.ok(await right.evaluate(node => node === document.activeElement))
-      assert.equal(await center.getAttribute('aria-pressed'), 'true')
-      await page.keyboard.press('Space')
-      assert.equal(await right.getAttribute('aria-pressed'), 'true')
-      assert.equal(await group.locator('button[tabindex="0"]').count(), 1)
-      assert.equal(
-        await preview
-          .getByText('Project notes', { exact: true })
-          .evaluate(node => getComputedStyle(node).textAlign),
-        'right'
-      )
-      await page.waitForFunction(() => {
-        const group = document.querySelector('[aria-label="Text alignment"]')!
-        const selected = group.querySelector('[aria-pressed="true"]')!
-        const marker = group.querySelector('[data-slot="toggle-group-indicator"]')!
-        const a = selected.getBoundingClientRect()
-        const b = marker.getBoundingClientRect()
-        return Math.abs(a.left - b.left) < 1 && Math.abs(a.width - b.width) < 1
-      })
-      await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-      assert.equal(await left.getAttribute('aria-pressed'), 'true')
-      assert.deepEqual(errors, [])
+test('ToggleGroup alignment demo moves focus separately and tracks selection', () =>
+  demoPage('toggle-group', { viewport: { width: 320, height: 850 } }, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/toggle-group/`, { waitUntil: 'domcontentloaded' })
+    const demo = page.getByRole('region', { name: 'Align text', exact: true })
+    const preview = demo.getByRole('region', { name: 'Live preview', exact: true })
+    const group = preview.getByRole('group', { name: 'Text alignment', exact: true })
+    const left = group.getByRole('button', { name: 'Left', exact: true })
+    const center = group.getByRole('button', { name: 'Center', exact: true })
+    const right = group.getByRole('button', { name: 'Right', exact: true })
+    await page.waitForFunction(() => {
+      const button = document.querySelector<HTMLButtonElement>('.demo-heading button')
+      return button && !button.disabled
     })
-  })
-})
-
-test('Toolbar formats text with a single keyboard entry', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 850 } }),
-      errors = track(page)
-    await capture(page, 'toolbar-actions', async () => {
-      await page.goto(`${baseURL}/docs/toolbar/`)
-      const demo = page.getByRole('region', { name: 'Format text', exact: true }),
-        bar = demo.getByRole('toolbar', { name: 'Formatting', exact: true }),
-        clear = bar.getByRole('button', { name: 'Clear', exact: true }),
-        bold = bar.getByRole('button', { name: 'Bold', exact: true }),
-        italic = bar.getByRole('button', { name: 'Italic', exact: true }),
-        sample = demo
-          .getByRole('region', { name: 'Live preview' })
-          .getByText('Project notes', { exact: true }),
-        reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
-      await page.waitForFunction(() => {
-        const button = document.querySelector<HTMLButtonElement>('.demo-heading button')
-        return button && !button.disabled
-      })
-      assert.equal(await bar.locator('button[tabindex="0"]').count(), 1)
-      assert.ok(await clear.isDisabled())
-      await bold.focus()
-      await page.keyboard.press('ArrowRight')
-      assert.ok(await italic.evaluate(node => node === document.activeElement))
-      assert.equal(await italic.getAttribute('aria-pressed'), 'false')
-      await page.keyboard.press('Space')
-      assert.equal(await italic.getAttribute('aria-pressed'), 'true')
-      assert.equal(await sample.evaluate(node => getComputedStyle(node).fontStyle), 'italic')
-      await bold.click()
-      assert.equal(await sample.evaluate(node => getComputedStyle(node).fontWeight), '700')
-      await clear.click()
-      assert.equal(await italic.getAttribute('aria-pressed'), 'false')
-      assert.equal(await bold.getAttribute('aria-pressed'), 'false')
-      await italic.click()
-      await reset.click()
-      assert.equal(await italic.getAttribute('aria-pressed'), 'false')
-      assert.ok(await clear.isDisabled())
-      assert.deepEqual(errors, [])
+    await center.click()
+    assert.equal(await center.getAttribute('aria-pressed'), 'true')
+    await page.keyboard.press('ArrowRight')
+    assert.ok(await right.evaluate(node => node === document.activeElement))
+    assert.equal(await center.getAttribute('aria-pressed'), 'true')
+    await page.keyboard.press('Space')
+    assert.equal(await right.getAttribute('aria-pressed'), 'true')
+    assert.equal(await group.locator('button[tabindex="0"]').count(), 1)
+    assert.equal(
+      await preview
+        .getByText('Project notes', { exact: true })
+        .evaluate(node => getComputedStyle(node).textAlign),
+      'right'
+    )
+    await page.waitForFunction(() => {
+      const group = document.querySelector('[aria-label="Text alignment"]')!
+      const selected = group.querySelector('[aria-pressed="true"]')!
+      const marker = group.querySelector('[data-slot="toggle-group-indicator"]')!
+      const a = selected.getBoundingClientRect()
+      const b = marker.getBoundingClientRect()
+      return Math.abs(a.left - b.left) < 1 && Math.abs(a.width - b.width) < 1
     })
-  })
-})
+    await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
+    assert.equal(await left.getAttribute('aria-pressed'), 'true')
+  }))
 
-test('HoverCard opens one keyboard-reachable preview and preserves link navigation', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
-    await capture(page, 'hover-card-links', async () => {
-      await page.goto(`${baseURL}/docs/hover-card/`)
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      const demo = page.getByRole('region', { name: 'Preview a contributor', exact: true }),
-        trigger = demo.getByRole('link', { name: 'Lee Chen', exact: true })
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      await trigger.focus()
-      const preview = demo.locator('[data-slot~="hover-card-content"]')
-      await preview.waitFor({ state: 'visible' })
-      assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
-      await page.keyboard.press('Tab')
-      const profile = preview.getByRole('link', { name: 'Read full profile', exact: true })
-      assert.equal(await profile.evaluate(node => node === document.activeElement), true)
-      const href = await trigger.getAttribute('href')
-      assert.equal(await profile.getAttribute('href'), href)
-      await page.keyboard.press('Escape')
-      await preview.waitFor({ state: 'hidden' })
-      assert.equal(await trigger.getAttribute('aria-expanded'), 'false')
-      assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
-      await trigger.press('Enter')
-      await page.waitForURL(url => url.hash === href)
-      assert.equal(await page.evaluate(() => document.activeElement?.id), href?.slice(1))
-      assert.deepEqual(errors, [])
+test('Toolbar formats text with a single keyboard entry', () =>
+  demoPage('toolbar-actions', { viewport: { width: 320, height: 850 } }, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/toolbar/`)
+    const demo = page.getByRole('region', { name: 'Format text', exact: true }),
+      bar = demo.getByRole('toolbar', { name: 'Formatting', exact: true }),
+      clear = bar.getByRole('button', { name: 'Clear', exact: true }),
+      bold = bar.getByRole('button', { name: 'Bold', exact: true }),
+      italic = bar.getByRole('button', { name: 'Italic', exact: true }),
+      sample = demo
+        .getByRole('region', { name: 'Live preview' })
+        .getByText('Project notes', { exact: true }),
+      reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
+    await page.waitForFunction(() => {
+      const button = document.querySelector<HTMLButtonElement>('.demo-heading button')
+      return button && !button.disabled
     })
-  })
-})
+    assert.equal(await bar.locator('button[tabindex="0"]').count(), 1)
+    assert.ok(await clear.isDisabled())
+    await bold.focus()
+    await page.keyboard.press('ArrowRight')
+    assert.ok(await italic.evaluate(node => node === document.activeElement))
+    assert.equal(await italic.getAttribute('aria-pressed'), 'false')
+    await page.keyboard.press('Space')
+    assert.equal(await italic.getAttribute('aria-pressed'), 'true')
+    assert.equal(await sample.evaluate(node => getComputedStyle(node).fontStyle), 'italic')
+    await bold.click()
+    assert.equal(await sample.evaluate(node => getComputedStyle(node).fontWeight), '700')
+    await clear.click()
+    assert.equal(await italic.getAttribute('aria-pressed'), 'false')
+    assert.equal(await bold.getAttribute('aria-pressed'), 'false')
+    await italic.click()
+    await reset.click()
+    assert.equal(await italic.getAttribute('aria-pressed'), 'false')
+    assert.ok(await clear.isDisabled())
+  }))
 
-test('ContextMenu opens by pointer or keyboard and exposes the same commands as buttons', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 920 } }),
-      errors = track(page)
-    await capture(page, 'context-menu-commands', async () => {
+test('HoverCard opens one keyboard-reachable preview and preserves link navigation', () =>
+  demoPage('hover-card-links', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/hover-card/`)
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    const demo = page.getByRole('region', { name: 'Preview a contributor', exact: true }),
+      trigger = demo.getByRole('link', { name: 'Lee Chen', exact: true })
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    await trigger.focus()
+    const preview = demo.locator('[data-slot~="hover-card-content"]')
+    await preview.waitFor({ state: 'visible' })
+    assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
+    await page.keyboard.press('Tab')
+    const profile = preview.getByRole('link', { name: 'Read full profile', exact: true })
+    assert.equal(await profile.evaluate(node => node === document.activeElement), true)
+    const href = await trigger.getAttribute('href')
+    assert.equal(await profile.getAttribute('href'), href)
+    await page.keyboard.press('Escape')
+    await preview.waitFor({ state: 'hidden' })
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'false')
+    assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
+    await trigger.press('Enter')
+    await page.waitForURL(url => url.hash === href)
+    assert.equal(await page.evaluate(() => document.activeElement?.id), href?.slice(1))
+  }))
+
+test('ContextMenu opens by pointer or keyboard and exposes the same commands as buttons', () =>
+  demoPage(
+    'context-menu-commands',
+    { viewport: { width: 320, height: 920 } },
+    async (page, baseURL) => {
       await page.goto(`${baseURL}/docs/context-menu/`)
       await page.waitForFunction(
         () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
@@ -626,16 +554,14 @@ test('ContextMenu opens by pointer or keyboard and exposes the same commands as 
       assert.equal(await target.evaluate(node => node === document.activeElement), true)
       await demo.getByRole('button', { name: 'Duplicate file', exact: true }).click()
       await demo.getByText('Copy of Project brief revised created.', { exact: true }).waitFor()
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+    }
+  ))
 
-test('Menu docs demonstrate checkable state and nested destination commands', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 920 } }),
-      errors = track(page)
-    await capture(page, 'menu-nested-commands', async () => {
+test('Menu docs demonstrate checkable state and nested destination commands', () =>
+  demoPage(
+    'menu-nested-commands',
+    { viewport: { width: 320, height: 920 } },
+    async (page, baseURL) => {
       await page.goto(`${baseURL}/docs/menu/`)
       await page.waitForFunction(
         () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
@@ -650,304 +576,260 @@ test('Menu docs demonstrate checkable state and nested destination commands', as
       await demo.getByRole('menuitem', { name: 'Design', exact: true }).click()
       await demo.getByText('Moved to Design.', { exact: true }).waitFor()
       assert.equal(await trigger.getAttribute('aria-expanded'), 'false')
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+    }
+  ))
 
-test('Menubar keeps one keyboard entry, switches menus, and runs document commands', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 920 } }),
-      errors = track(page)
-    await capture(page, 'menubar-commands', async () => {
-      await page.goto(`${baseURL}/docs/menubar/`)
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      const demo = page.getByRole('region', { name: 'Document commands', exact: true }),
-        bar = demo.getByRole('menubar', { name: 'Document commands', exact: true }),
-        file = bar.getByRole('menuitem', { name: 'File', exact: true })
-      assert.equal(await bar.locator('[data-slot~="menubar-trigger"][tabindex="0"]').count(), 1)
-      await file.focus()
-      await page.keyboard.press('ArrowDown')
-      await page.keyboard.press('ArrowRight')
-      assert.equal(
-        await demo
-          .getByRole('menuitem', { name: 'Undo save', exact: true })
-          .evaluate(node => node === document.activeElement),
-        true
-      )
-      await page.keyboard.press('ArrowRight')
-      await page.keyboard.press('Space')
-      assert.equal(
-        await demo
-          .getByRole('menuitemcheckbox', { name: 'Word count', exact: true })
-          .getAttribute('aria-checked'),
-        'false'
-      )
-      await demo.getByText('5 words', { exact: true }).waitFor({ state: 'hidden' })
-      await page.keyboard.press('Escape')
-      await page.keyboard.press('Tab')
-      assert.equal(
-        await demo
-          .locator('summary')
-          .filter({ hasText: 'View source' })
-          .evaluate(node => node === document.activeElement),
-        true
-      )
-      await file.click()
-      await demo.getByRole('menuitem', { name: 'Save', exact: true }).click()
-      await demo.getByText('Draft saved.', { exact: true }).waitFor()
-      await bar.getByRole('menuitem', { name: 'Edit', exact: true }).click()
-      await demo.getByRole('menuitem', { name: 'Undo save', exact: true }).click()
-      await demo.getByText('Save undone.', { exact: true }).waitFor()
-      await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-      await demo.getByText('5 words', { exact: true }).waitFor()
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('Menubar keeps one keyboard entry, switches menus, and runs document commands', () =>
+  demoPage('menubar-commands', { viewport: { width: 320, height: 920 } }, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/menubar/`)
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    const demo = page.getByRole('region', { name: 'Document commands', exact: true }),
+      bar = demo.getByRole('menubar', { name: 'Document commands', exact: true }),
+      file = bar.getByRole('menuitem', { name: 'File', exact: true })
+    assert.equal(await bar.locator('[data-slot~="menubar-trigger"][tabindex="0"]').count(), 1)
+    await file.focus()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowRight')
+    assert.equal(
+      await demo
+        .getByRole('menuitem', { name: 'Undo save', exact: true })
+        .evaluate(node => node === document.activeElement),
+      true
+    )
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('Space')
+    assert.equal(
+      await demo
+        .getByRole('menuitemcheckbox', { name: 'Word count', exact: true })
+        .getAttribute('aria-checked'),
+      'false'
+    )
+    await demo.getByText('5 words', { exact: true }).waitFor({ state: 'hidden' })
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Tab')
+    assert.equal(
+      await demo
+        .locator('summary')
+        .filter({ hasText: 'View source' })
+        .evaluate(node => node === document.activeElement),
+      true
+    )
+    await file.click()
+    await demo.getByRole('menuitem', { name: 'Save', exact: true }).click()
+    await demo.getByText('Draft saved.', { exact: true }).waitFor()
+    await bar.getByRole('menuitem', { name: 'Edit', exact: true }).click()
+    await demo.getByRole('menuitem', { name: 'Undo save', exact: true }).click()
+    await demo.getByText('Save undone.', { exact: true }).waitFor()
+    await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
+    await demo.getByText('5 words', { exact: true }).waitFor()
+  }))
 
-test('Drawer settings save and return focus', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
-    await capture(page, 'drawer-settings', async () => {
-      await page.goto(`${baseURL}/docs/drawer/`)
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      const settings = page.getByRole('region', { name: 'Edit project settings', exact: true })
-      const trigger = settings.getByRole('button', { name: 'Project settings', exact: true })
-      await trigger.click()
-      const dialog = settings.getByRole('dialog', { name: 'Project settings', exact: true })
-      assert.equal(await dialog.locator('[data-slot~="drawer-handle"]').count(), 0)
-      const close = dialog.getByRole('button', { name: 'Close settings', exact: true })
-      assert.equal(await close.evaluate(node => node === document.activeElement), true)
-      await dialog.getByRole('textbox', { name: 'Project name', exact: true }).fill('North star')
-      await dialog.getByRole('button', { name: 'Save', exact: true }).click()
-      await dialog.waitFor({ state: 'hidden' })
-      await settings.getByText('Project: North star', { exact: true }).waitFor()
-      assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('Drawer settings save and return focus', () =>
+  demoPage('drawer-settings', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/drawer/`)
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    const settings = page.getByRole('region', { name: 'Edit project settings', exact: true })
+    const trigger = settings.getByRole('button', { name: 'Project settings', exact: true })
+    await trigger.click()
+    const dialog = settings.getByRole('dialog', { name: 'Project settings', exact: true })
+    assert.equal(await dialog.locator('[data-slot~="drawer-handle"]').count(), 0)
+    const close = dialog.getByRole('button', { name: 'Close settings', exact: true })
+    assert.equal(await close.evaluate(node => node === document.activeElement), true)
+    await dialog.getByRole('textbox', { name: 'Project name', exact: true }).fill('North star')
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    await dialog.waitFor({ state: 'hidden' })
+    await settings.getByText('Project: North star', { exact: true }).waitFor()
+    assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
+  }))
 
-test('Array fields submit committed values and restore focus after removal', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
-    await capture(page, 'array-fields', async () => {
-      await page.goto(`${baseURL}/docs/multi-select/`)
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      const reviewers = page.getByRole('region', {
-        name: 'Choose reviewers',
-        exact: true
-      })
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      const input = reviewers.getByRole('combobox', { name: 'Reviewers', exact: true })
-      await input.fill('Sam')
-      await reviewers.getByRole('option', { name: 'Sam Novak', exact: true }).waitFor()
-      await page.keyboard.press('ArrowDown')
-      await page.keyboard.press('Enter')
-      await input.press('Escape')
-      const save = reviewers.getByRole('button', { name: 'Save reviewers', exact: true })
-      await save.click()
-      await reviewers.getByText('Saved Ana Petrescu, Sam Novak.', { exact: true }).waitFor()
-      const remove = reviewers.getByRole('button', { name: 'Remove Ana Petrescu', exact: true })
-      await remove.click()
-      await remove.waitFor({ state: 'detached' })
-      assert.equal(await input.evaluate(node => node === document.activeElement), true)
-      await save.click()
-      await reviewers.getByText('Saved Sam Novak.', { exact: true }).waitFor()
-      await page.goto(`${baseURL}/docs/tags-input/`)
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      const topics = page.getByRole('region', { name: 'Add and remove tags', exact: true })
-      const draft = topics.getByRole('textbox', { name: 'Topics', exact: true })
-      await draft.fill('research')
-      await page.keyboard.press('Enter')
-      assert.equal(await draft.getAttribute('aria-invalid'), 'true')
-      assert.equal(await draft.inputValue(), 'research')
-      assert.equal(
-        await topics.getByText('This tag is already added.', { exact: true }).isVisible(),
-        true
-      )
-      await draft.fill('accessibility')
-      await page.keyboard.press('Enter')
-      await topics.getByRole('button', { name: 'Save topics', exact: true }).click()
-      assert.match(await topics.getByRole('status').last().innerText(), /research, accessibility/)
-      await topics.getByRole('button', { name: 'Remove research', exact: true }).click()
-      assert.equal(await draft.evaluate(node => node === document.activeElement), true)
-      await page.goto(`${baseURL}/docs/tag/`)
-      const tags = page.getByRole('region', { name: 'Remove tags', exact: true })
-      const research = tags.getByRole('button', { name: 'Remove Research', exact: true })
-      const restore = tags.getByRole('button', { name: 'Restore tags', exact: true })
-      await research.click()
-      await research.waitFor({ state: 'detached' })
-      assert.equal(await tags.getByRole('button', { name: 'Remove Design' }).isVisible(), true)
-      assert.equal(await restore.evaluate(node => node === document.activeElement), true)
-      await restore.click()
-      await research.waitFor()
-      assert.deepEqual(errors, [])
+test('Array fields submit committed values and restore focus after removal', () =>
+  demoPage('array-fields', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/multi-select/`)
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    const reviewers = page.getByRole('region', {
+      name: 'Choose reviewers',
+      exact: true
     })
-  })
-})
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    const input = reviewers.getByRole('combobox', { name: 'Reviewers', exact: true })
+    await input.fill('Sam')
+    await reviewers.getByRole('option', { name: 'Sam Novak', exact: true }).waitFor()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await input.press('Escape')
+    const save = reviewers.getByRole('button', { name: 'Save reviewers', exact: true })
+    await save.click()
+    await reviewers.getByText('Saved Ana Petrescu, Sam Novak.', { exact: true }).waitFor()
+    const remove = reviewers.getByRole('button', { name: 'Remove Ana Petrescu', exact: true })
+    await remove.click()
+    await remove.waitFor({ state: 'detached' })
+    assert.equal(await input.evaluate(node => node === document.activeElement), true)
+    await save.click()
+    await reviewers.getByText('Saved Sam Novak.', { exact: true }).waitFor()
+    await page.goto(`${baseURL}/docs/tags-input/`)
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    const topics = page.getByRole('region', { name: 'Add and remove tags', exact: true })
+    const draft = topics.getByRole('textbox', { name: 'Topics', exact: true })
+    await draft.fill('research')
+    await page.keyboard.press('Enter')
+    assert.equal(await draft.getAttribute('aria-invalid'), 'true')
+    assert.equal(await draft.inputValue(), 'research')
+    assert.equal(
+      await topics.getByText('This tag is already added.', { exact: true }).isVisible(),
+      true
+    )
+    await draft.fill('accessibility')
+    await page.keyboard.press('Enter')
+    await topics.getByRole('button', { name: 'Save topics', exact: true }).click()
+    assert.match(await topics.getByRole('status').last().innerText(), /research, accessibility/)
+    await topics.getByRole('button', { name: 'Remove research', exact: true }).click()
+    assert.equal(await draft.evaluate(node => node === document.activeElement), true)
+    await page.goto(`${baseURL}/docs/tag/`)
+    const tags = page.getByRole('region', { name: 'Remove tags', exact: true })
+    const research = tags.getByRole('button', { name: 'Remove Research', exact: true })
+    const restore = tags.getByRole('button', { name: 'Restore tags', exact: true })
+    await research.click()
+    await research.waitFor({ state: 'detached' })
+    assert.equal(await tags.getByRole('button', { name: 'Remove Design' }).isVisible(), true)
+    assert.equal(await restore.evaluate(node => node === document.activeElement), true)
+    await restore.click()
+    await research.waitFor()
+  }))
 
-test('OTP docs validate, paste, submit and reset one native value', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 800 } }),
-      errors = track(page)
-    await capture(page, 'otp-field', async () => {
-      await page.goto(`${baseURL}/docs/otp-field/`)
-      assert.equal(await page.locator('main article .demo-frame').count(), 1)
-      const demo = page.getByRole('region', { name: 'Enter a verification code', exact: true }),
-        input = demo.getByRole('textbox', { name: 'Verification code', exact: true }),
-        submit = demo.getByRole('button', { name: 'Submit code', exact: true }),
-        reset = demo.getByRole('button', { name: 'Reset preview', exact: true }),
-        submitted = demo.getByText('Code submitted.', { exact: true })
-      await demo.locator('.demo-reset:enabled').waitFor()
-      await input.fill('12')
-      await submit.click()
-      assert.equal(await submitted.count(), 0)
-      assert.equal(await input.evaluate(node => node === document.activeElement), true)
-      await input.selectText()
+test('OTP docs validate, paste, submit and reset one native value', () =>
+  demoPage('otp-field', { viewport: { width: 320, height: 800 } }, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/otp-field/`)
+    assert.equal(await page.locator('main article .demo-frame').count(), 1)
+    const demo = page.getByRole('region', { name: 'Enter a verification code', exact: true }),
+      input = demo.getByRole('textbox', { name: 'Verification code', exact: true }),
+      submit = demo.getByRole('button', { name: 'Submit code', exact: true }),
+      reset = demo.getByRole('button', { name: 'Reset preview', exact: true }),
+      submitted = demo.getByText('Code submitted.', { exact: true })
+    await demo.locator('.demo-reset:enabled').waitFor()
+    await input.fill('12')
+    await submit.click()
+    assert.equal(await submitted.count(), 0)
+    assert.equal(await input.evaluate(node => node === document.activeElement), true)
+    await input.selectText()
+    await input.evaluate(node => {
+      const data = new DataTransfer()
+      data.setData('text', 'Code: 123 456')
+      node.dispatchEvent(
+        new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data })
+      )
+      if (!(node instanceof HTMLInputElement)) throw new Error('Code must use a native input')
+      node.setSelectionRange(1, 5)
+    })
+    await page.keyboard.press('ArrowRight')
+    assert.deepEqual(
       await input.evaluate(node => {
-        const data = new DataTransfer()
-        data.setData('text', 'Code: 123 456')
-        node.dispatchEvent(
-          new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data })
-        )
-        if (!(node instanceof HTMLInputElement)) throw new Error('Code must use a native input')
-        node.setSelectionRange(1, 5)
-      })
-      await page.keyboard.press('ArrowRight')
-      assert.deepEqual(
-        await input.evaluate(node => {
-          if (!(node instanceof HTMLInputElement) || !node.form)
-            throw new Error('Code must use one native form input')
-          return { caret: node.selectionStart, values: Array.from(new FormData(node.form)) }
-        }),
-        { caret: 5, values: [['code', '123456']] }
-      )
-      const form = await demo.locator('form').boundingBox()
-      const slots = await demo.locator('[data-slot~="otp-field-wrapper"]').boundingBox()
-      assert.ok(form && slots && slots.x >= form.x && slots.x + slots.width <= form.x + form.width)
-      await submit.click()
-      await submitted.waitFor()
-      await reset.click()
-      assert.equal(await input.inputValue(), '')
-      assert.equal(await submitted.count(), 0)
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+        if (!(node instanceof HTMLInputElement) || !node.form)
+          throw new Error('Code must use one native form input')
+        return { caret: node.selectionStart, values: Array.from(new FormData(node.form)) }
+      }),
+      { caret: 5, values: [['code', '123456']] }
+    )
+    const form = await demo.locator('form').boundingBox()
+    const slots = await demo.locator('[data-slot~="otp-field-wrapper"]').boundingBox()
+    assert.ok(form && slots && slots.x >= form.x && slots.x + slots.width <= form.x + form.width)
+    await submit.click()
+    await submitted.waitFor()
+    await reset.click()
+    assert.equal(await input.inputValue(), '')
+    assert.equal(await submitted.count(), 0)
+  }))
 
-test('ButtonGroup docs preserve individual keyboard actions', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
-    await capture(page, 'button-group', async () => {
-      await page.goto(`${baseURL}/docs/button-group/`, { waitUntil: 'domcontentloaded' })
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      const group = page.getByRole('group', { name: 'Browse weeks', exact: true })
-      const previous = group.getByRole('button', { name: 'Previous', exact: true })
-      const today = group.getByRole('button', { name: 'Today', exact: true })
-      const next = group.getByRole('button', { name: 'Next', exact: true })
-      const status = page
-        .getByRole('region', { name: 'Live preview', exact: true })
-        .getByRole('status')
-      await previous.click()
-      assert.equal(await status.innerText(), 'Week -1')
-      await page.keyboard.press('Tab')
-      assert.ok(await today.evaluate(node => node === document.activeElement))
-      await page.keyboard.press('Enter')
-      assert.equal(await status.innerText(), 'This week')
-      await page.keyboard.press('Tab')
-      assert.ok(await next.evaluate(node => node === document.activeElement))
-      await page.keyboard.press('Space')
-      assert.equal(await status.innerText(), 'Week +1')
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('ButtonGroup docs preserve individual keyboard actions', () =>
+  demoPage('button-group', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/button-group/`, { waitUntil: 'domcontentloaded' })
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    const group = page.getByRole('group', { name: 'Browse weeks', exact: true })
+    const previous = group.getByRole('button', { name: 'Previous', exact: true })
+    const today = group.getByRole('button', { name: 'Today', exact: true })
+    const next = group.getByRole('button', { name: 'Next', exact: true })
+    const status = page
+      .getByRole('region', { name: 'Live preview', exact: true })
+      .getByRole('status')
+    await previous.click()
+    assert.equal(await status.innerText(), 'Week -1')
+    await page.keyboard.press('Tab')
+    assert.ok(await today.evaluate(node => node === document.activeElement))
+    await page.keyboard.press('Enter')
+    assert.equal(await status.innerText(), 'This week')
+    await page.keyboard.press('Tab')
+    assert.ok(await next.evaluate(node => node === document.activeElement))
+    await page.keyboard.press('Space')
+    assert.equal(await status.innerText(), 'Week +1')
+  }))
 
-test('Kbd docs show native key notation for one key and a combination', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
-    const errors = track(page)
-    await capture(page, 'kbd-notation', async () => {
-      await page.goto(`${baseURL}/docs/kbd/`, { waitUntil: 'domcontentloaded' })
-      const demo = page.getByRole('region', { name: 'Keyboard keys', exact: true })
-      const keys = demo.locator('kbd:not([data-slot~="kbd-group"])')
-      assert.deepEqual(await keys.allTextContents(), ['Esc', 'Control', 'K'])
-      const group = demo.locator('kbd[data-slot~="kbd-group"]')
-      assert.equal(await group.textContent(), 'Control+K')
-      assert.equal(await group.getAttribute('dir'), 'ltr')
-      assert.deepEqual(
-        await demo
-          .locator('kbd')
-          .evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fontWeight)),
-        ['400', '400', '400', '400']
-      )
-      assert.ok(
-        await demo.locator('kbd').evaluateAll(nodes => nodes.every(node => node.tabIndex === -1))
-      )
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('Kbd docs show native key notation for one key and a combination', () =>
+  demoPage('kbd-notation', { viewport: { width: 320, height: 800 } }, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/kbd/`, { waitUntil: 'domcontentloaded' })
+    const demo = page.getByRole('region', { name: 'Keyboard keys', exact: true })
+    const keys = demo.locator('kbd:not([data-slot~="kbd-group"])')
+    assert.deepEqual(await keys.allTextContents(), ['Esc', 'Control', 'K'])
+    const group = demo.locator('kbd[data-slot~="kbd-group"]')
+    assert.equal(await group.textContent(), 'Control+K')
+    assert.equal(await group.getAttribute('dir'), 'ltr')
+    assert.deepEqual(
+      await demo
+        .locator('kbd')
+        .evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fontWeight)),
+      ['400', '400', '400', '400']
+    )
+    assert.ok(
+      await demo.locator('kbd').evaluateAll(nodes => nodes.every(node => node.tabIndex === -1))
+    )
+  }))
 
-test('InputGroup demo focuses from its prefix, keeps the action tabbable, and resets', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
-    await capture(page, 'input-group-demo', async () => {
-      await page.goto(`${baseURL}/docs/input-group/`)
-      const demo = page.getByRole('region', { name: 'Add a prefix and an action', exact: true }),
-        input = demo.getByRole('textbox', { name: 'Amount (USD)', exact: true }),
-        clear = demo.getByRole('button', { name: 'Clear', exact: true })
-      await demo.locator('.demo-heading button:not(:disabled)').waitFor()
-      const gaps = await clear.evaluate(button => {
-        const group = button.closest('[data-slot~="input-group"]')!
-        const outer = group.getBoundingClientRect()
-        const inner = button.getBoundingClientRect()
-        const style = getComputedStyle(group)
-        return {
-          end: outer.right - inner.right - parseFloat(style.borderRightWidth),
-          top: inner.top - outer.top - parseFloat(style.borderTopWidth),
-          bottom: outer.bottom - inner.bottom - parseFloat(style.borderBottomWidth)
-        }
-      })
-      assert.ok(gaps.end > 0)
-      assert.ok(Math.abs(gaps.end - gaps.top) < 1 && Math.abs(gaps.end - gaps.bottom) < 1)
-      await demo.locator('[data-slot~="input-group-addon"]').first().click()
-      assert.equal(await input.evaluate(node => node === document.activeElement), true)
-      await input.fill('350')
-      await page.keyboard.press('Tab')
-      assert.equal(await clear.evaluate(node => node === document.activeElement), true)
-      await page.keyboard.press('Enter')
-      assert.equal(await input.inputValue(), '')
-      assert.equal(await clear.evaluate(node => node === document.activeElement), true)
-      await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
-      assert.equal(await input.inputValue(), '250')
-      assert.deepEqual(errors, [])
+test('InputGroup demo focuses from its prefix, keeps the action tabbable, and resets', () =>
+  demoPage('input-group-demo', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/input-group/`)
+    const demo = page.getByRole('region', { name: 'Add a prefix and an action', exact: true }),
+      input = demo.getByRole('textbox', { name: 'Amount (USD)', exact: true }),
+      clear = demo.getByRole('button', { name: 'Clear', exact: true })
+    await demo.locator('.demo-heading button:not(:disabled)').waitFor()
+    const gaps = await clear.evaluate(button => {
+      const group = button.closest('[data-slot~="input-group"]')!
+      const outer = group.getBoundingClientRect()
+      const inner = button.getBoundingClientRect()
+      const style = getComputedStyle(group)
+      return {
+        end: outer.right - inner.right - parseFloat(style.borderRightWidth),
+        top: inner.top - outer.top - parseFloat(style.borderTopWidth),
+        bottom: outer.bottom - inner.bottom - parseFloat(style.borderBottomWidth)
+      }
     })
-  })
-})
+    assert.ok(gaps.end > 0)
+    assert.ok(Math.abs(gaps.end - gaps.top) < 1 && Math.abs(gaps.end - gaps.bottom) < 1)
+    await demo.locator('[data-slot~="input-group-addon"]').first().click()
+    assert.equal(await input.evaluate(node => node === document.activeElement), true)
+    await input.fill('350')
+    await page.keyboard.press('Tab')
+    assert.equal(await clear.evaluate(node => node === document.activeElement), true)
+    await page.keyboard.press('Enter')
+    assert.equal(await input.inputValue(), '')
+    assert.equal(await clear.evaluate(node => node === document.activeElement), true)
+    await demo.getByRole('button', { name: 'Reset preview', exact: true }).click()
+    assert.equal(await input.inputValue(), '250')
+  }))
 
-test('NativeSelect docs show one native picker with a required placeholder and reset', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 900 } })
-    const errors = track(page)
-    await capture(page, 'native-select-demo', async () => {
+test('NativeSelect docs show one native picker with a required placeholder and reset', () =>
+  demoPage(
+    'native-select-demo',
+    { viewport: { width: 320, height: 900 } },
+    async (page, baseURL) => {
       await page.goto(`${baseURL}/docs/native-select/`)
       const demo = page.getByRole('region', { name: 'Choose a study phase', exact: true }),
         picker = demo.getByRole('combobox', { name: 'Study phase', exact: true }),
@@ -972,53 +854,45 @@ test('NativeSelect docs show one native picker with a required placeholder and r
       await demo
         .getByRole('button', { name: 'Copy nativeselect/NativeSelectExample.tsx', exact: true })
         .waitFor()
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+    }
+  ))
 
-test('Meter docs show all three storage thresholds in one native read-only gauge', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
-    await capture(page, 'meter-storage', async () => {
-      await page.goto(`${baseURL}/docs/meter/`)
-      const demo = page.getByRole('region', { name: 'Storage usage', exact: true })
-      const gauge = demo.getByRole('meter', { name: 'Storage used', exact: true })
-      const reading = demo.getByRole('combobox', { name: 'Sample reading', exact: true })
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      assert.equal(await gauge.evaluate(n => n.tagName), 'METER')
-      assert.equal(await gauge.getAttribute('value'), '3')
-      assert.equal(await gauge.getAttribute('data-tone'), 'accent')
-      assert.equal(await gauge.getAttribute('tabindex'), null)
-      for (const [value, tone] of [
-        ['7', 'warning'],
-        ['9', 'danger'],
-        ['3', 'accent']
-      ] as const) {
-        await reading.selectOption(value)
-        await demo.locator(`meter[value="${value}"]`).waitFor()
-        assert.equal(await gauge.getAttribute('data-tone'), tone)
-        assert.equal(await gauge.getAttribute('aria-valuetext'), `${value} of 10 gigabytes used`)
-      }
-      await page.setViewportSize({ width: 320, height: 900 })
-      assert.equal(
-        await gauge.evaluate(node => {
-          const bounds = node.getBoundingClientRect()
-          return bounds.left >= 0 && bounds.right <= window.innerWidth
-        }),
-        true
-      )
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('Meter docs show all three storage thresholds in one native read-only gauge', () =>
+  demoPage('meter-storage', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/meter/`)
+    const demo = page.getByRole('region', { name: 'Storage usage', exact: true })
+    const gauge = demo.getByRole('meter', { name: 'Storage used', exact: true })
+    const reading = demo.getByRole('combobox', { name: 'Sample reading', exact: true })
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    assert.equal(await gauge.evaluate(n => n.tagName), 'METER')
+    assert.equal(await gauge.getAttribute('value'), '3')
+    assert.equal(await gauge.getAttribute('data-tone'), 'accent')
+    assert.equal(await gauge.getAttribute('tabindex'), null)
+    for (const [value, tone] of [
+      ['7', 'warning'],
+      ['9', 'danger'],
+      ['3', 'accent']
+    ] as const) {
+      await reading.selectOption(value)
+      await demo.locator(`meter[value="${value}"]`).waitFor()
+      assert.equal(await gauge.getAttribute('data-tone'), tone)
+      assert.equal(await gauge.getAttribute('aria-valuetext'), `${value} of 10 gigabytes used`)
+    }
+    await page.setViewportSize({ width: 320, height: 900 })
+    assert.equal(
+      await gauge.evaluate(node => {
+        const bounds = node.getBoundingClientRect()
+        return bounds.left >= 0 && bounds.right <= window.innerWidth
+      }),
+      true
+    )
+  }))
 
-test('PasswordInput docs reveal and conceal the same native input at narrow widths', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 900 } }),
-      errors = track(page)
-    await capture(page, 'password-input-reveal', async () => {
+test('PasswordInput docs reveal and conceal the same native input at narrow widths', () =>
+  demoPage(
+    'password-input-reveal',
+    { viewport: { width: 320, height: 900 } },
+    async (page, baseURL) => {
       await page.goto(`${baseURL}/docs/password-input/`)
       await page.waitForFunction(
         () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
@@ -1047,136 +921,116 @@ test('PasswordInput docs reveal and conceal the same native input at narrow widt
         }),
         true
       )
-      assert.deepEqual(errors, [])
+    }
+  ))
+
+test('NavLink demo follows the current fragment and groups destinations at narrow widths', () =>
+  demoPage('nav-link-tasks', { viewport: { width: 320, height: 900 } }, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/nav-link/`)
+    await page.waitForFunction(() => {
+      const reset = document.querySelector<HTMLButtonElement>('.demo-heading button')
+      return reset && !reset.disabled
     })
-  })
-})
+    const demo = page.getByRole('region', { name: 'Browse a workspace' }),
+      bar = demo.getByRole('navigation', { name: 'Workspace' }),
+      overview = bar.getByRole('link', { name: 'Overview', exact: true }),
+      members = bar.getByRole('link', { name: 'Members', exact: true }),
+      trigger = bar.locator('summary').filter({ hasText: 'Settings' }),
+      content = demo.getByRole('region', { name: 'Workspace page' })
+    assert.equal(await overview.getAttribute('aria-current'), 'page')
+    assert.equal(await members.isVisible(), false)
+    await trigger.press('Space')
+    await members.waitFor()
+    await members.press('Enter')
+    await content.getByText('See who has access to this workspace.').waitFor()
+    assert.equal(await members.getAttribute('aria-current'), 'page')
+    assert.equal(await overview.getAttribute('aria-current'), null)
+    await page.waitForFunction(() =>
+      document.activeElement?.matches('section[aria-label="Workspace page"]:not([hidden])')
+    )
+    assert.equal(
+      await bar.locator('[data-slot~="nav-link"]').evaluateAll(nodes =>
+        nodes.every(node => {
+          const b = node.getBoundingClientRect()
+          return b.width === 0 || (b.left >= 0 && b.right <= window.innerWidth)
+        })
+      ),
+      true
+    )
+    await page.goBack()
+    await content.getByText('See the latest workspace activity.').waitFor()
+    assert.equal(await overview.getAttribute('aria-current'), 'page')
+    await trigger.press('Enter')
+    await members.waitFor({ state: 'hidden' })
+  }))
 
-test('NavLink demo follows the current fragment and groups destinations at narrow widths', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 900 } }),
-      errors = track(page)
-    await capture(page, 'nav-link-tasks', async () => {
-      await page.goto(`${baseURL}/docs/nav-link/`)
-      await page.waitForFunction(() => {
-        const reset = document.querySelector<HTMLButtonElement>('.demo-heading button')
-        return reset && !reset.disabled
-      })
-      const demo = page.getByRole('region', { name: 'Browse a workspace' }),
-        bar = demo.getByRole('navigation', { name: 'Workspace' }),
-        overview = bar.getByRole('link', { name: 'Overview', exact: true }),
-        members = bar.getByRole('link', { name: 'Members', exact: true }),
-        trigger = bar.locator('summary').filter({ hasText: 'Settings' }),
-        content = demo.getByRole('region', { name: 'Workspace page' })
-      assert.equal(await overview.getAttribute('aria-current'), 'page')
-      assert.equal(await members.isVisible(), false)
-      await trigger.press('Space')
-      await members.waitFor()
-      await members.press('Enter')
-      await content.getByText('See who has access to this workspace.').waitFor()
-      assert.equal(await members.getAttribute('aria-current'), 'page')
-      assert.equal(await overview.getAttribute('aria-current'), null)
-      await page.waitForFunction(() =>
-        document.activeElement?.matches('section[aria-label="Workspace page"]:not([hidden])')
-      )
-      assert.equal(
-        await bar.locator('[data-slot~="nav-link"]').evaluateAll(nodes =>
-          nodes.every(node => {
-            const b = node.getBoundingClientRect()
-            return b.width === 0 || (b.left >= 0 && b.right <= window.innerWidth)
-          })
-        ),
-        true
-      )
-      await page.goBack()
-      await content.getByText('See the latest workspace activity.').waitFor()
-      assert.equal(await overview.getAttribute('aria-current'), 'page')
-      await trigger.press('Enter')
-      await members.waitFor({ state: 'hidden' })
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('Autocomplete docs submit suggestions and free text', () =>
+  demoPage('autocomplete-tasks', {}, async (page, baseURL) => {
+    await page.goto(`${baseURL}/docs/autocomplete/`)
+    await page.waitForFunction(
+      () => document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled === false
+    )
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    const demo = page.getByRole('region', { name: 'Enter a topic', exact: true })
+    const input = demo.getByRole('combobox', { name: 'Topic', exact: true })
+    const save = demo.getByRole('button', { name: 'Save topic', exact: true })
+    await save.click()
+    assert.equal(
+      await input.evaluate(
+        (node: HTMLInputElement) => node.validity.valueMissing && node === document.activeElement
+      ),
+      true
+    )
+    await input.fill('Custom research topic')
+    await input.press('Escape')
+    assert.equal(await input.inputValue(), 'Custom research topic')
+    await save.click()
+    await demo.getByText('Saved topic: Custom research topic.', { exact: true }).waitFor()
 
-test('Autocomplete docs submit suggestions and free text', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
-    await capture(page, 'autocomplete-tasks', async () => {
-      await page.goto(`${baseURL}/docs/autocomplete/`)
-      await page.waitForFunction(
-        () => document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled === false
-      )
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      const demo = page.getByRole('region', { name: 'Enter a topic', exact: true })
-      const input = demo.getByRole('combobox', { name: 'Topic', exact: true })
-      const save = demo.getByRole('button', { name: 'Save topic', exact: true })
-      await save.click()
-      assert.equal(
-        await input.evaluate(
-          (node: HTMLInputElement) => node.validity.valueMissing && node === document.activeElement
-        ),
-        true
-      )
-      await input.fill('Custom research topic')
-      await input.press('Escape')
-      assert.equal(await input.inputValue(), 'Custom research topic')
-      await save.click()
-      await demo.getByText('Saved topic: Custom research topic.', { exact: true }).waitFor()
+    await input.fill('Keyboard')
+    await demo.getByRole('option', { name: 'Keyboard workflows', exact: true }).waitFor()
+    await input.press('ArrowDown')
+    await input.press('Enter')
+    assert.equal(await input.inputValue(), 'Keyboard workflows')
+    assert.equal(await input.evaluate(node => node === document.activeElement), true)
+    await save.click()
+    await demo.getByText('Saved topic: Keyboard workflows.', { exact: true }).waitFor()
 
-      await input.fill('Keyboard')
-      await demo.getByRole('option', { name: 'Keyboard workflows', exact: true }).waitFor()
-      await input.press('ArrowDown')
-      await input.press('Enter')
-      assert.equal(await input.inputValue(), 'Keyboard workflows')
-      assert.equal(await input.evaluate(node => node === document.activeElement), true)
-      await save.click()
-      await demo.getByText('Saved topic: Keyboard workflows.', { exact: true }).waitFor()
+    await page.setViewportSize({ width: 320, height: 900 })
+    const bounds = await input.boundingBox()
+    assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 320)
+  }))
 
-      await page.setViewportSize({ width: 320, height: 900 })
-      const bounds = await input.boundingBox()
-      assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 320)
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('Command docs filter and run an action by keyboard', () =>
+  demoPage('command-actions', {}, async (page, baseURL) => {
+    await page.goto(baseURL + '/docs/command/')
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    const demo = page.getByRole('region', { name: 'Run a project command', exact: true })
+    const trigger = demo.getByRole('button', { name: 'Open commands', exact: true })
+    await trigger.press('Enter')
+    const dialog = demo.getByRole('dialog', { name: 'Project commands', exact: true })
+    const query = dialog.getByRole('combobox', { name: 'Search commands', exact: true })
+    await dialog.waitFor()
+    assert.equal(await query.evaluate(node => node === document.activeElement), true)
+    await query.fill('archive')
+    await dialog.getByRole('option', { name: 'Archive project', exact: true }).waitFor()
+    assert.equal(await dialog.getByRole('option').count(), 1)
+    assert.equal(await demo.getByText('Ran: Archive project', { exact: true }).count(), 0)
+    await query.press('ArrowDown')
+    await query.press('Enter')
+    await dialog.waitFor({ state: 'hidden' })
+    await demo.getByText('Ran: Archive project', { exact: true }).waitFor()
+    assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
+  }))
 
-test('Command docs filter and run an action by keyboard', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage(),
-      errors = track(page)
-    await capture(page, 'command-actions', async () => {
-      await page.goto(baseURL + '/docs/command/')
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      const demo = page.getByRole('region', { name: 'Run a project command', exact: true })
-      const trigger = demo.getByRole('button', { name: 'Open commands', exact: true })
-      await trigger.press('Enter')
-      const dialog = demo.getByRole('dialog', { name: 'Project commands', exact: true })
-      const query = dialog.getByRole('combobox', { name: 'Search commands', exact: true })
-      await dialog.waitFor()
-      assert.equal(await query.evaluate(node => node === document.activeElement), true)
-      await query.fill('archive')
-      await dialog.getByRole('option', { name: 'Archive project', exact: true }).waitFor()
-      assert.equal(await dialog.getByRole('option').count(), 1)
-      assert.equal(await demo.getByText('Ran: Archive project', { exact: true }).count(), 0)
-      await query.press('ArrowDown')
-      await query.press('Enter')
-      await dialog.waitFor({ state: 'hidden' })
-      await demo.getByText('Ran: Archive project', { exact: true }).waitFor()
-      assert.equal(await trigger.evaluate(node => node === document.activeElement), true)
-      assert.deepEqual(errors, [])
-    })
-  })
-})
-
-test('EmptyState docs focus the first project after creating it and reset the preview', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
-    const errors = track(page)
-    await capture(page, 'empty-state-first-project', async () => {
+test('EmptyState docs focus the first project after creating it and reset the preview', () =>
+  demoPage(
+    'empty-state-first-project',
+    { viewport: { width: 320, height: 800 } },
+    async (page, baseURL) => {
       await page.goto(baseURL + '/docs/empty-state/')
       const demo = page.getByRole('region', { name: 'First project', exact: true })
       const empty = demo.locator('[data-slot~="empty-state"]')
@@ -1197,15 +1051,11 @@ test('EmptyState docs focus the first project after creating it and reset the pr
       await demo
         .getByRole('button', { name: 'Copy emptystate/EmptyStateExample.tsx', exact: true })
         .waitFor()
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+    }
+  ))
 
-test('CodeBlock docs copy the snippet, report denied writes and keep long lines keyboard reachable', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 800 } }),
-      errors = track(page)
+test('CodeBlock docs copy the snippet, report denied writes and keep long lines keyboard reachable', () =>
+  demoPage('code-block', { viewport: { width: 320, height: 800 } }, async (page, baseURL) => {
     await page.addInitScript(() => {
       const writes: string[] = []
       Object.defineProperty(window, 'codeBlockWrites', { value: writes })
@@ -1220,226 +1070,198 @@ test('CodeBlock docs copy the snippet, report denied writes and keep long lines 
         }
       })
     })
-    await capture(page, 'code-block', async () => {
-      await page.goto(baseURL + '/docs/code-block/')
-      const demo = page.getByRole('region', { name: 'Copy a snippet', exact: true })
-      const block = demo.locator('.demo-stage [data-slot="code-block"]')
-      const code = block.locator('[data-slot="code-block-code"]')
-      const copy = block.locator('button[data-slot~="code-block-copy"]')
-      const viewport = demo.getByRole('group', { name: 'greeting.ts', exact: true })
-      const numbers = block.locator('[data-slot="code-block-line-numbers"]')
-      const snippet = await code.textContent()
-      assert.match(snippet ?? '', /^export function greet/)
-      assert.equal(await numbers.count(), 0)
-      await demo.getByRole('checkbox', { name: 'Line numbers', exact: true }).check()
-      assert.equal(await numbers.getAttribute('aria-hidden'), 'true')
-      assert.equal(await code.textContent(), snippet)
+    await page.goto(baseURL + '/docs/code-block/')
+    const demo = page.getByRole('region', { name: 'Copy a snippet', exact: true })
+    const block = demo.locator('.demo-stage [data-slot="code-block"]')
+    const code = block.locator('[data-slot="code-block-code"]')
+    const copy = block.locator('button[data-slot~="code-block-copy"]')
+    const viewport = demo.getByRole('group', { name: 'greeting.ts', exact: true })
+    const numbers = block.locator('[data-slot="code-block-line-numbers"]')
+    const snippet = await code.textContent()
+    assert.match(snippet ?? '', /^export function greet/)
+    assert.equal(await numbers.count(), 0)
+    await demo.getByRole('checkbox', { name: 'Line numbers', exact: true }).check()
+    assert.equal(await numbers.getAttribute('aria-hidden'), 'true')
+    assert.equal(await code.textContent(), snippet)
 
-      const theme = await block.evaluate(node => {
-        node.style.setProperty('--rad-code-block-border-width', '3px')
-        node.style.setProperty('--rad-code-block-font-size', '18px')
-        const result = {
-          border: getComputedStyle(node).borderTopWidth,
-          font: getComputedStyle(node.querySelector('code')!).fontSize
-        }
-        node.style.removeProperty('--rad-code-block-border-width')
-        node.style.removeProperty('--rad-code-block-font-size')
-        return result
-      })
-      assert.deepEqual(theme, { border: '3px', font: '18px' })
-
-      await block.getByRole('button', { name: 'Copy code', exact: true }).waitFor()
-      assert.equal(await copy.locator('svg:visible').count(), 1)
-      await copy.click()
-      await block.getByRole('button', { name: 'Copied', exact: true }).waitFor()
-      assert.equal(await copy.locator('svg:visible').count(), 1)
-      assert.deepEqual(await page.evaluate(() => Reflect.get(window, 'codeBlockWrites')), [snippet])
-      await page.evaluate(() => {
-        document.documentElement.dataset.clipboard = 'deny'
-      })
-      await copy.press('Enter')
-      await demo
-        .getByText('Could not copy code. Select the code and copy it manually.', { exact: true })
-        .waitFor()
-      assert.equal(await copy.evaluate(node => node === document.activeElement), true)
-      await page.evaluate(() => {
-        delete document.documentElement.dataset.clipboard
-      })
-      await copy.press('Enter')
-      await block.getByRole('button', { name: 'Copied', exact: true }).waitFor()
-      assert.deepEqual(await page.evaluate(() => Reflect.get(window, 'codeBlockWrites')), [
-        snippet,
-        snippet
-      ])
-
-      await copy.press('Tab')
-      assert.equal(await viewport.evaluate(node => node === document.activeElement), true)
-      await viewport.press('ArrowRight')
-      await page.waitForFunction(
-        () => document.querySelector<HTMLElement>('[aria-label="greeting.ts"]')!.scrollLeft > 0
-      )
-      assert.equal(await viewport.evaluate(node => getComputedStyle(node).direction), 'ltr')
-      assert.equal(
-        await block.evaluate(node => {
-          const rect = node.getBoundingClientRect()
-          return rect.left >= 0 && rect.right <= innerWidth
-        }),
-        true
-      )
-      assert.deepEqual(errors, [])
+    const theme = await block.evaluate(node => {
+      node.style.setProperty('--rad-code-block-border-width', '3px')
+      node.style.setProperty('--rad-code-block-font-size', '18px')
+      const result = {
+        border: getComputedStyle(node).borderTopWidth,
+        font: getComputedStyle(node.querySelector('code')!).fontSize
+      }
+      node.style.removeProperty('--rad-code-block-border-width')
+      node.style.removeProperty('--rad-code-block-font-size')
+      return result
     })
-  })
-})
+    assert.deepEqual(theme, { border: '3px', font: '18px' })
 
-test('NumberField docs format a localized price, step it and clamp it to its bounds', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 900 } }),
-      errors = track(page)
-    await capture(page, 'number-field', async () => {
-      await page.goto(baseURL + '/docs/number-field/')
-      await page.waitForFunction(
-        () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
-      )
-      const demo = page.getByRole('region', { name: 'Edit a price', exact: true }),
-        price = demo.getByRole('spinbutton', { name: 'Price', exact: true }),
-        raw = demo.locator('input[type=hidden][name=price]')
-      assert.match(await price.inputValue(), /^12,50\s€$/)
-      assert.equal(await raw.inputValue(), '12.5')
-      await price.press('ArrowUp')
-      assert.match(await price.inputValue(), /^12,75\s€$/)
-      await demo.getByRole('button', { name: 'Decrease value' }).click()
-      assert.equal(await raw.inputValue(), '12.5')
-      assert.equal(await price.evaluate(node => node === document.activeElement), true)
-      await price.fill('125,50 €')
-      assert.equal(await price.getAttribute('aria-invalid'), 'true')
-      await price.press('Tab')
-      assert.match(await price.inputValue(), /^100,00\s€$/)
-      assert.equal(await raw.inputValue(), '100')
-      assert.equal(await demo.getByRole('button', { name: 'Increase value' }).isDisabled(), true)
-      await demo.getByRole('button', { name: 'Reset preview' }).click()
-      assert.equal(await raw.inputValue(), '12.5')
-      const fits = await price.locator('..').evaluate(node => {
-        const bounds = node.getBoundingClientRect()
-        return bounds.left >= 0 && bounds.right <= window.innerWidth
-      })
-      assert.equal(fits, true)
-      assert.deepEqual(errors, [])
+    await block.getByRole('button', { name: 'Copy code', exact: true }).waitFor()
+    assert.equal(await copy.locator('svg:visible').count(), 1)
+    await copy.click()
+    await block.getByRole('button', { name: 'Copied', exact: true }).waitFor()
+    assert.equal(await copy.locator('svg:visible').count(), 1)
+    assert.deepEqual(await page.evaluate(() => Reflect.get(window, 'codeBlockWrites')), [snippet])
+    await page.evaluate(() => {
+      document.documentElement.dataset.clipboard = 'deny'
     })
-  })
-})
-
-test('Resizable docs show one split with pointer, keyboard, and button resizing', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 360, height: 850 } })
-    const errors = track(page)
-    await capture(page, 'resizable', async () => {
-      await page.goto(baseURL + '/docs/resizable/')
-      const demo = page.getByRole('region', { name: 'Resize two panels', exact: true })
-      const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
-      await reset.and(page.locator(':enabled')).waitFor()
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      const handle = demo.getByRole('separator', { name: 'Files', exact: true })
-      assert.equal(await handle.getAttribute('aria-valuenow'), '50')
-      await handle.press('ArrowRight')
-      assert.equal(await handle.getAttribute('aria-valuenow'), '51')
-      const box = await handle.boundingBox()
-      assert.ok(box)
-      const x = box.x + box.width / 2
-      const y = box.y + box.height / 2
-      await page.mouse.move(x, y)
-      await page.mouse.down()
-      await page.mouse.move(x + 17.3, y, { steps: 4 })
-      await page.mouse.up()
-      const after = Number(await handle.getAttribute('aria-valuenow'))
-      assert.ok(after > 51 && after < 75)
-      await demo.getByRole('button', { name: 'Widen files', exact: true }).click()
-      assert.ok(Math.abs(Number(await handle.getAttribute('aria-valuenow')) - (after + 5)) < 0.001)
-      await handle.press('Home')
-      assert.equal(await demo.getByRole('button', { name: 'Narrow files' }).isDisabled(), true)
-      await reset.click()
-      assert.equal(await handle.getAttribute('aria-valuenow'), '50')
-      await demo.getByText('View source', { exact: true }).click()
-      await demo.getByText('resizable/ResizableExample.tsx', { exact: true }).waitFor()
-      const separatorGuide = page
-        .locator('article')
-        .getByRole('link', { name: 'Separator', exact: true })
-      assert.equal(await separatorGuide.getAttribute('href'), '/docs/separator/')
-      assert.ok((await page.request.get(baseURL + '/docs/separator/')).ok())
-      assert.deepEqual(errors, [])
+    await copy.press('Enter')
+    await demo
+      .getByText('Could not copy code. Select the code and copy it manually.', { exact: true })
+      .waitFor()
+    assert.equal(await copy.evaluate(node => node === document.activeElement), true)
+    await page.evaluate(() => {
+      delete document.documentElement.dataset.clipboard
     })
-  })
-})
+    await copy.press('Enter')
+    await block.getByRole('button', { name: 'Copied', exact: true }).waitFor()
+    assert.deepEqual(await page.evaluate(() => Reflect.get(window, 'codeBlockWrites')), [
+      snippet,
+      snippet
+    ])
 
-test('SortableList docs fit one reorderable list at narrow widths', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 360, height: 850 } })
-    const errors = track(page)
-    await capture(page, 'sortable-list', async () => {
-      await page.goto(baseURL + '/docs/sortable-list/', { waitUntil: 'domcontentloaded' })
-      const demo = page.getByRole('region', { name: 'Rank weekly priorities', exact: true })
-      const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
-      await reset.and(page.locator(':enabled')).waitFor()
-      assert.equal(await page.locator('.demo-stage').count(), 1)
+    await copy.press('Tab')
+    assert.equal(await viewport.evaluate(node => node === document.activeElement), true)
+    await viewport.press('ArrowRight')
+    await page.waitForFunction(
+      () => document.querySelector<HTMLElement>('[aria-label="greeting.ts"]')!.scrollLeft > 0
+    )
+    assert.equal(await viewport.evaluate(node => getComputedStyle(node).direction), 'ltr')
+    assert.equal(
+      await block.evaluate(node => {
+        const rect = node.getBoundingClientRect()
+        return rect.left >= 0 && rect.right <= innerWidth
+      }),
+      true
+    )
+  }))
 
-      const list = demo.getByRole('list', { name: 'Weekly priorities', exact: true })
-      const frame = await demo.boundingBox()
-      const contents = await list.boundingBox()
-      assert.ok(frame && contents && contents.x >= frame.x)
-      assert.ok(contents.x + contents.width <= frame.x + frame.width)
-
-      const first = () => list.getByRole('listitem').first().textContent()
-      const handle = list.getByRole('button', { name: 'Check the backup', exact: true })
-      assert.equal(await first(), 'Send the invoice')
-      await handle.press('Space')
-      await handle.press('Home')
-      await handle.press('Enter')
-      assert.equal(await first(), 'Check the backup')
-      assert.equal(await handle.evaluate(node => node === document.activeElement), true)
-      await reset.click()
-      assert.equal(await first(), 'Send the invoice')
-      assert.deepEqual(errors, [])
+test('NumberField docs format a localized price, step it and clamp it to its bounds', () =>
+  demoPage('number-field', { viewport: { width: 320, height: 900 } }, async (page, baseURL) => {
+    await page.goto(baseURL + '/docs/number-field/')
+    await page.waitForFunction(
+      () => !document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled
+    )
+    const demo = page.getByRole('region', { name: 'Edit a price', exact: true }),
+      price = demo.getByRole('spinbutton', { name: 'Price', exact: true }),
+      raw = demo.locator('input[type=hidden][name=price]')
+    assert.match(await price.inputValue(), /^12,50\s€$/)
+    assert.equal(await raw.inputValue(), '12.5')
+    await price.press('ArrowUp')
+    assert.match(await price.inputValue(), /^12,75\s€$/)
+    await demo.getByRole('button', { name: 'Decrease value' }).click()
+    assert.equal(await raw.inputValue(), '12.5')
+    assert.equal(await price.evaluate(node => node === document.activeElement), true)
+    await price.fill('125,50 €')
+    assert.equal(await price.getAttribute('aria-invalid'), 'true')
+    await price.press('Tab')
+    assert.match(await price.inputValue(), /^100,00\s€$/)
+    assert.equal(await raw.inputValue(), '100')
+    assert.equal(await demo.getByRole('button', { name: 'Increase value' }).isDisabled(), true)
+    await demo.getByRole('button', { name: 'Reset preview' }).click()
+    assert.equal(await raw.inputValue(), '12.5')
+    const fits = await price.locator('..').evaluate(node => {
+      const bounds = node.getBoundingClientRect()
+      return bounds.left >= 0 && bounds.right <= window.innerWidth
     })
-  })
-})
+    assert.equal(fits, true)
+  }))
 
-test('NavigationMenu docs disclose and follow native links at narrow widths', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 320, height: 850 } })
-    const errors = track(page)
-    await capture(page, 'navigation-menu', async () => {
-      await page.goto(baseURL + '/docs/navigation-menu/')
-      await page.waitForFunction(
-        () => document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled === false
-      )
-      const demo = page.getByRole('region', { name: 'Browse site sections', exact: true })
-      const nav = demo.getByRole('navigation', { name: 'Documentation sections', exact: true })
-      const learn = nav.getByRole('button', { name: 'Learn', exact: true })
-      const project = nav.getByRole('button', { name: 'Project', exact: true })
-      const viewport = nav.locator('[data-slot~="navigation-menu-viewport"]')
-      await nav.evaluate(node => node.setAttribute('dir', 'rtl'))
-      await learn.focus()
-      await page.keyboard.press('ArrowLeft')
-      assert.equal(await project.evaluate(node => node === document.activeElement), true)
-      await page.keyboard.press('ArrowDown')
-      const release = nav.getByRole('link', { name: 'Release notes', exact: true })
-      await release.waitFor()
-      assert.equal(await release.evaluate(node => node === document.activeElement), true)
-      assert.ok((await viewport.boundingBox())!.width <= (await nav.boundingBox())!.width)
-      await page.keyboard.press('Escape')
-      assert.equal(await project.getAttribute('aria-expanded'), 'false')
-      assert.equal(await project.evaluate(node => node === document.activeElement), true)
+test('Resizable docs show one split with pointer, keyboard, and button resizing', () =>
+  demoPage('resizable', { viewport: { width: 360, height: 850 } }, async (page, baseURL) => {
+    await page.goto(baseURL + '/docs/resizable/')
+    const demo = page.getByRole('region', { name: 'Resize two panels', exact: true })
+    const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
+    await reset.and(page.locator(':enabled')).waitFor()
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    const handle = demo.getByRole('separator', { name: 'Files', exact: true })
+    assert.equal(await handle.getAttribute('aria-valuenow'), '50')
+    await handle.press('ArrowRight')
+    assert.equal(await handle.getAttribute('aria-valuenow'), '51')
+    const box = await handle.boundingBox()
+    assert.ok(box)
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 17.3, y, { steps: 4 })
+    await page.mouse.up()
+    const after = Number(await handle.getAttribute('aria-valuenow'))
+    assert.ok(after > 51 && after < 75)
+    await demo.getByRole('button', { name: 'Widen files', exact: true }).click()
+    assert.ok(Math.abs(Number(await handle.getAttribute('aria-valuenow')) - (after + 5)) < 0.001)
+    await handle.press('Home')
+    assert.equal(await demo.getByRole('button', { name: 'Narrow files' }).isDisabled(), true)
+    await reset.click()
+    assert.equal(await handle.getAttribute('aria-valuenow'), '50')
+    await demo.getByText('View source', { exact: true }).click()
+    await demo.getByText('resizable/ResizableExample.tsx', { exact: true }).waitFor()
+    const separatorGuide = page
+      .locator('article')
+      .getByRole('link', { name: 'Separator', exact: true })
+    assert.equal(await separatorGuide.getAttribute('href'), '/docs/separator/')
+    assert.ok((await page.request.get(baseURL + '/docs/separator/')).ok())
+  }))
 
-      await learn.focus()
-      await page.keyboard.press('ArrowDown')
-      const start = nav.getByRole('link', { name: 'Getting started', exact: true })
-      await start.waitFor()
-      assert.equal(await start.evaluate(node => node === document.activeElement), true)
-      await page.keyboard.press('Enter')
-      await page.waitForURL('**/docs/getting-started/')
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+test('SortableList docs fit one reorderable list at narrow widths', () =>
+  demoPage('sortable-list', { viewport: { width: 360, height: 850 } }, async (page, baseURL) => {
+    await page.goto(baseURL + '/docs/sortable-list/', { waitUntil: 'domcontentloaded' })
+    const demo = page.getByRole('region', { name: 'Rank weekly priorities', exact: true })
+    const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
+    await reset.and(page.locator(':enabled')).waitFor()
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+
+    const list = demo.getByRole('list', { name: 'Weekly priorities', exact: true })
+    const frame = await demo.boundingBox()
+    const contents = await list.boundingBox()
+    assert.ok(frame && contents && contents.x >= frame.x)
+    assert.ok(contents.x + contents.width <= frame.x + frame.width)
+
+    const first = () => list.getByRole('listitem').first().textContent()
+    const handle = list.getByRole('button', { name: 'Check the backup', exact: true })
+    assert.equal(await first(), 'Send the invoice')
+    await handle.press('Space')
+    await handle.press('Home')
+    await handle.press('Enter')
+    assert.equal(await first(), 'Check the backup')
+    assert.equal(await handle.evaluate(node => node === document.activeElement), true)
+    await reset.click()
+    assert.equal(await first(), 'Send the invoice')
+  }))
+
+test('NavigationMenu docs disclose and follow native links at narrow widths', () =>
+  demoPage('navigation-menu', { viewport: { width: 320, height: 850 } }, async (page, baseURL) => {
+    await page.goto(baseURL + '/docs/navigation-menu/')
+    await page.waitForFunction(
+      () => document.querySelector<HTMLButtonElement>('.demo-heading button')?.disabled === false
+    )
+    const demo = page.getByRole('region', { name: 'Browse site sections', exact: true })
+    const nav = demo.getByRole('navigation', { name: 'Documentation sections', exact: true })
+    const learn = nav.getByRole('button', { name: 'Learn', exact: true })
+    const project = nav.getByRole('button', { name: 'Project', exact: true })
+    const viewport = nav.locator('[data-slot~="navigation-menu-viewport"]')
+    await nav.evaluate(node => node.setAttribute('dir', 'rtl'))
+    await learn.focus()
+    await page.keyboard.press('ArrowLeft')
+    assert.equal(await project.evaluate(node => node === document.activeElement), true)
+    await page.keyboard.press('ArrowDown')
+    const release = nav.getByRole('link', { name: 'Release notes', exact: true })
+    await release.waitFor()
+    assert.equal(await release.evaluate(node => node === document.activeElement), true)
+    assert.ok((await viewport.boundingBox())!.width <= (await nav.boundingBox())!.width)
+    await page.keyboard.press('Escape')
+    assert.equal(await project.getAttribute('aria-expanded'), 'false')
+    assert.equal(await project.evaluate(node => node === document.activeElement), true)
+
+    await learn.focus()
+    await page.keyboard.press('ArrowDown')
+    const start = nav.getByRole('link', { name: 'Getting started', exact: true })
+    await start.waitFor()
+    assert.equal(await start.evaluate(node => node === document.activeElement), true)
+    await page.keyboard.press('Enter')
+    await page.waitForURL('**/docs/getting-started/')
+  }))
 
 test('AppShell keeps navigation and note state between desktop and the mobile drawer', async () => {
   await withSite(async (baseURL, browser) => {
@@ -1515,121 +1337,103 @@ test('AppShell keeps navigation and note state between desktop and the mobile dr
   })
 })
 
-test('Form docs show validation, submission recovery and reset in one example', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 375, height: 850 } })
-    const errors = track(page)
-    await capture(page, 'form', async () => {
-      await page.goto(baseURL + '/docs/form/')
-      const demo = page.getByRole('region', { name: 'Invite a teammate', exact: true })
-      const form = demo.getByRole('form', { name: 'Invite a teammate', exact: true })
-      const email = form.getByRole('textbox', { name: 'Email', exact: true })
-      const submit = form.getByRole('button', { name: 'Send invitation', exact: true })
-      const reset = form.getByRole('button', { name: 'Reset', exact: true })
+test('Form docs show validation, submission recovery and reset in one example', () =>
+  demoPage('form', { viewport: { width: 375, height: 850 } }, async (page, baseURL) => {
+    await page.goto(baseURL + '/docs/form/')
+    const demo = page.getByRole('region', { name: 'Invite a teammate', exact: true })
+    const form = demo.getByRole('form', { name: 'Invite a teammate', exact: true })
+    const email = form.getByRole('textbox', { name: 'Email', exact: true })
+    const submit = form.getByRole('button', { name: 'Send invitation', exact: true })
+    const reset = form.getByRole('button', { name: 'Reset', exact: true })
+    await demo
+      .getByRole('button', { name: 'Reset preview' })
+      .and(page.locator(':enabled'))
+      .waitFor()
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+
+    await submit.click()
+    await email.and(page.locator(':focus[aria-invalid="true"]')).waitFor()
+    await email.fill('taken@example.com')
+    await email.press('Enter')
+    await form.getByText('This person is already a member.', { exact: true }).waitFor()
+    await form.getByRole('alert').filter({ hasText: 'Invitation not sent.' }).waitFor()
+    await email.and(page.locator(':focus[aria-invalid="true"]')).waitFor()
+
+    await email.fill('new@example.com')
+    assert.equal(await form.getByRole('alert').count(), 0)
+    await email.press('Enter')
+    await form.getByRole('status').filter({ hasText: 'Invitation sent.' }).waitFor()
+    await reset.click()
+    assert.equal(await email.inputValue(), '')
+    assert.equal(await form.getByText('Invitation sent.').count(), 0)
+  }))
+
+test('Carousel docs show one example with slide and playback controls', () =>
+  demoPage('carousel', { viewport: { width: 360, height: 850 } }, async (page, baseURL) => {
+    await page.goto(baseURL + '/docs/carousel/')
+    const demo = page.getByRole('region', { name: 'Browse featured studies', exact: true })
+    const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
+    await reset.and(page.locator(':enabled')).waitFor()
+    const slides = demo.getByRole('group', { name: 'Study slides', exact: true })
+    const active = slides.locator('[data-slot~="carousel-slide"][data-selected]')
+    const previous = demo.getByRole('button', { name: 'Previous', exact: true })
+    const next = demo.getByRole('button', { name: 'Next', exact: true })
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    assert.equal(await previous.isDisabled(), true)
+    assert.equal(await active.getAttribute('data-rad-carousel-value'), 'atlas')
+    await next.click()
+    assert.equal(await active.getAttribute('data-rad-carousel-value'), 'harbor')
+    await slides.press('End')
+    assert.equal(await next.isDisabled(), true)
+    assert.equal(await active.getAttribute('data-rad-carousel-value'), 'orchard')
+    await demo.getByRole('button', { name: 'Show slide 1 of 3', exact: true }).click()
+    assert.equal(await active.getAttribute('data-rad-carousel-value'), 'atlas')
+    await demo.getByRole('button', { name: 'Play slides', exact: true }).click()
+    await demo.getByRole('button', { name: 'Pause slides', exact: true }).waitFor()
+    await next.click()
+    await demo.getByRole('button', { name: 'Play slides', exact: true }).waitFor()
+    await reset.click()
+    assert.equal(await active.getAttribute('data-rad-carousel-value'), 'atlas')
+    await demo.getByText('View source', { exact: true }).click()
+    await demo.getByText('carousel/CarouselExample.tsx', { exact: true }).waitFor()
+  }))
+
+test('Charts docs compare views with keyboard tooltips and exact values', () =>
+  demoPage('charts', { viewport: { width: 360, height: 900 } }, async (page, baseURL) => {
+    await page.goto(baseURL + '/docs/charts/')
+    const demo = page.getByRole('region', { name: 'Compare chart views', exact: true })
+    const select = demo.getByRole('combobox', { name: 'View', exact: true })
+    const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
+    await reset.and(page.locator(':enabled')).waitFor()
+    assert.equal(await page.locator('.demo-stage').count(), 1)
+    assert.equal(await select.inputValue(), 'line')
+
+    await demo.getByRole('button', { name: 'Jan, Completed: 12', exact: true }).focus()
+    await demo.getByRole('tooltip').filter({ hasText: 'Jan, Completed: 12' }).waitFor()
+    await page.keyboard.press('ArrowRight')
+    assert.ok(
       await demo
-        .getByRole('button', { name: 'Reset preview' })
-        .and(page.locator(':enabled'))
-        .waitFor()
-      assert.equal(await page.locator('.demo-stage').count(), 1)
+        .getByRole('button', { name: 'Jan, Scheduled: 20', exact: true })
+        .evaluate(node => node === node.ownerDocument.activeElement)
+    )
+    await page.keyboard.press('Escape')
+    await demo.getByRole('tooltip').waitFor({ state: 'hidden' })
 
-      await submit.click()
-      await email.and(page.locator(':focus[aria-invalid="true"]')).waitFor()
-      await email.fill('taken@example.com')
-      await email.press('Enter')
-      await form.getByText('This person is already a member.', { exact: true }).waitFor()
-      await form.getByRole('alert').filter({ hasText: 'Invitation not sent.' }).waitFor()
-      await email.and(page.locator(':focus[aria-invalid="true"]')).waitFor()
+    for (const view of ['line', 'bar', 'area', 'pie']) {
+      await select.selectOption(view)
+      const label = view === 'pie' ? 'Completed sessions' : 'Research sessions'
+      const chart = demo.getByRole('figure', { name: label, exact: true })
+      const table = chart.getByRole('table', { name: label, exact: true })
+      assert.equal(await chart.getAttribute('data-kind'), view)
+      await chart.getByText('View chart data', { exact: true }).click()
+      const april = table.getByRole('row').filter({
+        has: page.getByRole('rowheader', { name: 'Apr', exact: true })
+      })
+      await april.getByRole('cell', { name: '32', exact: true }).waitFor()
+    }
 
-      await email.fill('new@example.com')
-      assert.equal(await form.getByRole('alert').count(), 0)
-      await email.press('Enter')
-      await form.getByRole('status').filter({ hasText: 'Invitation sent.' }).waitFor()
-      await reset.click()
-      assert.equal(await email.inputValue(), '')
-      assert.equal(await form.getByText('Invitation sent.').count(), 0)
-      assert.deepEqual(errors, [])
-    })
-  })
-})
-
-test('Carousel docs show one example with slide and playback controls', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 360, height: 850 } })
-    const errors = track(page)
-    await capture(page, 'carousel', async () => {
-      await page.goto(baseURL + '/docs/carousel/')
-      const demo = page.getByRole('region', { name: 'Browse featured studies', exact: true })
-      const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
-      await reset.and(page.locator(':enabled')).waitFor()
-      const slides = demo.getByRole('group', { name: 'Study slides', exact: true })
-      const active = slides.locator('[data-slot~="carousel-slide"][data-selected]')
-      const previous = demo.getByRole('button', { name: 'Previous', exact: true })
-      const next = demo.getByRole('button', { name: 'Next', exact: true })
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      assert.equal(await previous.isDisabled(), true)
-      assert.equal(await active.getAttribute('data-rad-carousel-value'), 'atlas')
-      await next.click()
-      assert.equal(await active.getAttribute('data-rad-carousel-value'), 'harbor')
-      await slides.press('End')
-      assert.equal(await next.isDisabled(), true)
-      assert.equal(await active.getAttribute('data-rad-carousel-value'), 'orchard')
-      await demo.getByRole('button', { name: 'Show slide 1 of 3', exact: true }).click()
-      assert.equal(await active.getAttribute('data-rad-carousel-value'), 'atlas')
-      await demo.getByRole('button', { name: 'Play slides', exact: true }).click()
-      await demo.getByRole('button', { name: 'Pause slides', exact: true }).waitFor()
-      await next.click()
-      await demo.getByRole('button', { name: 'Play slides', exact: true }).waitFor()
-      await reset.click()
-      assert.equal(await active.getAttribute('data-rad-carousel-value'), 'atlas')
-      await demo.getByText('View source', { exact: true }).click()
-      await demo.getByText('carousel/CarouselExample.tsx', { exact: true }).waitFor()
-      assert.deepEqual(errors, [])
-    })
-  })
-})
-
-test('Charts docs compare views with keyboard tooltips and exact values', async () => {
-  await withSite(async (baseURL, browser) => {
-    const page = await browser.newPage({ viewport: { width: 360, height: 900 } })
-    const errors = track(page)
-    await capture(page, 'charts', async () => {
-      await page.goto(baseURL + '/docs/charts/')
-      const demo = page.getByRole('region', { name: 'Compare chart views', exact: true })
-      const select = demo.getByRole('combobox', { name: 'View', exact: true })
-      const reset = demo.getByRole('button', { name: 'Reset preview', exact: true })
-      await reset.and(page.locator(':enabled')).waitFor()
-      assert.equal(await page.locator('.demo-stage').count(), 1)
-      assert.equal(await select.inputValue(), 'line')
-
-      await demo.getByRole('button', { name: 'Jan, Completed: 12', exact: true }).focus()
-      await demo.getByRole('tooltip').filter({ hasText: 'Jan, Completed: 12' }).waitFor()
-      await page.keyboard.press('ArrowRight')
-      assert.ok(
-        await demo
-          .getByRole('button', { name: 'Jan, Scheduled: 20', exact: true })
-          .evaluate(node => node === node.ownerDocument.activeElement)
-      )
-      await page.keyboard.press('Escape')
-      await demo.getByRole('tooltip').waitFor({ state: 'hidden' })
-
-      for (const view of ['line', 'bar', 'area', 'pie']) {
-        await select.selectOption(view)
-        const label = view === 'pie' ? 'Completed sessions' : 'Research sessions'
-        const chart = demo.getByRole('figure', { name: label, exact: true })
-        const table = chart.getByRole('table', { name: label, exact: true })
-        assert.equal(await chart.getAttribute('data-kind'), view)
-        await chart.getByText('View chart data', { exact: true }).click()
-        const april = table.getByRole('row').filter({
-          has: page.getByRole('rowheader', { name: 'Apr', exact: true })
-        })
-        await april.getByRole('cell', { name: '32', exact: true }).waitFor()
-      }
-
-      await reset.click()
-      assert.equal(await select.inputValue(), 'line')
-      await demo.getByText('View source', { exact: true }).click()
-      await demo.getByText('charts/ChartsExample.tsx', { exact: true }).waitFor()
-      assert.deepEqual(errors, [])
-    })
-  })
-})
+    await reset.click()
+    assert.equal(await select.inputValue(), 'line')
+    await demo.getByText('View source', { exact: true }).click()
+    await demo.getByText('charts/ChartsExample.tsx', { exact: true }).waitFor()
+  }))

@@ -3,9 +3,18 @@ title: ContextMenu
 description: Open actions for a file, card, or other surface.
 ---
 
-import { ContextMenuDemo } from '../../components/ContextMenuDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { ContextMenuExample } from '../../examples/contextmenu/ContextMenuExample'
 
-<ContextMenuDemo />
+<Demo
+  title="Manage a project file"
+  files={['contextmenu/ContextMenuExample.tsx']}
+>
+  <DemoPreview>
+    <ContextMenuExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

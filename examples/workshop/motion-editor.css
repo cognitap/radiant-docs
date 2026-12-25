@@ -3,9 +3,6 @@
   min-width: 0;
   width: 100%;
 }
-.workshop-motion-panel[hidden] {
-  display: none !important;
-}
 .motion-editor {
   box-sizing: border-box;
   display: grid;

@@ -157,7 +157,7 @@ export function ThemeHandoff({
       let typographyCSS = '',
         typographyCSSError = ''
       try {
-        typographyCSS = handoffAPI.cssOutput(config.document, ['typography'])
+        typographyCSS = handoffAPI.cssOutput(config.document, 'typography')
       } catch (error) {
         typographyCSSError = errorMessage(error)
       }
@@ -165,10 +165,10 @@ export function ThemeHandoff({
         config,
         guide,
         other,
-        typographyTyped: handoffAPI.typedTheme(config.document, ['typography']),
+        typographyTyped: handoffAPI.typedTheme(config.document, 'typography'),
         typographyCSS,
         typographyCSSError,
-        motionTyped: handoffAPI.typedTheme(config.document, ['motion']),
+        motionTyped: handoffAPI.typedTheme(config.document, 'motion'),
         error: ''
       }
     } catch (error) {

@@ -3,9 +3,18 @@ title: Dialog
 description: Open a native dialog for a focused task.
 ---
 
-import { DialogDemo } from '../../components/DialogDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { DialogExample } from '../../examples/dialog/DialogExample'
 
-<DialogDemo />
+<Demo
+  title="Keyboard shortcuts"
+  files={['dialog/DialogExample.tsx']}
+>
+  <DemoPreview>
+    <DialogExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

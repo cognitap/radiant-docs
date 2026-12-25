@@ -3,9 +3,18 @@ title: Checkbox
 description: Toggle an independent option.
 ---
 
-import { CheckboxDemo } from '../../components/CheckboxDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { CheckboxExample } from '../../examples/checkbox/CheckboxExample'
 
-<CheckboxDemo />
+<Demo
+  title="Toggle a preference"
+  files={['checkbox/CheckboxExample.tsx']}
+>
+  <DemoPreview>
+    <CheckboxExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

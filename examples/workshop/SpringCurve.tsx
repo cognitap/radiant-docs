@@ -15,11 +15,11 @@ import {
   springDial,
   springPosition,
   springSummary,
-  stepSpring,
   stiffnessForOvershoot,
   type SpringKey,
   type SpringSummary
 } from './workshop-motion-view'
+import { stepDial } from './workshop-typography-view'
 
 const width = 480,
   height = 150,
@@ -205,7 +205,8 @@ export function SpringCurve({
         describedBy={describedBy?.stiffness}
         orientation="vertical"
         onKey={(key, shift) => {
-          const next = stepSpring(springDial('stiffness'), parameters.stiffness, key, shift)
+          const dial = springDial('stiffness')
+          const next = stepDial(dial, parameters.stiffness, key, shift, dial.keyStep)
           if (next !== undefined) set('stiffness', next)
         }}
         onDrag={event => {
@@ -232,7 +233,8 @@ export function SpringCurve({
                 ArrowDown: 'ArrowUp'
               }[key] ?? key)
             : key
-          const next = stepSpring(springDial('damping'), parameters.damping, mirrored, shift)
+          const dial = springDial('damping')
+          const next = stepDial(dial, parameters.damping, mirrored, shift, dial.keyStep)
           if (next !== undefined) set('damping', next)
         }}
         onDrag={event => {

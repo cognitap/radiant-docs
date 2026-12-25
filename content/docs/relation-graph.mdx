@@ -3,9 +3,18 @@ title: RelationGraph
 description: Show nodes joined by arrows, arranged as a tree, in layers, or in a circle.
 ---
 
-import { PickReleaseStageDemo } from '../../components/RelationGraphDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { PickReleaseStage } from '../../examples/relation-graph/RelationGraphExample'
 
-<PickReleaseStageDemo />
+<Demo
+  title="Explore a release cycle"
+  files={['relation-graph/RelationGraphExample.tsx']}
+>
+  <DemoPreview>
+    <PickReleaseStage />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

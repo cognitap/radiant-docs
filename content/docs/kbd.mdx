@@ -3,9 +3,18 @@ title: Kbd
 description: Show a keyboard key or shortcut.
 ---
 
-import { KbdDemo } from '../../components/KbdDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { KbdExample } from '../../examples/kbd/KbdExample'
 
-<KbdDemo />
+<Demo
+  title="Keyboard keys"
+  files={['kbd/KbdExample.tsx']}
+>
+  <DemoPreview>
+    <KbdExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

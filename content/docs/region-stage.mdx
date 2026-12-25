@@ -3,9 +3,18 @@ title: RegionStage
 description: Pan and zoom a drawing with selectable regions and pin callouts.
 ---
 
-import { PickRoomDemo } from '../../components/RegionStageDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { PickRoom } from '../../examples/region-stage/RegionStageExample'
 
-<PickRoomDemo />
+<Demo
+  title="Pick a room on a floor plan"
+  files={['region-stage/RegionStageExample.tsx']}
+>
+  <DemoPreview>
+    <PickRoom />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

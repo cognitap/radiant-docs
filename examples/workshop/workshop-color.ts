@@ -1,5 +1,4 @@
 import {
-  colorCalibrationPresets,
   generateColorWall,
   recommendColorPalette,
   updateThemeAppearance,
@@ -29,7 +28,6 @@ export interface ColorSession {
   wall: WallView
   palette: PaletteView
 }
-export const colorPresets = colorCalibrationPresets
 // The shell derives the session from the recipe it stores, so the same recipe
 // object is created once for the edit and again for the view.
 const sessions = new WeakMap<ColorRecipe, ColorSession>()
@@ -115,25 +113,6 @@ export function overrideRole(
   if (value === undefined) delete values[role]
   else values[role] = value
   return { ...recipe, modes: { ...recipe.modes, [mode]: values } }
-}
-
-/** Selecting a preset resets only its owned dials; role pins and the other preset survive. */
-export function selectColorPreset(
-  recipe: ColorRecipe,
-  section: 'wall' | 'ramp',
-  preset: ColorPreset
-): ColorRecipe {
-  const input = { ...recipe.input }
-  if (section === 'wall') {
-    input.wallPreset = preset
-    delete input.vividness
-    delete input.neutralTint
-    delete input.hueAlignment
-  } else {
-    input.rampPreset = preset
-    delete input.brandVividness
-  }
-  return { ...recipe, input }
 }
 
 /** Generator dials show their resolved value; vividness, families and roles are overrides. */

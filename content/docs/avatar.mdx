@@ -3,9 +3,19 @@ title: Avatar
 description: Show a photo with initials as a fallback.
 ---
 
-import { AvatarDemo } from '../../components/AvatarDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { AvatarExample } from '../../examples/avatar/AvatarExample'
 
-<AvatarDemo />
+<Demo
+  title="Photo and fallback"
+  files={['avatar/AvatarExample.tsx', 'profile/useHydrated.ts']}
+  reset={false}
+>
+  <DemoPreview>
+    <AvatarExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

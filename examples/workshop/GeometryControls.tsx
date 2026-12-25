@@ -4,7 +4,8 @@
 
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ScrubField } from './ScrubField'
-import { dragDial, stepDial, type GeometryDial as Dial } from './workshop-geometry-view'
+import { dragDial, type GeometryDial as Dial } from './workshop-geometry-view'
+import { stepDial } from './workshop-typography-view'
 
 const samples: Record<Dial['kind'], ReactNode> = {
   corner: <span className="geometry-corner" />,

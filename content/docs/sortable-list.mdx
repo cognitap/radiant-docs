@@ -3,9 +3,18 @@ title: SortableList
 description: Reorder items in one list.
 ---
 
-import { RankPrioritiesDemo } from '../../components/SortableListDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { RankPriorities } from '../../examples/sortable-list/SortableListExample'
 
-<RankPrioritiesDemo />
+<Demo
+  title="Rank weekly priorities"
+  files={['sortable-list/SortableListExample.tsx']}
+>
+  <DemoPreview>
+    <RankPriorities />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

@@ -44,16 +44,15 @@ under Components.
 ## Add an example
 
 ```text
-content/docs/field.mdx
-  → components/FieldDemo.tsx                        lists the example files
-    → examples/field/FieldPlayground.tsx            controls and preview
-      → examples/field/FieldValidationExample.tsx   the code readers copy
+content/docs/input.mdx                    lists the example files
+  → examples/input/InputPlayground.tsx    controls and preview
+    → examples/input/InputExample.tsx     the code readers copy
 ```
 
 1. Put the copyable example and its CSS under `examples/`. Keep site controls in
    a separate `*Playground.tsx` client component. `pnpm lint` rejects site imports
    anywhere else under `examples/`.
-2. In a server component, wrap the playground in `Demo` and list every file the
+2. In the page, wrap the playground in `Demo` and list every file the
    example imports. The source panel shows those files as they are.
 3. Render the example in `DemoPreview`. Add `DemoControls` for example-specific
    inputs. The header sets the preview theme across guides.

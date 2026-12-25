@@ -3,9 +3,18 @@ title: Carousel
 description: Browse a sequence of slides with buttons, keys, or a swipe.
 ---
 
-import { CarouselDemo } from '../../components/CarouselDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { FeaturedStudies } from '../../examples/carousel/CarouselExample'
 
-<CarouselDemo />
+<Demo
+  title="Browse featured studies"
+  files={['carousel/CarouselExample.tsx']}
+>
+  <DemoPreview>
+    <FeaturedStudies />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

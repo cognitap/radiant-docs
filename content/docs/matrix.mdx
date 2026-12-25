@@ -3,9 +3,18 @@ title: Matrix
 description: A grid with row and column headers and optional cell selection.
 ---
 
-import { PickSeatsDemo } from '../../components/MatrixDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { PickSeats } from '../../examples/matrix/MatrixExample'
 
-<PickSeatsDemo />
+<Demo
+  title="Pick seats"
+  files={['matrix/MatrixExample.tsx']}
+>
+  <DemoPreview>
+    <PickSeats />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

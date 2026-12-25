@@ -3,9 +3,18 @@ title: Button
 description: Run an action, submit a form, or toggle a pressed state with a native button.
 ---
 
-import { ButtonDemo } from '../../components/ButtonDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { ButtonExample } from '../../examples/button/ButtonExample'
 
-<ButtonDemo />
+<Demo
+  title="Save changes"
+  files={['button/ButtonExample.tsx']}
+>
+  <DemoPreview>
+    <ButtonExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

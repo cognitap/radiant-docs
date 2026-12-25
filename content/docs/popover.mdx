@@ -3,9 +3,18 @@ title: Popover
 description: Open anchored details or a small form without blocking the page.
 ---
 
-import { PopoverDemo } from '../../components/PopoverDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { PopoverExample } from '../../examples/popover/PopoverExample'
 
-<PopoverDemo />
+<Demo
+  title="Check delivery details"
+  files={['popover/PopoverExample.tsx']}
+>
+  <DemoPreview>
+    <PopoverExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

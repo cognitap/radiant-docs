@@ -72,8 +72,6 @@ test('InlineEdit keeps an invalid draft and restores focus on cancel or save', a
     await input.press('Enter')
     await rename.getByText('Release briefing', { exact: true }).waitFor()
     assert.equal(await trigger.evaluate(button => button === document.activeElement), true)
-    await rename.getByText('View source', { exact: true }).click()
-    await rename.getByText('wave-four/RenameProject.tsx', { exact: true }).waitFor()
     assert.deepEqual(errors, [])
   })
 })

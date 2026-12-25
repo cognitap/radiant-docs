@@ -3,9 +3,18 @@ title: Command
 description: Search for and run an action in a command palette.
 ---
 
-import { CommandDemo } from '../../components/CommandDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { CommandExample } from '../../examples/command/CommandExample'
 
-<CommandDemo />
+<Demo
+  title="Run a project command"
+  files={['command/CommandExample.tsx']}
+>
+  <DemoPreview>
+    <CommandExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

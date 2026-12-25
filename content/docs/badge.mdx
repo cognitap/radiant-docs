@@ -3,9 +3,18 @@ title: Badge
 description: Short labels for statuses, counts, and categories.
 ---
 
-import { BadgeDemo } from '../../components/BadgeDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { BadgeExample } from '../../examples/badge/BadgeExample'
 
-<BadgeDemo />
+<Demo
+  title="Release status"
+  files={['badge/BadgeExample.tsx']}
+>
+  <DemoPreview>
+    <BadgeExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

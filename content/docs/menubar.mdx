@@ -3,9 +3,18 @@ title: Menubar
 description: Show a persistent bar of commands such as File, Edit, and View.
 ---
 
-import { MenubarDemo } from '../../components/MenubarDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { MenubarExample } from '../../examples/menubar/MenubarExample'
 
-<MenubarDemo />
+<Demo
+  title="Document commands"
+  files={['menubar/MenubarExample.tsx']}
+>
+  <DemoPreview>
+    <MenubarExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

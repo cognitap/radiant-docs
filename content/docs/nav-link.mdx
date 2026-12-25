@@ -3,9 +3,18 @@ title: NavLink
 description: Mark the current page in application navigation.
 ---
 
-import { NavLinkDemo } from '../../components/NavLinkDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { NavLinkExample } from '../../examples/navlink/NavLinkExample'
 
-<NavLinkDemo />
+<Demo
+  title="Browse a workspace"
+  files={['navlink/NavLinkExample.tsx']}
+>
+  <DemoPreview>
+    <NavLinkExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 

@@ -100,18 +100,6 @@ export function dragDial(
   }[dial.axis]
   return clampStep(start + (travel * dial.perPixel) / (fine ? 4 : 1), dial)
 }
-export function stepDial(
-  dial: GeometryDial,
-  value: number,
-  key: string,
-  shift: boolean
-): number | undefined {
-  const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[key]
-  if (steps) return clampStep(value + steps * dial.step * (shift ? 10 : 1), dial)
-  if (key === 'Home') return dial.min
-  if (key === 'End') return dial.max
-  return undefined
-}
 
 /* Choices */
 

@@ -3,9 +3,18 @@ title: Collapsible
 description: Show and hide a section of content.
 ---
 
-import { CollapsibleDemo } from '../../components/CollapsibleDemo'
+import { Demo } from '../../components/demo/Demo'
+import { DemoPreview } from '../../components/demo/DemoFrame'
+import { CollapsibleExample } from '../../examples/collapsible/CollapsibleExample'
 
-<CollapsibleDemo />
+<Demo
+  title="Check shipping details"
+  files={['collapsible/CollapsibleExample.tsx']}
+>
+  <DemoPreview>
+    <CollapsibleExample />
+  </DemoPreview>
+</Demo>
 
 ## Usage
 
