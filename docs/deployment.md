@@ -1,11 +1,12 @@
 # Deployment
 
 The site is a static export hosted on Cloudflare Pages with Direct Upload.
-GitHub Actions builds and checks it, then uploads the tested `out/` folder.
+GitHub Actions builds it once, and tests and uploads that same `out/` folder.
 Nothing is built on the host.
 
-- Pull requests from this repository deploy a preview. Pull requests from forks
-  run the checks without credentials.
+- Pull requests from this repository deploy a preview as soon as the site is
+  built, while the tests still run. Pull requests from forks run the checks
+  without credentials.
 - A push to `main` deploys to production after the checks pass, and only if it
   is still the latest `main`.
 - The deploy script refuses a dirty checkout, a stale build, a local Radiant
