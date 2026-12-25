@@ -14,8 +14,42 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  tested:
+    name: Already tested
+    # Most merges leave main with exactly the tree their pull request passed with, and testing that
+    # tree again finds nothing new. When this job can't tell, everything runs.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      same: ${{ steps.compare.outputs.same }}
+    steps:
+      - name: Compare main with the pull request's tested tree
+        id: compare
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq "map(select(.merge_commit_sha == \"$GITHUB_SHA\"))[0].head.sha // empty")
+          tree() { gh api "repos/$GITHUB_REPOSITORY/git/commits/$1" --jq .tree.sha; }
+          if [[ -n "$pr" && "$(tree "$pr")" == "$(tree "$GITHUB_SHA")" ]]; then
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$pr&event=pull_request&status=success" \
+              --jq '.workflow_runs[0].id // empty')
+            if [[ -n "$run" ]]; then
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" \
+                --jq '[.jobs[] | select(.name != "Already tested") | .conclusion] | "same=\(all(. == "success"))"' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
   check:
     name: Documentation checks
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.same != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -81,7 +115,8 @@ jobs:
 
   site:
     name: Site tests (${{ matrix.name }})
-    needs: build
+    needs: [tested, build]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.tested.outputs.same != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -138,8 +173,12 @@ jobs:
 
   deploy:
     name: Deploy and verify Pages
-    needs: [check, site]
+    needs: [tested, check, build, site]
+    # A skipped job must never count as a pass here, unless the pull request already passed it.
     if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (needs.tested.outputs.same == 'true' ||
+      (needs.check.result == 'success' && needs.site.result == 'success')) &&
       vars.CLOUDFLARE_PAGES_PROJECT != '' &&
       ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event_name == 'push' && github.ref == 'refs/heads/main'))
