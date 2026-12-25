@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
+import test from 'node:test'
 import { chromium, type Browser, type Page } from 'playwright'
 import { waitForDeployment } from '../../scripts/deployment-readiness.mjs'
 import { createDocsServer } from '../../scripts/serve-docs.mjs'
@@ -14,17 +15,28 @@ export function checkoutRevision() {
   return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 }
 
-/** `DOCS_SHARD=2/3` keeps every third item starting at the second; unset keeps all. */
-export function shard<T>(items: T[]) {
+/** `DOCS_SHARD=2/3` keeps every third position starting at the second; unset keeps all. */
+function inShard(position: number) {
   const value = process.env.DOCS_SHARD
-  if (!value) return items
+  if (!value) return true
   const match = /^([1-9]\d*)\/([1-9]\d*)$/.exec(value)
   if (!match || Number(match[1]) > Number(match[2])) {
     throw new Error(`DOCS_SHARD must be index/total, got ${value}`)
   }
   const index = Number(match[1])
   const total = Number(match[2])
-  return items.filter((_, position) => position % total === index - 1)
+  return position % total === index - 1
+}
+
+export function shard<T>(items: T[]) {
+  return items.filter((_, position) => inShard(position))
+}
+
+let seen = 0
+
+/** `test` for a file whose tests are split by `DOCS_SHARD`. */
+export function shardedTest(name: string, run: () => Promise<void>) {
+  if (inShard(seen++)) test(name, run)
 }
 
 /** Routes follow the MDX files, so a new page does not need a new test. */
