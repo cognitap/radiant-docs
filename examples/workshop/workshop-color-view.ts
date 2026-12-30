@@ -135,7 +135,7 @@ const grade = (names: readonly string[]) => (position: number) =>
   names[Math.min(names.length - 1, Math.floor(position * names.length))]!
 const vividnessWords = grade(['muted', 'soft', 'balanced', 'vivid', 'intense'])
 const spreadWords = grade(['tight', 'compact', 'even', 'wide', 'stretched'])
-const tintWords = grade(['plain grey', 'faint tint', 'light tint', 'tinted', 'strong tint'])
+const tintWords = grade(['plain gray', 'faint tint', 'light tint', 'tinted', 'strong tint'])
 const alignmentWords = grade([
   'standard hues',
   'slight shift',
@@ -143,7 +143,7 @@ const alignmentWords = grade([
   'close to brand',
   'matches brand'
 ])
-/** Named hue families and their OKLCH hue, the generator's geometry for naming a grey's hue. */
+/** Named hue families and their OKLCH hue, the generator's geometry for naming a gray's hue. */
 const hueNames: readonly (readonly [string, number])[] = [
   ['rose', 10],
   ['red', 25],
@@ -227,7 +227,7 @@ export const strips: readonly Strip[] = [
   },
   {
     field: 'neutralTint',
-    label: 'Grey tint',
+    label: 'Gray tint',
     ends: ['plain', 'tinted'],
     min: 0,
     max: 0.035,
@@ -244,7 +244,7 @@ export const strips: readonly Strip[] = [
   },
   {
     field: 'neutralHue',
-    label: 'Grey hue',
+    label: 'Gray hue',
     ends: ['red', 'red'],
     min: 0,
     max: 359,

@@ -35,8 +35,8 @@ native details toggles. Controlled callbacks request a change; the owner
 accepts it by updating its prop. Prop synchronization and no-op requests are
 not fresh user changes.
 
-For cancellable actions, guards run first, then your handler, then the
-uncancelled library request. Calling `preventDefault()` in the supported
+For cancelable actions, guards run first, then your handler, then the
+uncanceled library request. Calling `preventDefault()` in the supported
 activation handler vetoes the request. Disabling a component keeps its native
 guard; styling something as disabled does not disable it. See
 [Dialog](/docs/dialog/) and [Accordion](/docs/accordion/) for examples.

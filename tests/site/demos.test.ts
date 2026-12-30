@@ -112,7 +112,7 @@ test('SelectionIndicator demo settles its tile behind the pressed range', async 
   })
 })
 
-test('Centred tabs demo keeps the selected month in the middle of the list', async () => {
+test('Centered tabs demo keeps the selected month in the middle of the list', async () => {
   await withSite(async (baseURL, browser) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } }),
       errors = track(page)
@@ -120,8 +120,8 @@ test('Centred tabs demo keeps the selected month in the middle of the list', asy
     const demo = page.getByRole('region', { name: 'Report months', exact: true })
     await demo.locator('.demo-reset:enabled').waitFor()
     const list = demo.getByRole('tablist', { name: 'Month', exact: true })
-    // How far the tab's centre sits from the centre of the list's scrollport.
-    const offCentre = (name: string) =>
+    // How far the tab's center sits from the center of the list's scrollport.
+    const offCenter = (name: string) =>
       list.evaluate((node, name) => {
         const tab = [...node.querySelectorAll('[role="tab"]')].find(
           item => item.textContent === name
@@ -137,20 +137,20 @@ test('Centred tabs demo keeps the selected month in the middle of the list', asy
           (parseFloat(style.scrollPaddingRight) || 0)
         return rect.left + rect.width / 2 - (start + end) / 2
       }, name)
-    const centred = async (name: string) => {
+    const centered = async (name: string) => {
       const started = Date.now()
-      let offset = await offCentre(name)
+      let offset = await offCenter(name)
       while (Math.abs(offset) >= 1 && Date.now() - started < 5_000) {
         await page.waitForTimeout(50)
-        offset = await offCentre(name)
+        offset = await offCenter(name)
       }
-      assert.ok(Math.abs(offset) < 1, `${name} sits ${offset}px from the centre`)
+      assert.ok(Math.abs(offset) < 1, `${name} sits ${offset}px from the center`)
     }
     assert.ok(
       await list.evaluate(node => node.scrollWidth > node.clientWidth),
       'the months overflow the list'
     )
-    await centred('June')
+    await centered('June')
     const june = list.getByRole('tab', { name: 'June', exact: true })
     await june.focus()
     await june.press('ArrowRight')
@@ -158,14 +158,14 @@ test('Centred tabs demo keeps the selected month in the middle of the list', asy
       await list.getByRole('tab', { name: 'July', exact: true }).getAttribute('aria-selected'),
       'true'
     )
-    await centred('July')
+    await centered('July')
     await page.keyboard.press('End')
     await page.waitForFunction(
       node => node.scrollLeft >= node.scrollWidth - node.clientWidth - 1,
       await list.elementHandle(),
       { timeout: 5_000 }
     )
-    assert.ok((await offCentre('December')) > 1, 'the last month stops short of the centre')
+    assert.ok((await offCenter('December')) > 1, 'the last month stops short of the center')
     assert.deepEqual(errors, [])
   })
 })

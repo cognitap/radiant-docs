@@ -20,7 +20,7 @@ export const sceneCopy = {
   form: {
     kicker: 'Your workspace',
     title: 'Make yourself at home',
-    introduction: 'A few details help your collaborators recognise you across projects and teams.',
+    introduction: 'A few details help your collaborators recognize you across projects and teams.',
     name: 'Name shown to collaborators',
     nameHelp: 'Use the name you would like people to see in shared spaces.',
     email: 'Email for important account updates',
@@ -28,7 +28,7 @@ export const sceneCopy = {
     updates: 'Send me occasional product notes and stories from the community',
     save: 'Save preferences',
     secondary: 'Your information stays in this browser session.',
-    asideTitle: 'Good neighbours, thoughtful defaults',
+    asideTitle: 'Good neighbors, thoughtful defaults',
     aside:
       'Clear labels and useful supporting copy are part of the interface. Check them at the same time as the headline.',
     link: 'How we use your information'
@@ -53,7 +53,7 @@ export const sceneCopy = {
     budgetColumn: 'Monthly budget',
     projectOne: 'Atlas — a new home for independent creative teams',
     projectTwo: 'Bramble',
-    projectThree: 'Cedar research programme',
+    projectThree: 'Cedar research program',
     projectFour: 'Dune',
     note: 'Scroll the table horizontally at narrow widths. The rest of the page reflows.'
   },

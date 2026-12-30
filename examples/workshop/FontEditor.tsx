@@ -152,11 +152,11 @@ export function FontEditor({
   }, [onSession, onLocalReady])
   useEffect(() => {
     if (!active) return
-    let cancelled = false
+    let canceled = false
     loader
       .current!.load(font, font.source === 'local' ? bytes.current : undefined)
       .then(loaded => {
-        if (!cancelled && loaded) {
+        if (!canceled && loaded) {
           if (font.source === 'local') onLocalReady?.(font)
           setLoad({
             key: requestKey,
@@ -166,7 +166,7 @@ export function FontEditor({
         }
       })
       .catch(() => {
-        if (!cancelled)
+        if (!canceled)
           setLoad({
             key: requestKey,
             state: 'failed',
@@ -174,7 +174,7 @@ export function FontEditor({
           })
       })
     return () => {
-      cancelled = true
+      canceled = true
     }
   }, [active, font, requestKey, onLocalReady])
   function select(id: string) {

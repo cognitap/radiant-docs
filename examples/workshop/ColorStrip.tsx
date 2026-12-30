@@ -58,7 +58,7 @@ export function ColorStrip({
           htmlFor={id}
           aria-hidden="true"
         >
-          {disabled ? 'only for grey brands' : strip.words(value)}
+          {disabled ? 'only for gray brands' : strip.words(value)}
         </output>
         {onAutomatic && (
           <Button

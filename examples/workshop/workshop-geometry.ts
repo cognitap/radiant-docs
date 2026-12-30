@@ -1,7 +1,7 @@
 import { updateThemeAppearance, type ThemeGeometrySettings } from '@cognitap/radiant'
 import { readThemeDocument } from './workshop-theme.ts'
 
-// The editor materialises every bounded geometry control; Radiant owns token mapping.
+// The editor materializes every bounded geometry control; Radiant owns token mapping.
 export type GeometrySettings = Required<ThemeGeometrySettings>
 export type GeometryScope = 'shared' | 'light' | 'dark'
 export interface GeometryRecipe {

@@ -17,3 +17,6 @@ Where things go:
 - Never write a Radiant version on a page. Every page shows the installed
   version, and `@cognitap/radiant` install commands are unpinned.
 - `README.md` covers development only, and `docs/deployment.md` is the runbook.
+
+Write American English everywhere, such as "color", "center" and "canceled".
+Keep names, titles and quotations as they are written.

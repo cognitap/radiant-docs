@@ -15,7 +15,7 @@ export function RankPriorities() {
           }
           moveText={(item, index, count) => `${item}, position ${index + 1} of ${count}.`}
           dropText={(item, index, count) => `Dropped ${item} at position ${index + 1} of ${count}.`}
-          cancelText={item => `Cancelled the move for ${item}.`}
+          cancelText={item => `Canceled the move for ${item}.`}
         >
           <SortableListItem value="invoice">Send the invoice</SortableListItem>
           <SortableListItem value="review">Review the proposal</SortableListItem>

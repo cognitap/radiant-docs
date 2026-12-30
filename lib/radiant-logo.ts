@@ -29,7 +29,7 @@ const byGlow = <T>(fn: (name: GlowName) => T) =>
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
 /**
  * Numbers written into the SVG are rounded. The server and the browser can
- * disagree in the last digit of the same maths, and rounding keeps the
+ * disagree in the last digit of the same math, and rounding keeps the
  * hydrated attributes identical.
  */
 export const num = (n: number) => Number(n.toFixed(3))
@@ -58,7 +58,7 @@ const INNER = 0.8
 // A warm-white core sits on the cube's diagonal at (s, s, s): at rest it
 // projects onto the junction, and pressing draws it forward.
 const SOURCE = { rest: 0.12, pressed: 0.5 }
-// One coloured glow under each slit, just behind its edge of the Y, so it
+// One colored glow under each slit, just behind its edge of the Y, so it
 // slides behind the plates when you tilt.
 const GLOWS: Record<GlowName, Vec3> = {
   upperLeft: [-0.5, 0.62, 0.62],
@@ -67,7 +67,7 @@ const GLOWS: Record<GlowName, Vec3> = {
 }
 // Idle sway: each glow drifts along its own slit (`along` is that axis), rises
 // and sinks a little in depth, and breathes in brightness. Phases are spread so
-// the three never move in unison, and no colour ever leaves its slit.
+// the three never move in unison, and no color ever leaves its slit.
 const SWAY: Record<GlowName, { along: number; phase: number }> = {
   upperLeft: { along: 0, phase: 0 },
   upperRight: { along: 2, phase: 2.1 },
@@ -249,30 +249,30 @@ export function getGeometry(pose: Pose): Geometry {
 
 /*
  * The inside of the cube is a glowing volume, not a set of walls: a white core
- * and three coloured glows, each a soft disc that overlaps the others, so the
- * colours meet in continuous blends and nothing inside has an edge. A glow
- * keeps its own colour as it fades and loses opacity, never brightness, so it
+ * and three colored glows, each a soft disc that overlaps the others, so the
+ * colors meet in continuous blends and nothing inside has an edge. A glow
+ * keeps its own color as it fades and loses opacity, never brightness, so it
  * thins into whatever is behind the mark without passing through a darker
- * shade. Towards its centre it lifts toward white, the way bright light reads.
+ * shade. Toward its center it lifts toward white, the way bright light reads.
  */
 const PALETTE: Record<GlowName, string> = {
   upperLeft: '#ff8e61',
   upperRight: '#6a72ff',
   lower: '#c25cf6'
 }
-// Gradient reach, in cube units: the glows overlap well past each other's centres.
+// Gradient reach, in cube units: the glows overlap well past each other's centers.
 export const GLOW_RADIUS = 1.8
 const GLOW_CORE = 0.4
 export const HAZE_RADIUS = 1.9
 const HAZE_LENGTH = 0.4
-// Light runs a touch richer than the colour it is given, so the band between a
-// glow's hot centre and its tail reads vivid rather than flat.
+// Light runs a touch richer than the color it is given, so the band between a
+// glow's hot center and its tail reads vivid rather than flat.
 const VIVID = 1.3
 const CORE: Vec3 = [1, 0.985, 0.96]
 
 /*
- * Colour maths runs in OKLab, where mixing toward white keeps hue and
- * vividness instead of greying out. Each colour is fitted to Display P3 for
+ * Color math runs in OKLab, where mixing toward white keeps hue and
+ * vividness instead of graying out. Each color is fitted to Display P3 for
  * screens that have it, so the vivid band can run past sRGB, and to sRGB as
  * the fallback everywhere else.
  */
@@ -308,7 +308,7 @@ function linearP3(lab: Vec3): Vec3 {
   ]
 }
 const inGamut = (rgb: Vec3) => rgb.every(c => c >= -1e-6 && c <= 1 + 1e-6)
-/** Pull chroma in, keeping lightness and hue, until the colour fits the gamut. */
+/** Pull chroma in, keeping lightness and hue, until the color fits the gamut. */
 function fit([L, a, b]: Vec3, toLinear: (lab: Vec3) => Vec3) {
   if (inGamut(toLinear([L, a, b]))) return toLinear([L, a, b])
   let lo = 0
@@ -329,7 +329,7 @@ const toHex = (rgb: number[]) =>
         .padStart(2, '0')
     )
     .join('')
-/** Mix toward white in OKLab, so hue holds all the way to the white-hot centre. */
+/** Mix toward white in OKLab, so hue holds all the way to the white-hot center. */
 const towardWhite = ([L, a, b]: Vec3, t: number): Vec3 => [
   L + (1 - L) * t,
   a * (1 - t),
@@ -341,7 +341,7 @@ const GLOW_COLORS = byGlow((name): Vec3 => {
   return [L, a * VIVID, b * VIVID]
 })
 
-/** One gradient stop: an sRGB hex fallback, and a Display P3 colour where supported. */
+/** One gradient stop: an sRGB hex fallback, and a Display P3 color where supported. */
 export interface Stop {
   offset: number
   color: string
@@ -360,7 +360,7 @@ function stop(offset: number, lab: Vec3, opacity: number): Stop {
 
 /** The gradients for one level of energy; they do not change with the pose. */
 export function lightStops(energy: number) {
-  // How far each glow's centre lifts toward white, and how bright the core's haze is.
+  // How far each glow's center lifts toward white, and how bright the core's haze is.
   const lift = 0.3 + 0.16 * energy
   const haze = 0.12 * (1 + 1.2 * energy)
   // A glow seen edge-on: a soft core, then a long tail that thins, not darkens.
@@ -370,7 +370,7 @@ export function lightStops(energy: number) {
       const t = i / 17
       const falloff =
         ((1 + ((t * GLOW_RADIUS) / GLOW_CORE) ** 2) ** -1.4 - glowEdge) / (1 - glowEdge)
-      // White-hot only at the very centre: the lift falls off much faster than the colour.
+      // White-hot only at the very center: the lift falls off much faster than the color.
       return stop(t, towardWhite(GLOW_COLORS[name], lift * falloff ** 3), falloff ** 0.45)
     })
   // In-scatter along a sight line passing d from the core: ∝ atan(L/d)/d.
@@ -439,7 +439,7 @@ function step(s: Spring, dt: number) {
   if (Math.abs(position) < 0.00004 && Math.abs(s.velocity) < 0.0004) snap(s)
 }
 
-// The colours sway through one full cycle every 36 seconds.
+// The colors sway through one full cycle every 36 seconds.
 const DRIFT_SPEED = (2 * Math.PI) / 36
 
 /** Springs from the pointer to a pose. */

@@ -45,7 +45,7 @@ export function RadiantMark() {
       const dt = previous ? Math.min((time - previous) / 1000, 0.05) : 1 / 60
       previous = time
       setPose(motion.step(dt, reduced.matches))
-      // The colours sway until reduced motion holds them; then frames stop once the springs settle.
+      // The colors sway until reduced motion holds them; then frames stop once the springs settle.
       if (!reduced.matches || !motion.settled) frame = requestAnimationFrame(tick)
       else previous = 0
     }
@@ -61,7 +61,7 @@ export function RadiantMark() {
       pointer = null
       aim(IDLE)
     }
-    // The pointer measured from the mark's centre, in viewport halves.
+    // The pointer measured from the mark's center, in viewport halves.
     const toward = (e: PointerEvent) => {
       const box = el.getBoundingClientRect()
       return {
@@ -128,9 +128,9 @@ export function RadiantMark() {
   )
 }
 
-// Light dims gently toward the cube's edge, in cube units from the centre.
+// Light dims gently toward the cube's edge, in cube units from the center.
 const FADE = 1.75
-// Each plate's base colour, a vertical gradient from (x, y1) to (x, y2).
+// Each plate's base color, a vertical gradient from (x, y1) to (x, y2).
 const FILLS: Record<Face, { x: number; y1: number; y2: number; from: string; to: string }> = {
   top: { x: 300, y1: 130, y2: 300, from: '#36333f', to: '#24222c' },
   left: { x: 220, y1: 235, y2: 470, from: '#211f29', to: '#141319' },
@@ -156,7 +156,7 @@ function sheen(face: Face, { yaw, pitch }: Pose) {
 // that plane becomes the correctly foreshortened ellipse.
 const matrix = (f: Frame) => `matrix(${[...f.u, ...f.v, ...f.origin].map(num).join(' ')})`
 
-// Where a stop has a P3 colour, the style wins with it and the attribute is the sRGB fallback.
+// Where a stop has a P3 color, the style wins with it and the attribute is the sRGB fallback.
 const stops = (list: (Pick<Stop, 'offset' | 'color'> & Partial<Stop>)[]) =>
   list.map((s, i) => (
     <stop
